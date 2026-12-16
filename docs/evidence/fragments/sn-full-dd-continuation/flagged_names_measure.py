@@ -387,6 +387,25 @@ def main():
     ]
     docs_cost = sum(float(row["from_name"]) for row in receipts)
     domain_reading = load(args.run_dir / "domain-reading.json")
+    domain_names = [
+        {
+            key: value
+            for key, value in row.items()
+            if key not in {"sources", "raw_answer"}
+        }
+        for row in domain_reading["names"]
+    ]
+    domain_reading = {
+        **{
+            key: value
+            for key, value in domain_reading.items()
+            if key not in {"names", "disagreements", "undecided", "releases"}
+        },
+        "names": domain_names,
+        "disagreements": [row for row in domain_names if row["differs"]],
+        "undecided": [row for row in domain_names if not row["decided"]],
+        "raw_answer_receipt": str(args.run_dir / "domain-reading.json"),
+    }
     assert docs_cost + domain_reading["cost_usd"] <= 6
     vibrational_rows = (
         observations[0].get("accepted_vibrational", []) if observations else []

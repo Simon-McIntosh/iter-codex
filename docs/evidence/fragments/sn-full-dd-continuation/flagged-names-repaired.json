@@ -2,11 +2,12 @@
  "base_revision": "9211b50c1658c2546c618f7dfd96d104389fe947",
  "checkpoints": [
   "methane",
-  "torque"
+  "torque",
+  "vibrational"
  ],
  "raw_receipts": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T220836656266-pilot-flagged-names-repair",
  "observed_before": "2026-12-16T22:11:53.826921+00:00",
- "observed_after": "2026-12-16T22:24:05.126979+00:00",
+ "observed_after": "2026-12-16T22:25:50.563192+00:00",
  "read_query_receipts": [
   {
    "label": "named_pilot_and_siblings",
@@ -223,17 +224,17 @@
    "after": {
     "id": "methane_carbon_13_prefill_equivalent_electron_count",
     "description": "Carbon-13 methane prefill equivalent-electron count is the cumulative count assigned to carbon-13-labeled methane (13CH4) molecules injected before plasma breakdown. Each molecule contributes ten equivalent electrons; ordinary methane is a different species and is not included.",
-    "documentation": "Carbon-13 methane prefill equivalent-electron count is the cumulative equivalent-electron count assigned to carbon-13-labeled methane molecules, ${}^{13}\\mathrm{CH}_4$, injected by gas injection during the prefill interval ending at plasma breakdown. Each molecule contributes according to its neutral-state electron content, not its instantaneous ionization state.\n\nIt follows the equivalent-electron counting convention of [gas count](name:gas_count):\n\n$$\nN_{\\mathrm{eq}} = \\sum_s Z_s N_s\n$$\n\nwhere $N_{\\mathrm{eq}}$ is this equivalent-electron count, $s$ labels the injected species, $N_s$ is the cumulative number of injected molecules of species $s$ during prefill, and $Z_s$ is the electron content per molecule of species $s$. For this quantity the sum has a single term, the carbon-13-labeled methane species, with $Z_s=10$: six electrons from carbon and four from hydrogen.\n\nThe count applies only to carbon-13-labeled methane. Ordinary methane, ${}^{12}\\mathrm{CH}_4$, is a distinct species even though its neutral electron content is the same, and it does not contribute. Other injected gasses are also excluded. Only injection before plasma breakdown contributes; later injection is not part of this prefill count. It is a cumulative injected amount, not the free-electron population, the number of molecules remaining in the vessel, or a retained plasma inventory.",
+    "documentation": "Carbon-13 methane prefill equivalent-electron count measures the cumulative carbon-13-labeled methane injected before plasma breakdown, weighted by the neutral molecule's electron content.\n\nFor this species the count is\n\n$$\nN_{\\mathrm{eq}} = 10 N_{{}^{13}\\mathrm{CH}_4}\n$$\n\nwhere $N_{\\mathrm{eq}}$ is the equivalent-electron count and $N_{{}^{13}\\mathrm{CH}_4}$ is the number of carbon-13 methane molecules injected during prefill. Each neutral molecule contains six carbon electrons and four hydrogen electrons. This is the equivalent-electron convention of [gas count](name:gas_count).\n\nOnly carbon-13 methane contributes. Ordinary methane is a different species and is excluded, even though its electron content per neutral molecule is also ten. Prefill ends at plasma breakdown; subsequent injection and the amount retained in the vessel are separate quantities. The count is independent of the gas's instantaneous ionization state.",
     "physics_domain": "plant_systems",
     "source_domains": [
      "fueling"
     ],
     "name_stage": "accepted",
-    "docs_stage": "exhausted",
+    "docs_stage": "reviewed",
     "status": "draft",
     "origin": "pipeline",
     "reviewer_score_name": 0.8975696376682073,
-    "reviewer_score_docs": 0.8120075835463859,
+    "reviewer_score_docs": 0.794967805720253,
     "domain_decision_choice": null,
     "domain_decision_candidates": [],
     "domain_decision_probability": null,
@@ -242,9 +243,9 @@
     "domain_correction": null,
     "domain_correction_reason": null,
     "created_at": "2026-12-06T05:09:14.511000000+00:00",
-    "updated_at": "2026-12-16T22:19:25.825000000+00:00",
-    "run_id": "sn-edit-20261216T221537Z",
-    "edit_status": "exhausted",
+    "updated_at": "2026-12-16T22:25:21.259000000+00:00",
+    "run_id": "sn-edit-20261216T222506Z",
+    "edit_status": "open",
     "sources": [
      {
       "path": "summary/gas_injection_prefill/methane_carbon_13/value",
@@ -254,7 +255,7 @@
     ]
    },
    "before_sentence": "Methane prefill count is the cumulative amount of methane delivered by gas injection during the prefill interval ending at plasma breakdown. It covers ordinary methane and carbon-13-labeled methane, using the equivalent-electron counting convention of [gas count](name:gas_count).",
-   "after_sentence": "Carbon-13 methane prefill equivalent-electron count is the cumulative equivalent-electron count assigned to carbon-13-labeled methane molecules, ${}^{13}\\mathrm{CH}_4$, injected by gas injection during the prefill interval ending at plasma breakdown. Each molecule contributes according to its neutral-state electron content, not its instantaneous ionization state.\n\nwhere $N_{\\mathrm{eq}}$ is this equivalent-electron count, $s$ labels the injected species, $N_s$ is the cumulative number of injected molecules of species $s$ during prefill, and $Z_s$ is the electron content per molecule of species $s$. For this quantity the sum has a single term, the carbon-13-labeled methane species, with $Z_s=10$: six electrons from carbon and four from hydrogen.\n\nThe count applies only to carbon-13-labeled methane. Ordinary methane, ${}^{12}\\mathrm{CH}_4$, is a distinct species even though its neutral electron content is the same, and it does not contribute. Other injected gasses are also excluded. Only injection before plasma breakdown contributes; later injection is not part of this prefill count. It is a cumulative injected amount, not the free-electron population, the number of molecules remaining in the vessel, or a retained plasma inventory.",
+   "after_sentence": "Carbon-13 methane prefill equivalent-electron count measures the cumulative carbon-13-labeled methane injected before plasma breakdown, weighted by the neutral molecule's electron content.\n\nwhere $N_{\\mathrm{eq}}$ is the equivalent-electron count and $N_{{}^{13}\\mathrm{CH}_4}$ is the number of carbon-13 methane molecules injected during prefill. Each neutral molecule contains six carbon electrons and four hydrogen electrons. This is the equivalent-electron convention of [gas count](name:gas_count).\n\nOnly carbon-13 methane contributes. Ordinary methane is a different species and is excluded, even though its electron content per neutral molecule is also ten. Prefill ends at plasma breakdown; subsequent injection and the amount retained in the vessel are separate quantities. The count is independent of the gas's instantaneous ionization state.",
    "accepted_docs_review_trace": [
     {
      "id": "methane_carbon_13_prefill_equivalent_electron_count:typesafe-jev-1-14:2026-12-06T05:10:06.622004+00:00",
@@ -405,18 +406,18 @@
    },
    "after": {
     "id": "ion_state_vibrational_level",
-    "description": "The vibrational quantum-number label for a resolved level or bundled range of internal nuclear vibrational excitations in a molecular or partially molecular ion state involved in wave\u2013ion interactions. Atomic ions have no molecular vibrational degree of freedom, so the label is not applicable to them.",
-    "documentation": "The ion-state vibrational level is the quantum-number label for internal vibrational excitation of a molecular or partially molecular ion state involved in wave\u2013ion interactions.\n\nFor a resolved level, the label equals its vibrational quantum number:\n\n$$\nq_{\\mathrm{vib}} = v\n$$\n\nwhere $q_{\\mathrm{vib}}$ is the ion-state vibrational level and $v$ is the vibrational quantum number of the resolved ion state, a nonnegative integer.\n\nThe label applies to the specified molecular or partially molecular ion species state, rather than to an aggregate over charge states. It identifies either one resolved level or a bundled range of levels; a bundled label denotes the included levels collectively, not a single resolved state's quantum number, and does not specify their populations or a population-weighted mean. Atomic ions have no molecular vibrational degree of freedom, so this quantity is not applicable to them. Vibrational excitation is distinct from ion charge, rotational or electronic excitation, vibrational excitation energy, and population.",
+    "description": "Vibrational quantum-number label of a molecular or partially molecular ion state involved in wave-ion interactions. It identifies either one resolved vibrational level or a bundled range of levels. Atomic ions have no vibrational degree of freedom, so the label is not applicable to them.",
+    "documentation": "The ion-state vibrational level is the quantum-number label for the internal vibrational excitation of a molecular or partially molecular ion state involved in wave-ion interactions. Vibration is relative motion of the nuclei within the molecular ion.\n\nFor a resolved level, the label equals the vibrational quantum number of that state:\n\n$$\nq_{\\mathrm{vib}} = v\n$$\n\nwhere $q_{\\mathrm{vib}}$ is the ion-state vibrational level and $v$ is the vibrational quantum number of the resolved ion state, a nonnegative integer.\n\nThe label applies to the specified molecular or partially molecular ion species state. Atomic ions have no molecular vibrational degree of freedom, so the quantity is not applicable to them. It identifies either one resolved level or a bundled range of levels. A bundled label denotes the included levels collectively rather than the quantum number of a single resolved state, and it does not specify their populations or a population-weighted mean.\n\nVibrational excitation is distinct from ion charge, from rotational or electronic excitation, from vibrational excitation energy, and from population. The [neutral-state vibrational level](name:neutral_state_vibrational_level) is the corresponding label for a neutral species state rather than an ion species state.",
     "physics_domain": "waves",
     "source_domains": [
      "waves"
     ],
     "name_stage": "accepted",
-    "docs_stage": "drafted",
+    "docs_stage": "accepted",
     "status": "draft",
     "origin": null,
     "reviewer_score_name": 0.915573344339945,
-    "reviewer_score_docs": null,
+    "reviewer_score_docs": 0.8538021180944855,
     "domain_decision_choice": null,
     "domain_decision_candidates": [],
     "domain_decision_probability": null,
@@ -425,9 +426,9 @@
     "domain_correction": "waves",
     "domain_correction_reason": "The present measured domain seat chooses waves with probability 0.87 above its 0.63 bar. All four DD sources are waves/coherent_wave ion-state labels relevant to wave-ion interactions; waves describes this context more accurately than the legacy auxiliary_heating bucket.",
     "created_at": "2026-06-21T07:25:30.744000000+00:00",
-    "updated_at": "2026-12-16T22:24:05.679000000+00:00",
+    "updated_at": "2026-12-16T22:25:06.985000000+00:00",
     "run_id": "sn-edit-20261216T222153Z",
-    "edit_status": "open",
+    "edit_status": "applied",
     "sources": [
      {
       "path": "waves/coherent_wave/profiles_2d/ion/state/vibrational_level",
@@ -452,7 +453,7 @@
     ]
    },
    "before_sentence": "The label applies to molecular, partially molecular, or atomic ion species states and may identify one resolved level or a bundled range of levels. A bundled range is not a single resolved level and does not itself specify the populations of its constituent levels or their population-weighted mean. Vibrational excitation is distinct from ion charge, rotational or electronic excitation, vibrational excitation energy, and population. The [neutral-state vibrational level](name:neutral_state_vibrational_level) identifies vibrational excitation of a neutral species state rather than an ion species state.",
-   "after_sentence": "The label applies to the specified molecular or partially molecular ion species state, rather than to an aggregate over charge states. It identifies either one resolved level or a bundled range of levels; a bundled label denotes the included levels collectively, not a single resolved state's quantum number, and does not specify their populations or a population-weighted mean. Atomic ions have no molecular vibrational degree of freedom, so this quantity is not applicable to them. Vibrational excitation is distinct from ion charge, rotational or electronic excitation, vibrational excitation energy, and population.",
+   "after_sentence": "The label applies to the specified molecular or partially molecular ion species state. Atomic ions have no molecular vibrational degree of freedom, so the quantity is not applicable to them. It identifies either one resolved level or a bundled range of levels. A bundled label denotes the included levels collectively rather than the quantum number of a single resolved state, and it does not specify their populations or a population-weighted mean.",
    "accepted_docs_review_trace": [
     {
      "id": "ion_state_vibrational_level:typesafe-jev-1-14:2026-12-10T07:09:45.717953+00:00",
@@ -1257,14 +1258,15 @@
  },
  "spend": {
   "ceiling_usd": 6,
-  "docs_cost_usd": 0.327828732,
+  "docs_cost_usd": 0.413086624,
   "domain_cost_usd": 0.008290590000000004,
-  "total_usd": 0.336119322,
+  "total_usd": 0.421377214,
   "edit_runs": [
    "sn-edit-20261216T221537Z",
-   "sn-edit-20261216T222153Z"
+   "sn-edit-20261216T222153Z",
+   "sn-edit-20261216T222506Z"
   ],
-  "provider_receipt_count": 27,
+  "provider_receipt_count": 35,
   "provider_receipts": [
    {
     "reason": "49782fc1-7f99-4f04-aa8c-029cde598081",
@@ -1562,6 +1564,94 @@
     "id": "99929c9e-405f-42ef-9189-f28c6415dc00:receipt",
     "from_name": "0.000450954",
     "operation": "provider_receipt"
+   },
+   {
+    "reason": "4540e6f2-ce2f-404c-bfcd-619a348320a1",
+    "internal": true,
+    "run_id": "sn-edit-20261216T222153Z",
+    "to_name": "ion_state_vibrational_level",
+    "origin": "29e88a16-4888-4a1d-a725-91c3c651d27f",
+    "changed_at": "2026-12-16T22:24:09.379000000+00:00",
+    "id": "4540e6f2-ce2f-404c-bfcd-619a348320a1:receipt",
+    "from_name": "0.0037663",
+    "operation": "provider_receipt"
+   },
+   {
+    "reason": "f7a6b824-29b0-4921-989a-9a38a9a49b04",
+    "internal": true,
+    "run_id": "sn-edit-20261216T222153Z",
+    "to_name": "ion_state_vibrational_level",
+    "origin": "29e88a16-4888-4a1d-a725-91c3c651d27f",
+    "changed_at": "2026-12-16T22:24:21.162000000+00:00",
+    "id": "f7a6b824-29b0-4921-989a-9a38a9a49b04:receipt",
+    "from_name": "0.0721055",
+    "operation": "provider_receipt"
+   },
+   {
+    "reason": "80fd07e5-419c-4169-a3eb-a3fff425253d",
+    "internal": true,
+    "run_id": "sn-edit-20261216T222153Z",
+    "to_name": "ion_state_vibrational_level",
+    "origin": "29e88a16-4888-4a1d-a725-91c3c651d27f",
+    "changed_at": "2026-12-16T22:24:27.067000000+00:00",
+    "id": "80fd07e5-419c-4169-a3eb-a3fff425253d:receipt",
+    "from_name": "0.000612444",
+    "operation": "provider_receipt"
+   },
+   {
+    "reason": "74a7a68b-40fd-4e2a-bd78-04d0a730b16f",
+    "internal": true,
+    "run_id": "sn-edit-20261216T222153Z",
+    "to_name": "ion_state_vibrational_level",
+    "origin": "29e88a16-4888-4a1d-a725-91c3c651d27f",
+    "changed_at": "2026-12-16T22:24:28.033000000+00:00",
+    "id": "74a7a68b-40fd-4e2a-bd78-04d0a730b16f:receipt",
+    "from_name": "0.000569814",
+    "operation": "provider_receipt"
+   },
+   {
+    "reason": "8e5812b4-f1a6-4ae4-9d1b-7385eb5f2d0f",
+    "internal": true,
+    "run_id": "sn-edit-20261216T222153Z",
+    "to_name": "ion_state_vibrational_level",
+    "origin": "29e88a16-4888-4a1d-a725-91c3c651d27f",
+    "changed_at": "2026-12-16T22:24:30.229000000+00:00",
+    "id": "8e5812b4-f1a6-4ae4-9d1b-7385eb5f2d0f:receipt",
+    "from_name": "0.0039703",
+    "operation": "provider_receipt"
+   },
+   {
+    "reason": "bcb29811-7581-4b90-9bdd-c7b7f7b8e38c",
+    "internal": true,
+    "run_id": "sn-edit-20261216T222506Z",
+    "to_name": "methane_carbon_13_prefill_equivalent_electron_count",
+    "origin": "ca928aff-a85a-4be7-9660-63da793ff6d3",
+    "changed_at": "2026-12-16T22:25:16.990000000+00:00",
+    "id": "bcb29811-7581-4b90-9bdd-c7b7f7b8e38c:receipt",
+    "from_name": "0.000190932",
+    "operation": "provider_receipt"
+   },
+   {
+    "reason": "24560113-d5fa-4add-9c5e-ef37123b381f",
+    "internal": true,
+    "run_id": "sn-edit-20261216T222506Z",
+    "to_name": "methane_carbon_13_prefill_equivalent_electron_count",
+    "origin": "ca928aff-a85a-4be7-9660-63da793ff6d3",
+    "changed_at": "2026-12-16T22:25:18.636000000+00:00",
+    "id": "24560113-d5fa-4add-9c5e-ef37123b381f:receipt",
+    "from_name": "0.000148302",
+    "operation": "provider_receipt"
+   },
+   {
+    "reason": "efd3f383-2294-4504-add8-fbd011ebfc8e",
+    "internal": true,
+    "run_id": "sn-edit-20261216T222506Z",
+    "to_name": "methane_carbon_13_prefill_equivalent_electron_count",
+    "origin": "ca928aff-a85a-4be7-9660-63da793ff6d3",
+    "changed_at": "2026-12-16T22:25:21.182000000+00:00",
+    "id": "efd3f383-2294-4504-add8-fbd011ebfc8e:receipt",
+    "from_name": "0.0038943",
+    "operation": "provider_receipt"
    }
   ],
   "stops": [
@@ -1763,31 +1853,16 @@
   "question_sha256": "9e16a144e66d4b2a11883b5a7fb337cb4b7b71d44211549134097963c5f3028a",
   "budget_usd": 2.0,
   "cost_usd": 0.008290590000000004,
+  "completed_at": "2026-12-16T22:13:23.381704+00:00",
   "names": [
    {
     "name": "ion_state_vibrational_level",
     "stored": "auxiliary_heating",
-    "sources": {
-     "waves/coherent_wave/profiles_2d/ion/state/vibrational_level": "waves",
-     "waves/coherent_wave/beam_tracing/beam/ion/state/vibrational_level": "waves",
-     "waves/coherent_wave/global_quantities/ion/state/vibrational_level": "waves",
-     "waves/coherent_wave/profiles_1d/ion/state/vibrational_level": "waves"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0.12,
-      "auxiliary_heating": 0.01,
-      "waves": 0.87
-     },
-     "confidence": 0.8
-    },
     "choice": "waves",
     "probability": 0.87,
     "decided": true,
@@ -1797,28 +1872,12 @@
    {
     "name": "toroidal_total_torque",
     "stored": "fast_particles",
-    "sources": {
-     "distributions/distribution/global_quantities/source/torque_phi": "fast_particles",
-     "plasma_sources/source/global_quantities/torque_phi": "transport",
-     "core_sources/source/global_quantities/torque_phi": "transport"
-    },
     "candidates": [
      "fast_particles",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0.03,
-      "fast_particles": 0.07,
-      "plasma_state": 0.01,
-      "transport": 0.89
-     },
-     "confidence": 0.85
-    },
     "choice": "transport",
     "probability": 0.89,
     "decided": true,
@@ -1828,25 +1887,11 @@
    {
     "name": "diamagnetic_current_density_due_to_perpendicular_viscosity",
     "stored": "transport",
-    "sources": {
-     "edge_profiles/ggd/j_perpendicular_viscosity/diamagnetic": "edge_plasma_physics",
-     "plasma_profiles/ggd/j_perpendicular_viscosity/diamagnetic": "plasma_state"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0.01,
-      "edge_plasma_physics": 0.06,
-      "plasma_state": 0.93
-     },
-     "confidence": 0.89
-    },
     "choice": "plasma_state",
     "probability": 0.93,
     "decided": true,
@@ -1856,27 +1901,12 @@
    {
     "name": "electron_deposited_power",
     "stored": "transport",
-    "sources": {
-     "plasma_sources/source/global_quantities/electrons/power": "auxiliary_heating",
-     "core_sources/source/global_quantities/electrons/power": "transport"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "auxiliary_heating",
-     "probabilities": {
-      "general": 0,
-      "auxiliary_heating": 0.84,
-      "plasma_state": 0.01,
-      "transport": 0.15
-     },
-     "confidence": 0.79
-    },
     "choice": "auxiliary_heating",
     "probability": 0.84,
     "decided": true,
@@ -1886,24 +1916,11 @@
    {
     "name": "equivalent_electron_source_rate_due_to_injection",
     "stored": "plant_systems",
-    "sources": {
-     "gas_injection/valve/electron_rate": "fueling"
-    },
     "candidates": [
      "edge_plasma_physics",
      "fueling",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fueling",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0.01,
-      "fueling": 0.99
-     },
-     "confidence": 0.98
-    },
     "choice": "fueling",
     "probability": 0.99,
     "decided": true,
@@ -1913,24 +1930,10 @@
    {
     "name": "first_local_tangential_coordinate_of_detector",
     "stored": "spectroscopy",
-    "sources": {
-     "mse/channel/detector/outline/x1": "spectroscopy",
-     "spectrometer_visible/channel/detector/outline/x1": "spectroscopy",
-     "spectrometer_uv/channel/detector/outline/x1": "spectroscopy"
-    },
     "candidates": [
      "general",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "spectroscopy",
-     "probabilities": {
-      "general": 0.29,
-      "spectroscopy": 0.71
-     },
-     "confidence": 0.42
-    },
     "choice": "spectroscopy",
     "probability": 0.71,
     "decided": true,
@@ -1940,28 +1943,11 @@
    {
     "name": "first_local_tangential_coordinate_of_fibre_bundle",
     "stored": null,
-    "sources": {
-     "camera_ir/fibre_bundle/fibre_positions/x1": "radiation_measurement_diagnostics",
-     "spectrometer_visible/channel/fibre_bundle/fibre_positions/x1": "spectroscopy",
-     "camera_visible/channel/fibre_bundle/geometry/outline/x1": "radiation_measurement_diagnostics",
-     "spectrometer_visible/channel/fibre_bundle/geometry/outline/x1": "spectroscopy",
-     "camera_ir/fibre_bundle/geometry/outline/x1": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.6,
-      "radiation_measurement_diagnostics": 0.2,
-      "spectroscopy": 0.2
-     },
-     "confidence": 0.4
-    },
     "choice": "general",
     "probability": 0.6,
     "decided": false,
@@ -1971,22 +1957,10 @@
    {
     "name": "first_local_tangential_coordinate_of_grating",
     "stored": "spectroscopy",
-    "sources": {
-     "spectrometer_uv/channel/grating/outline/x1": "spectroscopy"
-    },
     "candidates": [
      "general",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "spectroscopy",
-     "probabilities": {
-      "general": 0.36,
-      "spectroscopy": 0.64
-     },
-     "confidence": 0.28
-    },
     "choice": "spectroscopy",
     "probability": 0.64,
     "decided": true,
@@ -1996,25 +1970,10 @@
    {
     "name": "first_local_tangential_coordinate_of_reflectometer_antenna",
     "stored": "electromagnetic_wave_diagnostics",
-    "sources": {
-     "reflectometer_fluctuation/channel/antenna_detection_static/outline/x1": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/channel/antenna_detection/outline/x1": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/channel/antenna_emission/outline/x1": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/antenna_emission_static/outline/x1": "electromagnetic_wave_diagnostics"
-    },
     "candidates": [
      "electromagnetic_wave_diagnostics",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "electromagnetic_wave_diagnostics",
-     "probabilities": {
-      "general": 0.04,
-      "electromagnetic_wave_diagnostics": 0.96
-     },
-     "confidence": 0.92
-    },
     "choice": "electromagnetic_wave_diagnostics",
     "probability": 0.96,
     "decided": true,
@@ -2024,26 +1983,11 @@
    {
     "name": "first_local_tangential_front_surface_radius_of_optical_element",
     "stored": "radiation_measurement_diagnostics",
-    "sources": {
-     "camera_visible/channel/optical_element/front_surface/x1_curvature": "radiation_measurement_diagnostics",
-     "spectrometer_visible/channel/optical_element/front_surface/x1_curvature": "spectroscopy",
-     "camera_ir/optical_element/front_surface/x1_curvature": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.59,
-      "radiation_measurement_diagnostics": 0.36,
-      "spectroscopy": 0.05
-     },
-     "confidence": 0.38
-    },
     "choice": "general",
     "probability": 0.59,
     "decided": false,
@@ -2053,24 +1997,10 @@
    {
     "name": "first_local_tangential_width_of_detector",
     "stored": "spectroscopy",
-    "sources": {
-     "mse/channel/detector/x1_width": "spectroscopy",
-     "spectrometer_uv/channel/detector/x1_width": "spectroscopy",
-     "spectrometer_visible/channel/detector/x1_width": "spectroscopy"
-    },
     "candidates": [
      "general",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "spectroscopy",
-     "probabilities": {
-      "general": 0.06,
-      "spectroscopy": 0.94
-     },
-     "confidence": 0.88
-    },
     "choice": "spectroscopy",
     "probability": 0.94,
     "decided": true,
@@ -2080,26 +2010,11 @@
    {
     "name": "frequency_of_wave_diagnostic_channel",
     "stored": "electromagnetic_wave_diagnostics",
-    "sources": {
-     "reflectometer_fluctuation/channel/frequencies": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/channel/frequencies": "electromagnetic_wave_diagnostics",
-     "ece/channel/frequency": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "electromagnetic_wave_diagnostics",
      "general",
      "radiation_measurement_diagnostics"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "electromagnetic_wave_diagnostics",
-     "probabilities": {
-      "general": 0.07,
-      "electromagnetic_wave_diagnostics": 0.82,
-      "radiation_measurement_diagnostics": 0.11
-     },
-     "confidence": 0.73
-    },
     "choice": "electromagnetic_wave_diagnostics",
     "probability": 0.82,
     "decided": true,
@@ -2109,24 +2024,11 @@
    {
     "name": "gas_flow_of_pellet_injector_due_to_fragmentation",
     "stored": "fueling",
-    "sources": {
-     "spi/injector/fragmentation_gas/flow_rate": "fueling"
-    },
     "candidates": [
      "edge_plasma_physics",
      "fueling",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fueling",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "fueling": 1
-     },
-     "confidence": 1
-    },
     "choice": "fueling",
     "probability": 1,
     "decided": true,
@@ -2136,24 +2038,11 @@
    {
     "name": "incident_electron_kinetic_energy_flux_at_wall",
     "stored": "plasma_wall_interactions",
-    "sources": {
-     "wall/description_ggd/ggd/energy_fluxes/kinetic/electrons/incident/values": "plasma_wall_interactions"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_wall_interactions"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_wall_interactions",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0.02,
-      "plasma_wall_interactions": 0.98
-     },
-     "confidence": 0.97
-    },
     "choice": "plasma_wall_interactions",
     "probability": 0.98,
     "decided": true,
@@ -2163,22 +2052,10 @@
    {
     "name": "line_averaged_krypton_ion_density",
     "stored": "particle_measurement_diagnostics",
-    "sources": {
-     "summary/line_average/n_i/krypton/value": "plasma_state"
-    },
     "candidates": [
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "plasma_state": 1
-     },
-     "confidence": 1
-    },
     "choice": "plasma_state",
     "probability": 1,
     "decided": true,
@@ -2188,24 +2065,11 @@
    {
     "name": "linear_plasma_decay_time_due_to_disruption",
     "stored": "magnetohydrodynamics",
-    "sources": {
-     "summary/disruption/decay_times/ip/linear_custom/decay_time/value": "magnetohydrodynamics"
-    },
     "candidates": [
      "general",
      "magnetohydrodynamics",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "magnetohydrodynamics",
-     "probabilities": {
-      "general": 0,
-      "magnetohydrodynamics": 0.99,
-      "plasma_state": 0.01
-     },
-     "confidence": 0.98
-    },
     "choice": "magnetohydrodynamics",
     "probability": 0.99,
     "decided": true,
@@ -2215,24 +2079,11 @@
    {
     "name": "lithium_6_fraction_of_breeder_blanket",
     "stored": "structural_components",
-    "sources": {
-     "breeding_blanket/li6_fraction": "structural_components"
-    },
     "candidates": [
      "general",
      "machine_operations",
      "structural_components"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "structural_components",
-     "probabilities": {
-      "general": 0.02,
-      "machine_operations": 0,
-      "structural_components": 0.98
-     },
-     "confidence": 0.97
-    },
     "choice": "structural_components",
     "probability": 0.98,
     "decided": true,
@@ -2242,25 +2093,11 @@
    {
     "name": "lower_triangularity_of_plasma_boundary",
     "stored": "equilibrium",
-    "sources": {
-     "summary/boundary/triangularity_lower/value": "equilibrium",
-     "equilibrium/time_slice/boundary/triangularity_lower": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0,
-      "equilibrium": 1,
-      "plasma_state": 0
-     },
-     "confidence": 1
-    },
     "choice": "equilibrium",
     "probability": 1,
     "decided": true,
@@ -2270,22 +2107,10 @@
    {
     "name": "major_length_of_antenna_strap",
     "stored": "auxiliary_heating",
-    "sources": {
-     "ic_antennas/antenna/module/strap/geometry/oblique/length_alpha": "auxiliary_heating"
-    },
     "candidates": [
      "auxiliary_heating",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "auxiliary_heating",
-     "probabilities": {
-      "general": 0.01,
-      "auxiliary_heating": 0.99
-     },
-     "confidence": 0.98
-    },
     "choice": "auxiliary_heating",
     "probability": 0.99,
     "decided": true,
@@ -2295,25 +2120,11 @@
    {
     "name": "methane_carbon_13_prefill_equivalent_electron_count",
     "stored": "plant_systems",
-    "sources": {
-     "summary/gas_injection_prefill/methane/value": "fueling",
-     "summary/gas_injection_prefill/methane_carbon_13/value": "fueling"
-    },
     "candidates": [
      "edge_plasma_physics",
      "fueling",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fueling",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "fueling": 1
-     },
-     "confidence": 1
-    },
     "choice": "fueling",
     "probability": 1,
     "decided": true,
@@ -2323,29 +2134,12 @@
    {
     "name": "neutral_particle_source_rate",
     "stored": "transport",
-    "sources": {
-     "plasma_sources/source/ggd/neutral/particles/values": "transport",
-     "edge_sources/source/ggd/neutral/particles/values": "edge_plasma_physics",
-     "core_sources/source/profiles_1d/neutral/particles": "transport",
-     "plasma_sources/source/profiles_1d/neutral/particles": "transport"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0.01,
-      "edge_plasma_physics": 0.02,
-      "plasma_state": 0,
-      "transport": 0.97
-     },
-     "confidence": 0.96
-    },
     "choice": "transport",
     "probability": 0.97,
     "decided": true,
@@ -2355,24 +2149,11 @@
    {
     "name": "nitrogen_equivalent_electron_source_rate",
     "stored": "plant_systems",
-    "sources": {
-     "summary/gas_injection_rates/nitrogen/value": "fueling"
-    },
     "candidates": [
      "edge_plasma_physics",
      "fueling",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fueling",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "fueling": 1
-     },
-     "confidence": 1
-    },
     "choice": "fueling",
     "probability": 1,
     "decided": true,
@@ -2382,27 +2163,11 @@
    {
     "name": "normalized_electron_collisionality",
     "stored": "transport",
-    "sources": {
-     "edge_profiles/profiles_1d/electrons/collisionality_norm": "edge_plasma_physics",
-     "summary/pedestal_fits/linear/nustar_pedestal_top_electron/value": "edge_plasma_physics",
-     "core_profiles/profiles_1d/electrons/collisionality_norm": "plasma_state",
-     "plasma_profiles/profiles_1d/electrons/collisionality_norm": "plasma_state"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0.02,
-      "edge_plasma_physics": 0.09,
-      "plasma_state": 0.89
-     },
-     "confidence": 0.83
-    },
     "choice": "plasma_state",
     "probability": 0.89,
     "decided": true,
@@ -2412,23 +2177,10 @@
    {
     "name": "normalized_neutral_beam_launched_power",
     "stored": "auxiliary_heating",
-    "sources": {
-     "summary/heating_current_drive/nbi/beam_power_fraction/value": "auxiliary_heating",
-     "nbi/unit/beam_power_fraction": "auxiliary_heating"
-    },
     "candidates": [
      "auxiliary_heating",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "auxiliary_heating",
-     "probabilities": {
-      "general": 0,
-      "auxiliary_heating": 1
-     },
-     "confidence": 1
-    },
     "choice": "auxiliary_heating",
     "probability": 1,
     "decided": true,
@@ -2438,24 +2190,11 @@
    {
     "name": "normalized_perturbed_parallel_magnetic_field_amplitude",
     "stored": "gyrokinetics",
-    "sources": {
-     "gyrokinetics_local/linear/wavevector/eigenmode/fields/b_field_parallel_perturbed_weight": "gyrokinetics"
-    },
     "candidates": [
      "general",
      "gyrokinetics",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "gyrokinetics",
-     "probabilities": {
-      "general": 0,
-      "gyrokinetics": 0.96,
-      "plasma_state": 0.04
-     },
-     "confidence": 0.94
-    },
     "choice": "gyrokinetics",
     "probability": 0.96,
     "decided": true,
@@ -2465,18 +2204,6 @@
    {
     "name": "parallel_conductivity",
     "stored": "transport",
-    "sources": {
-     "plasma_sources/source/profiles_1d/conductivity_parallel": "transport",
-     "edge_profiles/profiles_1d/conductivity_parallel": "edge_plasma_physics",
-     "core_sources/source/profiles_1d/conductivity_parallel": "transport",
-     "sawteeth/profiles_1d/conductivity_parallel": "transport",
-     "plasma_transport/model/ggd/conductivity/parallel": "transport",
-     "core_profiles/profiles_1d/conductivity_parallel": "transport",
-     "plasma_profiles/profiles_1d/conductivity_parallel": "transport",
-     "core_transport/model/profiles_1d/conductivity_parallel": "transport",
-     "edge_transport/model/ggd/conductivity/parallel": "transport",
-     "plasma_transport/model/profiles_1d/conductivity_parallel": "transport"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
@@ -2484,18 +2211,6 @@
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "magnetohydrodynamics": 0,
-      "plasma_state": 0,
-      "transport": 1
-     },
-     "confidence": 1
-    },
     "choice": "transport",
     "probability": 1,
     "decided": true,
@@ -2505,27 +2220,12 @@
    {
     "name": "parallel_magnetic_field",
     "stored": "equilibrium",
-    "sources": {
-     "edge_profiles/ggd/b_field/parallel": "equilibrium",
-     "plasma_profiles/ggd/b_field/parallel": "equilibrium"
-    },
     "candidates": [
      "edge_plasma_physics",
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "equilibrium": 0.2,
-      "plasma_state": 0.8
-     },
-     "confidence": 0.73
-    },
     "choice": "plasma_state",
     "probability": 0.8,
     "decided": true,
@@ -2535,30 +2235,12 @@
    {
     "name": "parallel_momentum_diffusion_coefficient",
     "stored": "transport",
-    "sources": {
-     "plasma_transport/model/ggd/momentum/d/parallel": "transport",
-     "edge_transport/model/ggd/momentum/d/parallel": "transport",
-     "edge_transport/model/ggd/neutral/momentum/d/parallel": "transport",
-     "edge_transport/model/ggd/ion/momentum/d/parallel": "transport",
-     "plasma_transport/model/ggd/neutral/momentum/d/parallel": "transport"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "plasma_state": 0,
-      "transport": 1
-     },
-     "confidence": 1
-    },
     "choice": "transport",
     "probability": 1,
     "decided": true,
@@ -2568,27 +2250,12 @@
    {
     "name": "parallel_neutral_internal_state_diffusivity",
     "stored": "transport",
-    "sources": {
-     "plasma_transport/model/ggd/neutral/state/particles/d_parallel/values": "transport",
-     "edge_transport/model/ggd/neutral/state/particles/d_parallel/values": "transport"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "plasma_state": 0,
-      "transport": 1
-     },
-     "confidence": 1
-    },
     "choice": "transport",
     "probability": 1,
     "decided": true,
@@ -2598,31 +2265,12 @@
    {
     "name": "parallel_neutral_internal_state_momentum_flux",
     "stored": "transport",
-    "sources": {
-     "edge_transport/model/ggd/neutral/state/momentum/flux_parallel/values": "transport",
-     "plasma_transport/model/profiles_1d/neutral/state/momentum/flux_parallel/values": "transport",
-     "plasma_transport/model/ggd/neutral/state/momentum/flux_parallel/values": "transport",
-     "plasma_transport/model/ggd/neutral/state/momentum/flux/parallel": "transport",
-     "edge_transport/model/ggd/neutral/state/momentum/flux/parallel": "transport",
-     "plasma_transport/model/profiles_1d/neutral/state/momentum/flux/parallel": "transport"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "plasma_state": 0,
-      "transport": 1
-     },
-     "confidence": 1
-    },
     "choice": "transport",
     "probability": 1,
     "decided": true,
@@ -2632,27 +2280,12 @@
    {
     "name": "parallel_power_normalized_of_beam_tracing_beam",
     "stored": "electromagnetic_wave_diagnostics",
-    "sources": {
-     "waves/coherent_wave/beam_tracing/beam/power_flow_norm/parallel": "waves",
-     "ece/channel/beam_tracing/beam/power_flow_norm/parallel": "waves"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "radiation_measurement_diagnostics",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0,
-      "auxiliary_heating": 0.05,
-      "radiation_measurement_diagnostics": 0,
-      "waves": 0.95
-     },
-     "confidence": 0.93
-    },
     "choice": "waves",
     "probability": 0.95,
     "decided": true,
@@ -2662,25 +2295,11 @@
    {
     "name": "per_toroidal_mode_thermal_ion_power_density",
     "stored": "auxiliary_heating",
-    "sources": {
-     "waves/coherent_wave/profiles_2d/ion/power_density_thermal_n_phi": "waves",
-     "waves/coherent_wave/profiles_1d/ion/power_density_thermal_n_phi": "waves"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0,
-      "auxiliary_heating": 0.05,
-      "waves": 0.95
-     },
-     "confidence": 0.92
-    },
     "choice": "waves",
     "probability": 0.95,
     "decided": true,
@@ -2690,30 +2309,11 @@
    {
     "name": "perpendicular_plasma_pressure",
     "stored": "edge_plasma_physics",
-    "sources": {
-     "edge_profiles/ggd/pressure_perpendicular/values": "edge_plasma_physics",
-     "core_profiles/profiles_1d/pressure_perpendicular": "plasma_state",
-     "edge_profiles/profiles_1d/pressure_perpendicular": "edge_plasma_physics",
-     "core_profiles/profiles_2d/pressure_perpendicular": "plasma_state",
-     "plasma_profiles/profiles_1d/pressure_perpendicular": "plasma_state",
-     "plasma_profiles/profiles_2d/pressure_perpendicular": "plasma_state",
-     "plasma_profiles/ggd/pressure_perpendicular/values": "plasma_state"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "plasma_state": 1
-     },
-     "confidence": 1
-    },
     "choice": "plasma_state",
     "probability": 1,
     "decided": true,
@@ -2723,24 +2323,11 @@
    {
     "name": "plasma_inductance",
     "stored": "equilibrium",
-    "sources": {
-     "equilibrium/time_slice/global_quantities/plasma_inductance": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0,
-      "equilibrium": 0.51,
-      "plasma_state": 0.49
-     },
-     "confidence": 0.26
-    },
     "choice": "equilibrium",
     "probability": 0.51,
     "decided": false,
@@ -2750,28 +2337,12 @@
    {
     "name": "product_of_toroidal_current_density_and_major_radius",
     "stored": "magnetohydrodynamics",
-    "sources": {
-     "mhd/ggd/r_j_phi/values": "magnetohydrodynamics",
-     "plasma_profiles/ggd/r_j_total_phi/values": "plasma_state",
-     "edge_profiles/ggd/r_j_total_phi/values": "edge_plasma_physics"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "magnetohydrodynamics",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0.01,
-      "magnetohydrodynamics": 0.04,
-      "plasma_state": 0.95
-     },
-     "confidence": 0.93
-    },
     "choice": "plasma_state",
     "probability": 0.95,
     "decided": true,
@@ -2781,28 +2352,12 @@
    {
     "name": "radial_coordinate_of_annulus_center",
     "stored": "magnetic_field_systems",
-    "sources": {
-     "ic_antennas/antenna/module/strap/geometry/annulus/r": "auxiliary_heating",
-     "pf_passive/loop/element/geometry/annulus/r": "magnetic_field_systems",
-     "ferritic/object/axisymmetric/annulus/r": "magnetic_field_systems"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "machine_operations",
      "magnetic_field_systems"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.53,
-      "auxiliary_heating": 0.1,
-      "machine_operations": 0,
-      "magnetic_field_systems": 0.37
-     },
-     "confidence": 0.37
-    },
     "choice": "general",
     "probability": 0.53,
     "decided": false,
@@ -2812,25 +2367,11 @@
    {
     "name": "radial_coordinate_of_detector_pixel",
     "stored": "radiation_measurement_diagnostics",
-    "sources": {
-     "spectrometer_x_ray_crystal/channel/camera/pixel_position/r": "spectroscopy",
-     "camera_x_rays/camera/pixel_position/r": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.58,
-      "radiation_measurement_diagnostics": 0.33,
-      "spectroscopy": 0.09
-     },
-     "confidence": 0.37
-    },
     "choice": "general",
     "probability": 0.58,
     "decided": false,
@@ -2840,25 +2381,11 @@
    {
     "name": "radial_coordinate_of_rectangle_center",
     "stored": "magnetic_field_systems",
-    "sources": {
-     "ferritic/object/axisymmetric/rectangle/r": "magnetic_field_systems",
-     "iron_core/segment/geometry/rectangle/r": "magnetic_field_systems"
-    },
     "candidates": [
      "general",
      "machine_operations",
      "magnetic_field_systems"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "magnetic_field_systems",
-     "probabilities": {
-      "general": 0.03,
-      "machine_operations": 0,
-      "magnetic_field_systems": 0.97
-     },
-     "confidence": 0.96
-    },
     "choice": "magnetic_field_systems",
     "probability": 0.97,
     "decided": true,
@@ -2868,24 +2395,11 @@
    {
     "name": "radial_coordinate_of_thick_line_endpoint",
     "stored": "equilibrium",
-    "sources": {
-     "pf_plasma/element/geometry/thick_line/first_point/r": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0.01,
-      "equilibrium": 0.95,
-      "plasma_state": 0.04
-     },
-     "confidence": 0.92
-    },
     "choice": "equilibrium",
     "probability": 0.95,
     "decided": true,
@@ -2895,25 +2409,11 @@
    {
     "name": "radial_coordinate_of_x_point",
     "stored": "equilibrium",
-    "sources": {
-     "equilibrium/time_slice/constraints/x_point/position_measured/r": "equilibrium",
-     "summary/boundary/x_point_main/r": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0,
-      "equilibrium": 0.99,
-      "plasma_state": 0.01
-     },
-     "confidence": 0.98
-    },
     "choice": "equilibrium",
     "probability": 0.99,
     "decided": true,
@@ -2923,27 +2423,11 @@
    {
     "name": "radial_current_density_due_to_ion_neutral_friction",
     "stored": "plasma_state",
-    "sources": {
-     "plasma_profiles/ggd/j_ion_neutral_friction/radial": "plasma_state",
-     "edge_profiles/ggd/j_ion_neutral_friction/r": "edge_plasma_physics",
-     "plasma_profiles/ggd/j_ion_neutral_friction/r": "plasma_state",
-     "edge_profiles/ggd/j_ion_neutral_friction/radial": "edge_plasma_physics"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "edge_plasma_physics",
-     "probabilities": {
-      "general": 0.26,
-      "edge_plasma_physics": 0.4,
-      "plasma_state": 0.34
-     },
-     "confidence": 0.1
-    },
     "choice": "edge_plasma_physics",
     "probability": 0.4,
     "decided": false,
@@ -2953,29 +2437,12 @@
    {
     "name": "radial_effective_neutral_internal_state_velocity_due_to_convection",
     "stored": "transport",
-    "sources": {
-     "plasma_transport/model/ggd/neutral/state/particles/v_radial/values": "transport",
-     "edge_transport/model/ggd/neutral/state/particles/v_radial/values": "transport",
-     "edge_transport/model/ggd/neutral/state/momentum/v/radial": "edge_plasma_physics",
-     "plasma_transport/model/ggd/neutral/state/momentum/v/radial": "transport"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "plasma_state": 0.01,
-      "transport": 0.99
-     },
-     "confidence": 0.99
-    },
     "choice": "transport",
     "probability": 0.99,
     "decided": true,
@@ -2985,19 +2452,6 @@
    {
     "name": "radial_electric_field",
     "stored": "plasma_state",
-    "sources": {
-     "reflectometer_fluctuation/channel/doppler/e_field_radial": "electromagnetic_wave_diagnostics",
-     "edge_profiles/profiles_1d/e_field/radial": "edge_plasma_physics",
-     "core_transport/model/profiles_1d/e_field_radial": "transport",
-     "plasma_profiles/profiles_1d/e_field/radial": "plasma_state",
-     "wall/description_ggd/ggd/e_field/r": "magnetic_field_systems",
-     "plasma_profiles/ggd/e_field/r": "plasma_state",
-     "core_profiles/profiles_1d/e_field/radial": "plasma_state",
-     "edge_profiles/ggd/e_field/r": "edge_plasma_physics",
-     "plasma_profiles/ggd/e_field/radial": "plasma_state",
-     "plasma_transport/model/profiles_1d/e_field_radial": "transport",
-     "edge_profiles/ggd/e_field/radial": "edge_plasma_physics"
-    },
     "candidates": [
      "edge_plasma_physics",
      "electromagnetic_wave_diagnostics",
@@ -3008,21 +2462,6 @@
      "plasma_wall_interactions",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0.03,
-      "edge_plasma_physics": 0.13,
-      "electromagnetic_wave_diagnostics": 0,
-      "machine_operations": 0,
-      "magnetic_field_systems": 0,
-      "plasma_state": 0.83,
-      "plasma_wall_interactions": 0,
-      "transport": 0.01
-     },
-     "confidence": 0.81
-    },
     "choice": "plasma_state",
     "probability": 0.83,
     "decided": true,
@@ -3032,30 +2471,12 @@
    {
     "name": "radial_ion_momentum_convection_velocity",
     "stored": "transport",
-    "sources": {
-     "plasma_transport/model/ggd/ion/momentum/v/r": "transport",
-     "plasma_transport/model/profiles_1d/ion/momentum/radial/v": "transport",
-     "edge_transport/model/ggd/ion/momentum/v_radial/values": "transport",
-     "edge_transport/model/ggd/ion/momentum/v/r": "transport",
-     "core_transport/model/profiles_1d/ion/momentum/radial/v": "transport"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "plasma_state": 0.01,
-      "transport": 0.99
-     },
-     "confidence": 0.99
-    },
     "choice": "transport",
     "probability": 0.99,
     "decided": true,
@@ -3065,16 +2486,6 @@
    {
     "name": "radial_magnetic_field",
     "stored": "equilibrium",
-    "sources": {
-     "plasma_profiles/ggd/b_field/radial": "equilibrium",
-     "mhd/ggd/b_field_r/values": "magnetohydrodynamics",
-     "plasma_profiles/ggd/b_field/r": "equilibrium",
-     "wall/description_ggd/ggd/b_field/r": "magnetic_field_systems",
-     "equilibrium/time_slice/ggd/b_field_r/values": "equilibrium",
-     "equilibrium/time_slice/profiles_2d/b_field_r": "equilibrium",
-     "edge_profiles/ggd/b_field/r": "equilibrium",
-     "edge_profiles/ggd/b_field/radial": "equilibrium"
-    },
     "candidates": [
      "edge_plasma_physics",
      "equilibrium",
@@ -3085,21 +2496,6 @@
      "plasma_state",
      "plasma_wall_interactions"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "equilibrium": 0.52,
-      "machine_operations": 0,
-      "magnetic_field_systems": 0.01,
-      "magnetohydrodynamics": 0,
-      "plasma_state": 0.47,
-      "plasma_wall_interactions": 0
-     },
-     "confidence": 0.45
-    },
     "choice": "equilibrium",
     "probability": 0.52,
     "decided": false,
@@ -3109,27 +2505,11 @@
    {
     "name": "radial_neutral_internal_state_velocity_due_to_e_cross_b_drift",
     "stored": "plasma_state",
-    "sources": {
-     "edge_profiles/ggd/neutral/state/velocity_exb/radial": "edge_plasma_physics",
-     "plasma_profiles/ggd/neutral/state/velocity_exb/r": "plasma_state",
-     "edge_profiles/ggd/neutral/state/velocity_exb/r": "edge_plasma_physics",
-     "plasma_profiles/ggd/neutral/state/velocity_exb/radial": "plasma_state"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0.01,
-      "edge_plasma_physics": 0.12,
-      "plasma_state": 0.87
-     },
-     "confidence": 0.8
-    },
     "choice": "plasma_state",
     "probability": 0.87,
     "decided": true,
@@ -3139,27 +2519,12 @@
    {
     "name": "radial_neutral_momentum_flux",
     "stored": "transport",
-    "sources": {
-     "plasma_transport/model/ggd/neutral/momentum/flux_radial/values": "transport",
-     "edge_transport/model/ggd/neutral/momentum/flux/radial": "transport"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0.01,
-      "plasma_state": 0,
-      "transport": 0.99
-     },
-     "confidence": 0.99
-    },
     "choice": "transport",
     "probability": 0.99,
     "decided": true,
@@ -3169,25 +2534,11 @@
    {
     "name": "radial_outline_of_poloidal_field_coil",
     "stored": "magnetic_field_systems",
-    "sources": {
-     "pf_active/coil/geometry/arcs_of_circle/r": "magnetic_field_systems",
-     "pf_active/coil/geometry/outline/r": "magnetic_field_systems"
-    },
     "candidates": [
      "general",
      "machine_operations",
      "magnetic_field_systems"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "magnetic_field_systems",
-     "probabilities": {
-      "general": 0,
-      "machine_operations": 0,
-      "magnetic_field_systems": 1
-     },
-     "confidence": 1
-    },
     "choice": "magnetic_field_systems",
     "probability": 1,
     "decided": true,
@@ -3197,28 +2548,12 @@
    {
     "name": "radial_plasma_velocity",
     "stored": "magnetohydrodynamics",
-    "sources": {
-     "mhd/ggd/velocity_r/values": "magnetohydrodynamics",
-     "edge_transport/model/ggd/momentum/v/radial": "edge_plasma_physics",
-     "edge_transport/model/ggd/momentum/v/r": "edge_plasma_physics"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "magnetohydrodynamics",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0.05,
-      "edge_plasma_physics": 0.18,
-      "magnetohydrodynamics": 0.06,
-      "plasma_state": 0.71
-     },
-     "confidence": 0.61
-    },
     "choice": "plasma_state",
     "probability": 0.71,
     "decided": true,
@@ -3228,28 +2563,12 @@
    {
     "name": "radial_wave_vector_of_beam_tracing_beam",
     "stored": "electromagnetic_wave_diagnostics",
-    "sources": {
-     "ece/channel/beam_tracing/beam/wave_vector/k_r": "waves",
-     "waves/coherent_wave/beam_tracing/beam/wave_vector/k_r": "waves",
-     "ec_launchers/beam/direction/kr": "auxiliary_heating"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "radiation_measurement_diagnostics",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0,
-      "auxiliary_heating": 0.01,
-      "radiation_measurement_diagnostics": 0,
-      "waves": 0.99
-     },
-     "confidence": 0.99
-    },
     "choice": "waves",
     "probability": 0.99,
     "decided": true,
@@ -3259,25 +2578,11 @@
    {
     "name": "radiated_power_over_scrape_off_layer",
     "stored": "edge_plasma_physics",
-    "sources": {
-     "summary/global_quantities/power_radiated_outside_lcfs/value": "radiation_measurement_diagnostics",
-     "summary/scrape_off_layer/power_radiated/value": "edge_plasma_physics"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "radiation_measurement_diagnostics"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "edge_plasma_physics",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0.62,
-      "radiation_measurement_diagnostics": 0.38
-     },
-     "confidence": 0.43
-    },
     "choice": "edge_plasma_physics",
     "probability": 0.62,
     "decided": false,
@@ -3287,27 +2592,12 @@
    {
     "name": "resistive_diffusion_time",
     "stored": null,
-    "sources": {
-     "summary/global_quantities/tau_resistive/value": "transport",
-     "mhd_linear/time_slice/toroidal_mode/plasma/tau_resistive": "magnetohydrodynamics"
-    },
     "candidates": [
      "general",
      "magnetohydrodynamics",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0,
-      "magnetohydrodynamics": 0.39,
-      "plasma_state": 0.01,
-      "transport": 0.6
-     },
-     "confidence": 0.47
-    },
     "choice": "transport",
     "probability": 0.6,
     "decided": false,
@@ -3317,26 +2607,11 @@
    {
     "name": "roughness_of_optical_element",
     "stored": "radiation_measurement_diagnostics",
-    "sources": {
-     "spectrometer_visible/channel/optical_element/material_properties/roughness": "spectroscopy",
-     "camera_ir/optical_element/material_properties/roughness": "radiation_measurement_diagnostics",
-     "camera_visible/channel/optical_element/material_properties/roughness": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.53,
-      "radiation_measurement_diagnostics": 0.39,
-      "spectroscopy": 0.08
-     },
-     "confidence": 0.3
-    },
     "choice": "general",
     "probability": 0.53,
     "decided": false,
@@ -3346,24 +2621,11 @@
    {
     "name": "second_inclination_length_of_iron_core_segment",
     "stored": "magnetic_field_systems",
-    "sources": {
-     "iron_core/segment/geometry/oblique/length_beta": "magnetic_field_systems"
-    },
     "candidates": [
      "general",
      "machine_operations",
      "magnetic_field_systems"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "magnetic_field_systems",
-     "probabilities": {
-      "general": 0,
-      "machine_operations": 0,
-      "magnetic_field_systems": 1
-     },
-     "confidence": 1
-    },
     "choice": "magnetic_field_systems",
     "probability": 1,
     "decided": true,
@@ -3373,24 +2635,11 @@
    {
     "name": "second_inclination_length_of_poloidal_field_coil_element",
     "stored": "magnetic_field_systems",
-    "sources": {
-     "pf_active/coil/element/geometry/oblique/length_beta": "magnetic_field_systems"
-    },
     "candidates": [
      "general",
      "machine_operations",
      "magnetic_field_systems"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "magnetic_field_systems",
-     "probabilities": {
-      "general": 0,
-      "machine_operations": 0,
-      "magnetic_field_systems": 1
-     },
-     "confidence": 1
-    },
     "choice": "magnetic_field_systems",
     "probability": 1,
     "decided": true,
@@ -3400,26 +2649,11 @@
    {
     "name": "thermal_energy_decay_time_due_to_disruption",
     "stored": "magnetohydrodynamics",
-    "sources": {
-     "summary/disruption/decay_times/energy_thermal/linear_custom/decay_time/value": "magnetohydrodynamics",
-     "summary/disruption/decay_times/energy_thermal/linear_20_80/value": "magnetohydrodynamics",
-     "summary/disruption/decay_times/energy_thermal/exponential/value": "magnetohydrodynamics"
-    },
     "candidates": [
      "general",
      "magnetohydrodynamics",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "magnetohydrodynamics",
-     "probabilities": {
-      "general": 0,
-      "magnetohydrodynamics": 0.99,
-      "plasma_state": 0.01
-     },
-     "confidence": 0.98
-    },
     "choice": "magnetohydrodynamics",
     "probability": 0.99,
     "decided": true,
@@ -3429,33 +2663,12 @@
    {
     "name": "thermal_plasma_pressure",
     "stored": "edge_plasma_physics",
-    "sources": {
-     "edge_profiles/ggd/pressure_thermal/values": "edge_plasma_physics",
-     "plasma_profiles/profiles_1d/pressure_thermal": "plasma_state",
-     "sawteeth/profiles_1d/pressure_thermal": "plasma_state",
-     "plasma_profiles/ggd/pressure_thermal/values": "plasma_state",
-     "plasma_profiles/profiles_2d/pressure_thermal": "plasma_state",
-     "edge_profiles/profiles_1d/pressure_thermal": "edge_plasma_physics",
-     "core_profiles/profiles_2d/pressure_thermal": "plasma_state",
-     "core_profiles/profiles_1d/pressure_thermal": "plasma_state"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "magnetohydrodynamics",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "magnetohydrodynamics": 0.01,
-      "plasma_state": 0.99
-     },
-     "confidence": 0.99
-    },
     "choice": "plasma_state",
     "probability": 0.99,
     "decided": true,
@@ -3465,32 +2678,12 @@
    {
     "name": "tilt_angle_of_beam_tracing_beam",
     "stored": "electromagnetic_wave_diagnostics",
-    "sources": {
-     "ece/channel/beam/phase/angle": "radiation_measurement_diagnostics",
-     "ece/channel/beam/spot/angle": "radiation_measurement_diagnostics",
-     "waves/coherent_wave/beam_tracing/beam/spot/angle": "waves",
-     "ece/channel/beam_tracing/beam/spot/angle": "waves",
-     "ece/channel/beam_tracing/beam/phase/angle": "waves",
-     "ec_launchers/beam/spot/angle": "auxiliary_heating",
-     "waves/coherent_wave/beam_tracing/beam/phase/angle": "waves"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "radiation_measurement_diagnostics",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0.04,
-      "auxiliary_heating": 0.01,
-      "radiation_measurement_diagnostics": 0.02,
-      "waves": 0.93
-     },
-     "confidence": 0.91
-    },
     "choice": "waves",
     "probability": 0.93,
     "decided": true,
@@ -3500,512 +2693,6 @@
    {
     "name": "time",
     "stored": "magnetohydrodynamics",
-    "sources": {
-     "equilibrium/time_slice/constraints/ip/time_measurement": "equilibrium",
-     "equilibrium/time_slice/constraints/j_parallel/time_measurement": "equilibrium",
-     "equilibrium/time_slice/constraints/n_e/time_measurement": "equilibrium",
-     "equilibrium/time_slice/constraints/pressure_rotational/time_measurement": "equilibrium",
-     "runaway_electrons/distribution/markers/orbit_integrals_instant/time_orbit": "runaway_electrons",
-     "refractometer/channel/bandwidth/time_detector": "electromagnetic_wave_diagnostics",
-     "real_time_data/topic/time_stamp": "machine_operations",
-     "ntms/time_slice/mode/detailed_evolution/time_detailed": "magnetohydrodynamics",
-     "langmuir_probes/reciprocating/plunge/time_within_plunge": "particle_measurement_diagnostics",
-     "distributions/distribution/markers/orbit_integrals_instant/time_orbit": "fast_particles",
-     "distribution_sources/source/markers/orbit_integrals_instant/time_orbit": "fast_particles",
-     "core_instant_changes/time": "plasma_state",
-     "core_instant_changes/change/profiles_1d/time": "plasma_state",
-     "workflow/time": "data_management",
-     "workflow/time_loop/workflow_cycle/time": "data_management",
-     "waves/time": "waves",
-     "waves/coherent_wave/full_wave/time": "waves",
-     "waves/coherent_wave/beam_tracing/time": "waves",
-     "waves/coherent_wave/profiles_2d/time": "waves",
-     "waves/coherent_wave/profiles_1d/time": "waves",
-     "waves/coherent_wave/global_quantities/time": "waves",
-     "wall/time": "plasma_wall_interactions",
-     "wall/description_ggd/ggd/time": "plasma_wall_interactions",
-     "wall/description_ggd/brdf/time": "structural_components",
-     "wall/description_ggd/thickness/time": "structural_components",
-     "wall/description_ggd/component/time": "structural_components",
-     "wall/description_ggd/material/time": "structural_components",
-     "wall/description_ggd/grid_ggd/time": "structural_components",
-     "wall/description_2d/vessel/unit/element/j_phi/time": "magnetic_field_systems",
-     "wall/description_2d/mobile/unit/outline/time": "plasma_wall_interactions",
-     "wall/description_2d/limiter/unit/power_nuclear/time": "plasma_wall_interactions",
-     "wall/description_2d/limiter/unit/midplane_power_density_nuclear/time": "plasma_wall_interactions",
-     "wall/first_wall_power_flux_peak_outside_divertors/time": "plasma_wall_interactions",
-     "wall/first_wall_power_flux_peak/time": "plasma_wall_interactions",
-     "turbulence/time": "turbulence",
-     "turbulence/profiles_2d/time": "turbulence",
-     "turbulence/grid_2d/time": "turbulence",
-     "transport_solver_numerics/time": "data_management",
-     "transport_solver_numerics/restart_files/time": "data_management",
-     "transport_solver_numerics/boundary_conditions_ggd/time": "transport",
-     "transport_solver_numerics/solver_1d/time": "data_management",
-     "transport_solver_numerics/time_step_min/time": "data_management",
-     "transport_solver_numerics/time_step_average/time": "data_management",
-     "transport_solver_numerics/time_step/time": "data_management",
-     "tf/time": "magnetic_field_systems",
-     "tf/delta_b_field_phi_vacuum_r/time": "magnetic_field_systems",
-     "tf/b_field_phi_vacuum_r/time": "magnetic_field_systems",
-     "tf/field_map/time": "magnetic_field_systems",
-     "tf/coil/neutron_fast_flux_inboard/time": "neutronics",
-     "tf/coil/voltage/time": "magnetic_field_systems",
-     "tf/coil/current/time": "magnetic_field_systems",
-     "tf/coil/conductor/voltage/time": "magnetic_field_systems",
-     "thomson_scattering/time": "particle_measurement_diagnostics",
-     "thomson_scattering/laser/energy_out/time": "particle_measurement_diagnostics",
-     "thomson_scattering/laser/energy_in/time": "particle_measurement_diagnostics",
-     "thomson_scattering/channel/n_e/time": "particle_measurement_diagnostics",
-     "thomson_scattering/channel/t_e/time": "particle_measurement_diagnostics",
-     "thomson_scattering/channel/distance_separatrix_midplane/time": "particle_measurement_diagnostics",
-     "thomson_scattering/channel/delta_position/time": "particle_measurement_diagnostics",
-     "temporary/time": "general",
-     "temporary/dynamic_float6d/value/time": "general",
-     "temporary/dynamic_float5d/value/time": "general",
-     "temporary/dynamic_float4d/value/time": "general",
-     "temporary/dynamic_integer3d/value/time": "general",
-     "temporary/dynamic_float3d/value/time": "general",
-     "temporary/dynamic_integer2d/value/time": "general",
-     "temporary/dynamic_float2d/value/time": "general",
-     "temporary/dynamic_integer1d/value/time": "general",
-     "temporary/dynamic_float1d/value/time": "general",
-     "summary/time": "general",
-     "spi/time": "fueling",
-     "spectrometer_x_ray_crystal/time": "spectroscopy",
-     "spectrometer_x_ray_crystal/channel/profiles_line_integrated/time": "spectroscopy",
-     "spectrometer_x_ray_crystal/channel/frame/time": "spectroscopy",
-     "spectrometer_visible/time": "spectroscopy",
-     "spectrometer_visible/channel/polarization_spectroscopy/time": "spectroscopy",
-     "spectrometer_visible/channel/isotope_ratios/time": "spectroscopy",
-     "spectrometer_visible/channel/isotope_ratios/isotope/time": "spectroscopy",
-     "spectrometer_visible/channel/validity_timed/time": "spectroscopy",
-     "spectrometer_visible/channel/filter_spectrometer/photon_count/time": "spectroscopy",
-     "spectrometer_visible/channel/filter_spectrometer/photoelectric_voltage/time": "spectroscopy",
-     "spectrometer_visible/channel/filter_spectrometer/output_voltage/time": "spectroscopy",
-     "spectrometer_visible/channel/grating_spectrometer/processed_line/intensity/time": "spectroscopy",
-     "spectrometer_visible/channel/grating_spectrometer/processed_line/radiance/time": "spectroscopy",
-     "spectrometer_visible/channel/grating_spectrometer/intensity_spectrum/time": "spectroscopy",
-     "spectrometer_visible/channel/grating_spectrometer/radiance_spectral/time": "spectroscopy",
-     "spectrometer_visible/channel/active_spatial_resolution/time": "spectroscopy",
-     "spectrometer_uv/time": "spectroscopy",
-     "spectrometer_uv/channel/validity_timed/time": "spectroscopy",
-     "spectrometer_uv/channel/processed_line/intensity/time": "spectroscopy",
-     "spectrometer_uv/channel/processed_line/radiance/time": "spectroscopy",
-     "spectrometer_uv/channel/intensity_spectrum/time": "spectroscopy",
-     "spectrometer_uv/channel/radiance_spectral/time": "spectroscopy",
-     "spectrometer_uv/channel/supply_high_voltage/voltage_set/time": "spectroscopy",
-     "spectrometer_uv/channel/line_of_sight/position_parameter/time": "spectroscopy",
-     "spectrometer_uv/channel/line_of_sight/second_point/time": "spectroscopy",
-     "spectrometer_uv/channel/detector_position_parameter/time": "spectroscopy",
-     "spectrometer_mass/time": "spectroscopy",
-     "spectrometer_mass/residual_spectrum/time": "spectroscopy",
-     "spectrometer_mass/channel/time": "spectroscopy",
-     "soft_x_rays/time": "radiation_measurement_diagnostics",
-     "soft_x_rays/channel/validity_timed/time": "radiation_measurement_diagnostics",
-     "soft_x_rays/channel/power/time": "radiation_measurement_diagnostics",
-     "soft_x_rays/channel/brightness/time": "radiation_measurement_diagnostics",
-     "sawteeth/time": "magnetohydrodynamics",
-     "sawteeth/profiles_1d/time": "magnetohydrodynamics",
-     "runaway_electrons/time": "runaway_electrons",
-     "runaway_electrons/distribution/markers/time": "runaway_electrons",
-     "runaway_electrons/distribution/ggd/time": "runaway_electrons",
-     "runaway_electrons/ggd_fluid/time": "runaway_electrons",
-     "runaway_electrons/grid_ggd/time": "data_management",
-     "runaway_electrons/profiles_1d/time": "runaway_electrons",
-     "refractometer/time": "electromagnetic_wave_diagnostics",
-     "refractometer/channel/n_e_line/time": "electromagnetic_wave_diagnostics",
-     "refractometer/channel/bandwidth/time": "electromagnetic_wave_diagnostics",
-     "refractometer/channel/bandwidth/phase_quadrature/time": "electromagnetic_wave_diagnostics",
-     "refractometer/channel/bandwidth/n_e_line/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/psi_normalization/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/doppler/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/fluctuations_spectrum/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/fluctuations_level/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/amplitude/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/phase/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/raw_signal/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/frequencies/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/antennas_orientation/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/psi_normalization/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/n_e/time": "plasma_state",
-     "reflectometer_profile/channel/n_e/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/channel/amplitude/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/channel/phase/time": "electromagnetic_wave_diagnostics",
-     "radiation/time": "plasma_state",
-     "radiation/process/ggd/time": "radiation_measurement_diagnostics",
-     "radiation/process/profiles_1d/time": "plasma_state",
-     "radiation/process/global_quantities/time": "plasma_state",
-     "radiation/grid_ggd/time": "data_management",
-     "pulse_schedule/time": "plasma_control",
-     "pulse_schedule/tf/time": "plasma_control",
-     "pulse_schedule/position_control/time": "plasma_control",
-     "pulse_schedule/pf_active/time": "plasma_control",
-     "pulse_schedule/flux_control/time": "plasma_control",
-     "pulse_schedule/density_control/time": "plasma_control",
-     "pulse_schedule/nbi/time": "plasma_control",
-     "pulse_schedule/lh/time": "plasma_control",
-     "pulse_schedule/ec/time": "plasma_control",
-     "pulse_schedule/ic/time": "plasma_control",
-     "polarimeter/time": "electromagnetic_wave_diagnostics",
-     "polarimeter/channel/ellipticity/time": "electromagnetic_wave_diagnostics",
-     "polarimeter/channel/faraday_angle/time": "electromagnetic_wave_diagnostics",
-     "plasma_transport/time": "transport",
-     "plasma_transport/model/code/output_flag/time": null,
-     "plasma_transport/model/ggd_fast/time": "transport",
-     "plasma_transport/model/ggd/time": "transport",
-     "plasma_transport/model/profiles_1d/time": "transport",
-     "plasma_transport/grid_ggd/time": "transport",
-     "plasma_sources/time": "transport",
-     "plasma_sources/source/code/output_flag/time": null,
-     "plasma_sources/source/ggd_fast/time": "transport",
-     "plasma_sources/source/ggd/time": "transport",
-     "plasma_sources/source/profiles_1d/time": "transport",
-     "plasma_sources/source/global_quantities/time": "transport",
-     "plasma_sources/grid_ggd/time": "data_management",
-     "plasma_profiles/time": "plasma_state",
-     "plasma_profiles/statistics/time": "plasma_state",
-     "plasma_profiles/ggd_fast/time": "plasma_state",
-     "plasma_profiles/ggd/time": "plasma_state",
-     "plasma_profiles/grid_ggd/time": "data_management",
-     "plasma_profiles/profiles_2d/time": "plasma_state",
-     "plasma_profiles/profiles_1d/time": "plasma_state",
-     "plasma_initiation/time": "plasma_initiation",
-     "plasma_initiation/profiles_2d/time": "plasma_initiation",
-     "plasma_initiation/b_field_lines/time": "plasma_initiation",
-     "plasma_initiation/global_quantities/neutral/density_volume_average/time": "plasma_state",
-     "plasma_initiation/global_quantities/neutral/temperature_volume_average/time": "plasma_initiation",
-     "plasma_initiation/global_quantities/ion/n_i_volume_average/time": "plasma_state",
-     "plasma_initiation/global_quantities/ion/t_i_volume_average/time": "plasma_state",
-     "plasma_initiation/global_quantities/ion/z_ion/time": "plasma_state",
-     "plasma_initiation/global_quantities/n_e_volume_average/time": "plasma_state",
-     "plasma_initiation/global_quantities/t_e_volume_average/time": "plasma_state",
-     "plasma_initiation/global_quantities/ip/time": "plasma_state",
-     "plasma_initiation/global_quantities/coulomb_logarithm/time": "plasma_initiation",
-     "plasma_initiation/global_quantities/connection_length/time": "plasma_initiation",
-     "plasma_initiation/global_quantities/b_field_perpendicular/time": "plasma_initiation",
-     "plasma_initiation/global_quantities/b_field_stray/time": "plasma_initiation",
-     "pf_plasma/time": "equilibrium",
-     "pf_plasma/element/time": "equilibrium",
-     "pf_passive/time": "magnetic_field_systems",
-     "pf_passive/loop/time": "magnetic_field_systems",
-     "pf_active/time": "magnetic_field_systems",
-     "pf_active/supply/current/time": "magnetic_field_systems",
-     "pf_active/supply/voltage/time": "magnetic_field_systems",
-     "pf_active/circuit/current/time": "magnetic_field_systems",
-     "pf_active/circuit/voltage/time": "magnetic_field_systems",
-     "pf_active/force_limits/force/time": "magnetic_field_systems",
-     "pf_active/coil/force_vertical_crushing/time": "magnetic_field_systems",
-     "pf_active/coil/force_radial_crushing/time": "magnetic_field_systems",
-     "pf_active/coil/force_vertical/time": "magnetic_field_systems",
-     "pf_active/coil/force_radial/time": "magnetic_field_systems",
-     "pf_active/coil/voltage/time": "magnetic_field_systems",
-     "pf_active/coil/current/time": "magnetic_field_systems",
-     "pf_active/coil/b_field_max_timed/time": "magnetic_field_systems",
-     "pf_active/coil/resistance_additional/time": "magnetic_field_systems",
-     "pellets/time": "fueling",
-     "pellets/time_slice/time": "fueling",
-     "ntms/time": "magnetohydrodynamics",
-     "ntms/time_slice/time": "magnetohydrodynamics",
-     "neutron_diagnostic/time": "neutronics",
-     "neutron_diagnostic/detector/temperature_sensor/amplitude/time": "neutronics",
-     "neutron_diagnostic/detector/temperature_sensor/frequency/time": "neutronics",
-     "neutron_diagnostic/detector/b_field_sensor/amplitude/time": "magnetic_field_diagnostics",
-     "neutron_diagnostic/detector/b_field_sensor/frequency/time": "neutronics",
-     "neutron_diagnostic/detector/test_generator/amplitude/time": "neutronics",
-     "neutron_diagnostic/detector/test_generator/frequency/time": "neutronics",
-     "neutron_diagnostic/detector/supply_low_voltage/voltage_out/time": "neutronics",
-     "neutron_diagnostic/detector/supply_low_voltage/voltage_set/time": "neutronics",
-     "neutron_diagnostic/detector/supply_high_voltage/voltage_out/time": "neutronics",
-     "neutron_diagnostic/detector/supply_high_voltage/voltage_set/time": "neutronics",
-     "neutron_diagnostic/detector/mode/spectrum/time": "neutronics",
-     "neutron_diagnostic/detector/mode/counting/time": "neutronics",
-     "nbi/time": "auxiliary_heating",
-     "nbi/unit/beamlets_group/tilting/time": "auxiliary_heating",
-     "nbi/unit/beam_power_fraction/time": "auxiliary_heating",
-     "nbi/unit/beam_current_fraction/time": "auxiliary_heating",
-     "nbi/unit/energy/time": "auxiliary_heating",
-     "nbi/unit/power_launched/time": "auxiliary_heating",
-     "mse/time": "spectroscopy",
-     "mse/channel/polarization_angle/time": "spectroscopy",
-     "mse/channel/active_spatial_resolution/time": "spectroscopy",
-     "mhd_linear/time": "magnetohydrodynamics",
-     "mhd_linear/time_slice/time": "magnetohydrodynamics",
-     "mhd/time": "magnetohydrodynamics",
-     "mhd/ggd/time": "edge_plasma_physics",
-     "mhd/grid_ggd/time": "data_management",
-     "operational_instrumentation/time": "mechanical_measurement_diagnostics",
-     "operational_instrumentation/sensor/temperature/time": "mechanical_measurement_diagnostics",
-     "operational_instrumentation/sensor/strain_rosette/time": "mechanical_measurement_diagnostics",
-     "operational_instrumentation/sensor/strain/time": "mechanical_measurement_diagnostics",
-     "operational_instrumentation/sensor/acceleration/time": "mechanical_measurement_diagnostics",
-     "operational_instrumentation/sensor/length/time": "mechanical_measurement_diagnostics",
-     "magnetics/time": "magnetic_field_diagnostics",
-     "magnetics/diamagnetic_flux/time": "magnetic_field_diagnostics",
-     "magnetics/ip/time": "magnetic_field_diagnostics",
-     "magnetics/shunt/voltage/time": "magnetic_field_diagnostics",
-     "magnetics/rogowski_coil/current/time": "magnetic_field_diagnostics",
-     "magnetics/b_field_phi_probe/voltage/time": "magnetic_field_diagnostics",
-     "magnetics/b_field_phi_probe/field/time": "magnetic_field_diagnostics",
-     "magnetics/b_field_pol_probe/voltage/time": "magnetic_field_diagnostics",
-     "magnetics/b_field_pol_probe/field/time": "magnetic_field_diagnostics",
-     "magnetics/flux_loop/voltage/time": "magnetic_field_diagnostics",
-     "magnetics/flux_loop/flux/time": "magnetic_field_diagnostics",
-     "lh_antennas/time": "auxiliary_heating",
-     "lh_antennas/power_launched/time": "auxiliary_heating",
-     "lh_antennas/antenna/row/time": "auxiliary_heating",
-     "lh_antennas/antenna/row/position/time": "auxiliary_heating",
-     "lh_antennas/antenna/module/phase/time": "auxiliary_heating",
-     "lh_antennas/antenna/module/reflection_coefficient/time": "auxiliary_heating",
-     "lh_antennas/antenna/module/power_reflected/time": "auxiliary_heating",
-     "lh_antennas/antenna/module/power_forward/time": "auxiliary_heating",
-     "lh_antennas/antenna/module/power_launched/time": "auxiliary_heating",
-     "lh_antennas/antenna/n_e/time": "auxiliary_heating",
-     "lh_antennas/antenna/pressure_tank/time": "auxiliary_heating",
-     "lh_antennas/antenna/position/z/time": "auxiliary_heating",
-     "lh_antennas/antenna/position/phi/time": "auxiliary_heating",
-     "lh_antennas/antenna/position/r/time": "auxiliary_heating",
-     "lh_antennas/antenna/n_parallel_peak/time": "waves",
-     "lh_antennas/antenna/phase_average/time": "auxiliary_heating",
-     "lh_antennas/antenna/reflection_coefficient/time": "auxiliary_heating",
-     "lh_antennas/antenna/power_reflected/time": "auxiliary_heating",
-     "lh_antennas/antenna/power_forward/time": "auxiliary_heating",
-     "lh_antennas/antenna/power_launched/time": "auxiliary_heating",
-     "langmuir_probes/time": "particle_measurement_diagnostics",
-     "langmuir_probes/embedded/time": "particle_measurement_diagnostics",
-     "langmuir_probes/embedded/multi_temperature_fits/time": "particle_measurement_diagnostics",
-     "iron_core/time": "magnetic_field_systems",
-     "iron_core/segment/magnetization_z/time": "magnetic_field_systems",
-     "iron_core/segment/magnetization_r/time": "magnetic_field_systems",
-     "interferometer/time": "electromagnetic_wave_diagnostics",
-     "interferometer/electrons_n/time": "electromagnetic_wave_diagnostics",
-     "interferometer/n_e_volume_average/time": "plasma_state",
-     "interferometer/channel/n_e/time": "electromagnetic_wave_diagnostics",
-     "interferometer/channel/n_e_line_average/time": "electromagnetic_wave_diagnostics",
-     "interferometer/channel/n_e_line/time": "electromagnetic_wave_diagnostics",
-     "interferometer/channel/path_length_variation/time": "electromagnetic_wave_diagnostics",
-     "interferometer/channel/wavelength/phase_corrected/time": "electromagnetic_wave_diagnostics",
-     "ic_antennas/time": "auxiliary_heating",
-     "ic_antennas/power_launched/time": "auxiliary_heating",
-     "ic_antennas/antenna/surface_current/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/strap/phase/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/strap/current/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/matching_element/phase/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/matching_element/capacitance/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/pressure/phase/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/pressure/amplitude/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/current/phase/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/current/amplitude/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/voltage/phase/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/voltage/amplitude/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/phase_reflected/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/phase_forward/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/coupling_resistance/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/power_reflected/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/power_forward/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/power_launched/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/frequency/time": "auxiliary_heating",
-     "ic_antennas/antenna/power_reflected/time": "auxiliary_heating",
-     "ic_antennas/antenna/power_forward/time": "auxiliary_heating",
-     "ic_antennas/antenna/power_launched/time": "auxiliary_heating",
-     "ic_antennas/antenna/frequency/time": "auxiliary_heating",
-     "hard_x_rays/time": "radiation_measurement_diagnostics",
-     "hard_x_rays/emissivity_profile_1d/time": "radiation_measurement_diagnostics",
-     "hard_x_rays/channel/radiance/time": "radiation_measurement_diagnostics",
-     "gas_pumping/time": "plant_systems",
-     "gas_pumping/duct/flow_rate/time": "plant_systems",
-     "gas_pumping/duct/species/flow_rate/time": "plant_systems",
-     "gas_injection/time": "fueling",
-     "gas_injection/valve/voltage/time": "fueling",
-     "gas_injection/valve/electron_rate/time": "fueling",
-     "gas_injection/valve/flow_rate/time": "fueling",
-     "gas_injection/pipe/flow_rate/time": "fueling",
-     "focs/time": "magnetic_field_diagnostics",
-     "focs/current/time": "magnetic_field_diagnostics",
-     "focs/stokes_output/time": "magnetic_field_diagnostics",
-     "focs/b_field_z/time": "magnetic_field_diagnostics",
-     "ferritic/time": "magnetic_field_systems",
-     "ferritic/object/time_slice/time": "magnetic_field_systems",
-     "equilibrium/time": "equilibrium",
-     "equilibrium/time_slice/time": "equilibrium",
-     "equilibrium/grids_ggd/time": "equilibrium",
-     "em_coupling/time": "magnetic_field_systems",
-     "edge_transport/time": "edge_plasma_physics",
-     "edge_transport/model/code/output_flag/time": null,
-     "edge_transport/model/ggd_fast/time": "transport",
-     "edge_transport/model/ggd/time": "transport",
-     "edge_transport/grid_ggd/time": "transport",
-     "edge_sources/time": "edge_plasma_physics",
-     "edge_sources/source/ggd_fast/time": "edge_plasma_physics",
-     "edge_sources/source/ggd/time": "edge_plasma_physics",
-     "edge_sources/grid_ggd/time": "data_management",
-     "edge_profiles/time": "edge_plasma_physics",
-     "edge_profiles/statistics/time": "edge_plasma_physics",
-     "edge_profiles/ggd_fast/time": "edge_plasma_physics",
-     "edge_profiles/ggd/time": "edge_plasma_physics",
-     "edge_profiles/grid_ggd/time": "edge_plasma_physics",
-     "edge_profiles/profiles_1d/time": "edge_plasma_physics",
-     "ece/time": "radiation_measurement_diagnostics",
-     "ece/psi_normalization/time": "radiation_measurement_diagnostics",
-     "ece/channel/beam_tracing/time": "radiation_measurement_diagnostics",
-     "ece/channel/beam/phase/angle/time": "radiation_measurement_diagnostics",
-     "ece/channel/beam/phase/curvature/time": "radiation_measurement_diagnostics",
-     "ece/channel/beam/spot/angle/time": "radiation_measurement_diagnostics",
-     "ece/channel/beam/spot/size/time": "radiation_measurement_diagnostics",
-     "ece/channel/calibration_offset/time": "radiation_measurement_diagnostics",
-     "ece/channel/time": "radiation_measurement_diagnostics",
-     "ece/channel/voltage_t_radiation/time": "radiation_measurement_diagnostics",
-     "ece/t_radiation_central_o/time": "radiation_measurement_diagnostics",
-     "ece/t_radiation_central_x/time": "radiation_measurement_diagnostics",
-     "ece/t_radiation_central/time": "radiation_measurement_diagnostics",
-     "ec_launchers/time": "auxiliary_heating",
-     "ec_launchers/beam/time": "auxiliary_heating",
-     "ec_launchers/beam/polarization/time": "auxiliary_heating",
-     "ec_launchers/beam/power_launched/time": "auxiliary_heating",
-     "ec_launchers/beam/frequency/time": "auxiliary_heating",
-     "ec_launchers/mirror/movement/time": "auxiliary_heating",
-     "divertors/time": "divertor_physics",
-     "divertors/divertor/current_incident/time": "divertor_physics",
-     "divertors/divertor/particle_flux_recycled_total/time": "plasma_wall_interactions",
-     "divertors/divertor/power_nuclear/time": "neutronics",
-     "divertors/divertor/power_currents/time": "divertor_physics",
-     "divertors/divertor/power_recombination_neutrals/time": "divertor_physics",
-     "divertors/divertor/power_recombination_plasma/time": "divertor_physics",
-     "divertors/divertor/power_neutrals/time": "divertor_physics",
-     "divertors/divertor/power_black_body/time": "plasma_wall_interactions",
-     "divertors/divertor/power_radiated/time": "divertor_physics",
-     "divertors/divertor/power_convected/time": "divertor_physics",
-     "divertors/divertor/power_conducted/time": "divertor_physics",
-     "divertors/divertor/power_incident/time": "divertor_physics",
-     "divertors/divertor/wetted_area/time": "divertor_physics",
-     "divertors/divertor/target/tile/current_incident/time": "divertor_physics",
-     "divertors/divertor/target/current_incident/time": "divertor_physics",
-     "divertors/divertor/target/power_currents/time": "divertor_physics",
-     "divertors/divertor/target/power_recombination_neutrals/time": "divertor_physics",
-     "divertors/divertor/target/power_recombination_plasma/time": "divertor_physics",
-     "divertors/divertor/target/power_neutrals/time": "divertor_physics",
-     "divertors/divertor/target/power_black_body/time": "plasma_wall_interactions",
-     "divertors/divertor/target/power_radiated/time": "divertor_physics",
-     "divertors/divertor/target/power_convected/time": "divertor_physics",
-     "divertors/divertor/target/power_conducted/time": "divertor_physics",
-     "divertors/divertor/target/power_incident/time": "divertor_physics",
-     "divertors/divertor/target/power_incident_fraction/time": "divertor_physics",
-     "divertors/divertor/target/wetted_area/time": "divertor_physics",
-     "divertors/divertor/target/tilt_angle_pol/time": "divertor_physics",
-     "divertors/divertor/target/two_point_model/time": "divertor_physics",
-     "divertors/divertor/target/flux_expansion/time": "divertor_physics",
-     "divertors/divertor/target/power_flux_peak/time": "divertor_physics",
-     "distributions/time": "fast_particles",
-     "distributions/distribution/markers/time": "fast_particles",
-     "distributions/distribution/ggd/time": "fast_particles",
-     "distributions/distribution/profiles_2d/time": "fast_particles",
-     "distributions/distribution/profiles_1d/time": "fast_particles",
-     "distributions/distribution/global_quantities/time": "fast_particles",
-     "distribution_sources/time": "fast_particles",
-     "distribution_sources/source/markers/time": "fast_particles",
-     "distribution_sources/source/ggd/time": "fast_particles",
-     "distribution_sources/source/profiles_1d/time": "fast_particles",
-     "distribution_sources/source/global_quantities/time": "fast_particles",
-     "disruption/time": "magnetohydrodynamics",
-     "disruption/profiles_1d/time": "magnetohydrodynamics",
-     "disruption/halo_currents/time": "magnetohydrodynamics",
-     "cryostat/time": "structural_components",
-     "cryostat/description_2d/thermal_shield/unit/element/j_phi/time": "structural_components",
-     "cryostat/description_2d/cryostat/unit/element/j_phi/time": "magnetic_field_systems",
-     "core_transport/time": "transport",
-     "core_transport/model/code/output_flag/time": null,
-     "core_transport/model/profiles_1d/time": "transport",
-     "core_sources/time": "transport",
-     "core_sources/source/code/output_flag/time": null,
-     "core_sources/source/profiles_1d/time": "transport",
-     "core_sources/source/global_quantities/time": "transport",
-     "core_profiles/time": "plasma_state",
-     "core_profiles/statistics/time": "plasma_state",
-     "core_profiles/profiles_2d/time": "plasma_state",
-     "core_profiles/profiles_1d/time": "plasma_state",
-     "controllers/time": "plasma_control",
-     "controllers/nonlinear_controller/outputs/time": "plasma_control",
-     "controllers/nonlinear_controller/inputs/time": "plasma_control",
-     "controllers/linear_controller/outputs/time": "plasma_control",
-     "controllers/linear_controller/inputs/time": "plasma_control",
-     "controllers/linear_controller/pid/tau/time": "plasma_control",
-     "controllers/linear_controller/pid/d/time": "plasma_control",
-     "controllers/linear_controller/pid/i/time": "plasma_control",
-     "controllers/linear_controller/pid/p/time": "plasma_control",
-     "controllers/linear_controller/statespace/deltat/time": "plasma_control",
-     "controllers/linear_controller/statespace/d/time": "plasma_control",
-     "controllers/linear_controller/statespace/c/time": "plasma_control",
-     "controllers/linear_controller/statespace/b/time": "plasma_control",
-     "controllers/linear_controller/statespace/a/time": "plasma_control",
-     "coils_non_axisymmetric/time": "magnetic_field_systems",
-     "coils_non_axisymmetric/coil/neutron_fast_flux_inboard/time": "neutronics",
-     "coils_non_axisymmetric/coil/voltage/time": "magnetic_field_systems",
-     "coils_non_axisymmetric/coil/current/time": "magnetic_field_systems",
-     "coils_non_axisymmetric/coil/conductor/voltage/time": "magnetic_field_systems",
-     "charge_exchange/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/radiance_continuum/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/processed_line/shift/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/processed_line/width/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/processed_line/intensity/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/processed_line/radiance/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/radiance_spectral/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/intensity_spectrum/time": "spectroscopy",
-     "charge_exchange/channel/ion_fast/radiance/time": "spectroscopy",
-     "charge_exchange/channel/bes/radiances/time": "spectroscopy",
-     "charge_exchange/channel/bes/lorentz_shift/time": "spectroscopy",
-     "charge_exchange/channel/bes/doppler_shift/time": "spectroscopy",
-     "charge_exchange/channel/ion/n_i_over_n_e/time": "spectroscopy",
-     "charge_exchange/channel/ion/velocity_pol/time": "spectroscopy",
-     "charge_exchange/channel/ion/velocity_phi/time": "spectroscopy",
-     "charge_exchange/channel/ion/t_i/time": "spectroscopy",
-     "charge_exchange/channel/momentum_phi/time": "spectroscopy",
-     "charge_exchange/channel/zeff_line_average/time": "spectroscopy",
-     "charge_exchange/channel/zeff/time": "plasma_state",
-     "charge_exchange/channel/t_i_average/time": "spectroscopy",
-     "charge_exchange/channel/position/z/time": "spectroscopy",
-     "charge_exchange/channel/position/phi/time": "spectroscopy",
-     "charge_exchange/channel/position/r/time": "spectroscopy",
-     "camera_x_rays/time": "radiation_measurement_diagnostics",
-     "camera_x_rays/detector_temperature/time": "radiation_measurement_diagnostics",
-     "camera_x_rays/detector_humidity/time": "radiation_measurement_diagnostics",
-     "camera_x_rays/t_e_magnetic_axis/time": "plasma_state",
-     "camera_x_rays/frame/time": "radiation_measurement_diagnostics",
-     "camera_visible/time": "radiation_measurement_diagnostics",
-     "camera_visible/channel/detector/frame/time": "radiation_measurement_diagnostics",
-     "camera_ir/time": "radiation_measurement_diagnostics",
-     "camera_ir/frame_analysis/time": "radiation_measurement_diagnostics",
-     "camera_ir/channel/camera/frame/time": "radiation_measurement_diagnostics",
-     "calorimetry/time": "mechanical_measurement_diagnostics",
-     "calorimetry/cooling_loop/mass_flow/time": "mechanical_measurement_diagnostics",
-     "calorimetry/cooling_loop/temperature_out/time": "mechanical_measurement_diagnostics",
-     "calorimetry/cooling_loop/temperature_in/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/transit_time/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/mass_flow/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/temperature_out/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/temperature_in/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/energy_cumulated/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/power/time": "mechanical_measurement_diagnostics",
-     "bremsstrahlung_visible/time": "radiation_measurement_diagnostics",
-     "bremsstrahlung_visible/channel/zeff_line_average/time": "radiation_measurement_diagnostics",
-     "bremsstrahlung_visible/channel/radiance_spectral/time": "radiation_measurement_diagnostics",
-     "bremsstrahlung_visible/channel/intensity/time": "radiation_measurement_diagnostics",
-     "breeding_blanket/time": "structural_components",
-     "breeding_blanket/time_slice/time": "structural_components",
-     "breeding_blanket/module/time_slice/time": "structural_components",
-     "breeding_blanket/module/cooling/time_slice/time": "structural_components",
-     "breeding_blanket/module/layer/time_slice/time": "structural_components",
-     "bolometer/time": "radiation_measurement_diagnostics",
-     "bolometer/power_density/time": "radiation_measurement_diagnostics",
-     "bolometer/camera/channel/validity_timed/time": "radiation_measurement_diagnostics",
-     "bolometer/camera/channel/power/time": "radiation_measurement_diagnostics",
-     "b_field_non_axisymmetric/time": "equilibrium",
-     "b_field_non_axisymmetric/time_slice/time": "equilibrium",
-     "barometry/time": "mechanical_measurement_diagnostics",
-     "barometry/gauge/pressure/time": "mechanical_measurement_diagnostics",
-     "balance_of_plant/time": "plant_systems"
-    },
     "candidates": [
      "auxiliary_heating",
      "data_management",
@@ -4036,41 +2723,6 @@
      "turbulence",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.94,
-      "auxiliary_heating": 0,
-      "data_management": 0.01,
-      "divertor_physics": 0,
-      "edge_plasma_physics": 0,
-      "electromagnetic_wave_diagnostics": 0,
-      "equilibrium": 0,
-      "fast_particles": 0,
-      "fueling": 0,
-      "machine_operations": 0.04,
-      "magnetic_field_diagnostics": 0,
-      "magnetic_field_systems": 0,
-      "magnetohydrodynamics": 0,
-      "mechanical_measurement_diagnostics": 0,
-      "neutronics": 0,
-      "particle_measurement_diagnostics": 0,
-      "plant_systems": 0,
-      "plasma_control": 0,
-      "plasma_initiation": 0,
-      "plasma_state": 0.01,
-      "plasma_wall_interactions": 0,
-      "radiation_measurement_diagnostics": 0,
-      "runaway_electrons": 0,
-      "spectroscopy": 0,
-      "structural_components": 0,
-      "transport": 0,
-      "turbulence": 0,
-      "waves": 0
-     },
-     "confidence": 0.94
-    },
     "choice": "general",
     "probability": 0.94,
     "decided": true,
@@ -4080,24 +2732,11 @@
    {
     "name": "time_of_diamagnetic_loop",
     "stored": "equilibrium",
-    "sources": {
-     "equilibrium/time_slice/constraints/diamagnetic_flux/time_measurement": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.56,
-      "equilibrium": 0.31,
-      "plasma_state": 0.13
-     },
-     "confidence": 0.34
-    },
     "choice": "general",
     "probability": 0.56,
     "decided": false,
@@ -4107,24 +2746,11 @@
    {
     "name": "time_of_toroidal_field_coil",
     "stored": "equilibrium",
-    "sources": {
-     "equilibrium/time_slice/constraints/b_field_tor_vacuum_r/time_measurement": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0.47,
-      "equilibrium": 0.51,
-      "plasma_state": 0.02
-     },
-     "confidence": 0.26
-    },
     "choice": "equilibrium",
     "probability": 0.51,
     "decided": false,
@@ -4134,24 +2760,11 @@
    {
     "name": "time_of_x_point",
     "stored": "equilibrium",
-    "sources": {
-     "equilibrium/time_slice/constraints/x_point/time_measurement": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.6,
-      "equilibrium": 0.39,
-      "plasma_state": 0.01
-     },
-     "confidence": 0.4
-    },
     "choice": "general",
     "probability": 0.6,
     "decided": false,
@@ -4161,25 +2774,11 @@
    {
     "name": "toroidal_co_passing_fast_ion_torque_density_due_to_collisions",
     "stored": "fast_particles",
-    "sources": {
-     "distributions/distribution/profiles_1d/co_passing/collisions/ion/torque_fast_phi": "fast_particles",
-     "distributions/distribution/profiles_2d/co_passing/collisions/ion/torque_fast_phi": "fast_particles"
-    },
     "candidates": [
      "fast_particles",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fast_particles",
-     "probabilities": {
-      "general": 0,
-      "fast_particles": 0.98,
-      "plasma_state": 0.02
-     },
-     "confidence": 0.97
-    },
     "choice": "fast_particles",
     "probability": 0.98,
     "decided": true,
@@ -4189,25 +2788,11 @@
    {
     "name": "toroidal_co_passing_thermal_ion_charge_state_torque_density_due_to_collisions",
     "stored": "transport",
-    "sources": {
-     "distributions/distribution/profiles_1d/co_passing/collisions/ion/state/torque_thermal_phi": "fast_particles",
-     "distributions/distribution/profiles_2d/co_passing/collisions/ion/state/torque_thermal_phi": "fast_particles"
-    },
     "candidates": [
      "fast_particles",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fast_particles",
-     "probabilities": {
-      "general": 0.28,
-      "fast_particles": 0.45,
-      "plasma_state": 0.27
-     },
-     "confidence": 0.18
-    },
     "choice": "fast_particles",
     "probability": 0.45,
     "decided": false,
@@ -4217,28 +2802,11 @@
    {
     "name": "toroidal_coordinate_of_detector",
     "stored": "particle_measurement_diagnostics",
-    "sources": {
-     "mse/channel/detector/centre/phi": "spectroscopy",
-     "spectrometer_uv/channel/detector/centre/phi": "spectroscopy",
-     "bolometer/camera/channel/detector/centre/phi": "radiation_measurement_diagnostics",
-     "spectrometer_visible/channel/detector/centre/phi": "spectroscopy",
-     "hard_x_rays/channel/detector/centre/phi": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.83,
-      "radiation_measurement_diagnostics": 0.05,
-      "spectroscopy": 0.12
-     },
-     "confidence": 0.74
-    },
     "choice": "general",
     "probability": 0.83,
     "decided": true,
@@ -4248,27 +2816,11 @@
    {
     "name": "toroidal_coordinate_of_optical_element",
     "stored": "radiation_measurement_diagnostics",
-    "sources": {
-     "camera_ir/optical_element/geometry/centre/phi": "radiation_measurement_diagnostics",
-     "camera_visible/channel/optical_element/geometry/centre/phi": "radiation_measurement_diagnostics",
-     "spectrometer_uv/channel/grating/centre/phi": "spectroscopy",
-     "spectrometer_visible/channel/optical_element/geometry/centre/phi": "spectroscopy"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.75,
-      "radiation_measurement_diagnostics": 0.12,
-      "spectroscopy": 0.13
-     },
-     "confidence": 0.62
-    },
     "choice": "general",
     "probability": 0.75,
     "decided": true,
@@ -4278,25 +2830,11 @@
    {
     "name": "toroidal_coordinate_of_polarizer",
     "stored": "electromagnetic_wave_diagnostics",
-    "sources": {
-     "spectrometer_visible/channel/polarizer/centre/phi": "spectroscopy",
-     "ece/polarizer/centre/phi": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.47,
-      "radiation_measurement_diagnostics": 0.24,
-      "spectroscopy": 0.29
-     },
-     "confidence": 0.2
-    },
     "choice": "general",
     "probability": 0.47,
     "decided": false,
@@ -4306,25 +2844,11 @@
    {
     "name": "toroidal_current_density_due_to_distribution_function_driven",
     "stored": "auxiliary_heating",
-    "sources": {
-     "distributions/distribution/profiles_1d/current_phi": "fast_particles",
-     "distributions/distribution/profiles_2d/current_phi": "fast_particles"
-    },
     "candidates": [
      "fast_particles",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0.01,
-      "fast_particles": 0.22,
-      "plasma_state": 0.77
-     },
-     "confidence": 0.66
-    },
     "choice": "plasma_state",
     "probability": 0.77,
     "decided": true,
@@ -4334,10 +2858,6 @@
    {
     "name": "toroidal_current_of_vacuum_vessel",
     "stored": "plasma_wall_interactions",
-    "sources": {
-     "wall/global_quantities/current_phi": "magnetic_field_systems",
-     "wall/description_2d/vessel/unit/element/j_phi": "magnetic_field_systems"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
@@ -4345,18 +2865,6 @@
      "magnetic_field_systems",
      "plasma_wall_interactions"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "magnetic_field_systems",
-     "probabilities": {
-      "general": 0.04,
-      "edge_plasma_physics": 0.01,
-      "machine_operations": 0,
-      "magnetic_field_systems": 0.71,
-      "plasma_wall_interactions": 0.24
-     },
-     "confidence": 0.64
-    },
     "choice": "magnetic_field_systems",
     "probability": 0.71,
     "decided": true,
@@ -4366,26 +2874,11 @@
    {
     "name": "toroidal_fast_ion_charge_state_torque_density_due_to_collisions",
     "stored": "fast_particles",
-    "sources": {
-     "distributions/distribution/profiles_1d/collisions/ion/state/torque_fast_phi": "fast_particles",
-     "distributions/distribution/profiles_2d/collisions/ion/state/torque_fast_phi": "fast_particles",
-     "distributions/distribution/profiles_1d/trapped/collisions/ion/state/torque_fast_phi": "fast_particles"
-    },
     "candidates": [
      "fast_particles",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fast_particles",
-     "probabilities": {
-      "general": 0,
-      "fast_particles": 0.97,
-      "plasma_state": 0.03
-     },
-     "confidence": 0.96
-    },
     "choice": "fast_particles",
     "probability": 0.97,
     "decided": true,
@@ -4395,25 +2888,11 @@
    {
     "name": "toroidal_magnetic_field_at_pedestal_top_high_field_side",
     "stored": "equilibrium",
-    "sources": {
-     "summary/pedestal_fits/linear/b_field_tor_pedestal_top_hfs/value": "equilibrium",
-     "summary/pedestal_fits/mtanh/b_field_tor_pedestal_top_hfs/value": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0,
-      "equilibrium": 0.8,
-      "plasma_state": 0.2
-     },
-     "confidence": 0.7
-    },
     "choice": "equilibrium",
     "probability": 0.8,
     "decided": true,
@@ -4423,25 +2902,11 @@
    {
     "name": "toroidal_non_axisymmetric_magnetic_field",
     "stored": "equilibrium",
-    "sources": {
-     "b_field_non_axisymmetric/time_slice/control_surface/b_field_phi": "equilibrium",
-     "b_field_non_axisymmetric/time_slice/field_map/b_field_phi": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0,
-      "equilibrium": 0.72,
-      "plasma_state": 0.28
-     },
-     "confidence": 0.58
-    },
     "choice": "equilibrium",
     "probability": 0.72,
     "decided": true,
@@ -4451,27 +2916,12 @@
    {
     "name": "toroidal_pfirsch_schlueter_current_density",
     "stored": "transport",
-    "sources": {
-     "edge_profiles/ggd/j_pfirsch_schlueter/phi": "edge_plasma_physics",
-     "plasma_profiles/ggd/j_pfirsch_schlueter/phi": "transport"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0.01,
-      "plasma_state": 0.02,
-      "transport": 0.97
-     },
-     "confidence": 0.96
-    },
     "choice": "transport",
     "probability": 0.97,
     "decided": true,
@@ -4481,25 +2931,11 @@
    {
     "name": "toroidal_trapped_thermal_electron_torque_density_due_to_collisions",
     "stored": "transport",
-    "sources": {
-     "distributions/distribution/profiles_1d/trapped/collisions/electrons/torque_thermal_phi": "fast_particles",
-     "distributions/distribution/profiles_2d/trapped/collisions/electrons/torque_thermal_phi": "fast_particles"
-    },
     "candidates": [
      "fast_particles",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fast_particles",
-     "probabilities": {
-      "general": 0.07,
-      "fast_particles": 0.86,
-      "plasma_state": 0.07
-     },
-     "confidence": 0.79
-    },
     "choice": "fast_particles",
     "probability": 0.86,
     "decided": true,
@@ -4509,27 +2945,11 @@
    {
     "name": "toroidal_wave_mode_number",
     "stored": "auxiliary_heating",
-    "sources": {
-     "ic_antennas/antenna/surface_current/n_phi": "auxiliary_heating",
-     "waves/coherent_wave/profiles_1d/n_phi": "waves",
-     "waves/coherent_wave/global_quantities/n_phi": "waves",
-     "waves/coherent_wave/profiles_2d/n_phi": "waves"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0.24,
-      "auxiliary_heating": 0.11,
-      "waves": 0.65
-     },
-     "confidence": 0.48
-    },
     "choice": "waves",
     "probability": 0.65,
     "decided": true,
@@ -4539,22 +2959,10 @@
    {
     "name": "total_launched_power_due_to_electron_cyclotron_heating",
     "stored": "auxiliary_heating",
-    "sources": {
-     "summary/heating_current_drive/power_launched_ec/value": "auxiliary_heating"
-    },
     "candidates": [
      "auxiliary_heating",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "auxiliary_heating",
-     "probabilities": {
-      "general": 0,
-      "auxiliary_heating": 1
-     },
-     "confidence": 1
-    },
     "choice": "auxiliary_heating",
     "probability": 1,
     "decided": true,
@@ -4564,22 +2972,10 @@
    {
     "name": "vertical_angular_width_of_beamlet_group",
     "stored": "auxiliary_heating",
-    "sources": {
-     "nbi/unit/beamlets_group/divergence_component/vertical": "auxiliary_heating"
-    },
     "candidates": [
      "auxiliary_heating",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "auxiliary_heating",
-     "probabilities": {
-      "general": 0.01,
-      "auxiliary_heating": 0.99
-     },
-     "confidence": 0.98
-    },
     "choice": "auxiliary_heating",
     "probability": 0.99,
     "decided": true,
@@ -4589,25 +2985,11 @@
    {
     "name": "vertical_coordinate_of_active_wall_point",
     "stored": "magnetohydrodynamics",
-    "sources": {
-     "disruption/halo_currents/active_wall_point/z": "magnetohydrodynamics",
-     "disruption/halo_currents/area/start_point/z": "magnetohydrodynamics"
-    },
     "candidates": [
      "general",
      "magnetohydrodynamics",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "magnetohydrodynamics",
-     "probabilities": {
-      "general": 0.07,
-      "magnetohydrodynamics": 0.82,
-      "plasma_state": 0.11
-     },
-     "confidence": 0.73
-    },
     "choice": "magnetohydrodynamics",
     "probability": 0.82,
     "decided": true,
@@ -4617,25 +2999,11 @@
    {
     "name": "vertical_coordinate_of_aperture",
     "stored": "auxiliary_heating",
-    "sources": {
-     "nbi/unit/aperture/centre/z": "auxiliary_heating",
-     "spectrometer_visible/channel/aperture/centre/z": "spectroscopy"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.78,
-      "auxiliary_heating": 0.13,
-      "spectroscopy": 0.09
-     },
-     "confidence": 0.67
-    },
     "choice": "general",
     "probability": 0.78,
     "decided": true,
@@ -4645,25 +3013,10 @@
    {
     "name": "vertical_coordinate_of_diagnostic_antenna",
     "stored": "electromagnetic_wave_diagnostics",
-    "sources": {
-     "reflectometer_profile/channel/antenna_detection/centre/z": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/channel/antenna_emission/centre/z": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/antenna_detection_static/centre/z": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/antenna_emission_static/centre/z": "electromagnetic_wave_diagnostics"
-    },
     "candidates": [
      "electromagnetic_wave_diagnostics",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "electromagnetic_wave_diagnostics",
-     "probabilities": {
-      "general": 0.02,
-      "electromagnetic_wave_diagnostics": 0.98
-     },
-     "confidence": 0.96
-    },
     "choice": "electromagnetic_wave_diagnostics",
     "probability": 0.98,
     "decided": true,
@@ -4673,26 +3026,11 @@
    {
     "name": "vertical_coordinate_of_geometric_axis",
     "stored": "equilibrium",
-    "sources": {
-     "summary/boundary/geometric_axis_z/value": "equilibrium",
-     "equilibrium/time_slice/profiles_1d/geometric_axis/z": "equilibrium",
-     "equilibrium/time_slice/boundary/geometric_axis/z": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0,
-      "equilibrium": 0.99,
-      "plasma_state": 0.01
-     },
-     "confidence": 0.98
-    },
     "choice": "equilibrium",
     "probability": 0.99,
     "decided": true,
@@ -4702,27 +3040,12 @@
    {
     "name": "vertical_ion_charge_state_momentum_diffusivity",
     "stored": "transport",
-    "sources": {
-     "plasma_transport/model/ggd/ion/state/momentum/d/z": "transport",
-     "edge_transport/model/ggd/ion/state/momentum/d/z": "transport"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "plasma_state": 0,
-      "transport": 1
-     },
-     "confidence": 1
-    },
     "choice": "transport",
     "probability": 1,
     "decided": true,
@@ -4732,12 +3055,6 @@
    {
     "name": "vertical_magnetic_vector_potential",
     "stored": "magnetohydrodynamics",
-    "sources": {
-     "edge_profiles/ggd/a_field/z": "edge_plasma_physics",
-     "wall/description_ggd/ggd/a_field/z": "magnetic_field_systems",
-     "plasma_profiles/ggd/a_field/z": "equilibrium",
-     "mhd/ggd/a_field_z/values": "magnetohydrodynamics"
-    },
     "candidates": [
      "edge_plasma_physics",
      "equilibrium",
@@ -4748,21 +3065,6 @@
      "plasma_state",
      "plasma_wall_interactions"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "equilibrium": 0.4,
-      "machine_operations": 0,
-      "magnetic_field_systems": 0.01,
-      "magnetohydrodynamics": 0.01,
-      "plasma_state": 0.58,
-      "plasma_wall_interactions": 0
-     },
-     "confidence": 0.52
-    },
     "choice": "plasma_state",
     "probability": 0.58,
     "decided": false,
@@ -4772,23 +3074,10 @@
    {
     "name": "vertical_outline_of_antenna_strap",
     "stored": "auxiliary_heating",
-    "sources": {
-     "ic_antennas/antenna/module/strap/outline/z": "auxiliary_heating",
-     "ic_antennas/antenna/module/strap/geometry/arcs_of_circle/z": "auxiliary_heating"
-    },
     "candidates": [
      "auxiliary_heating",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "auxiliary_heating",
-     "probabilities": {
-      "general": 0.05,
-      "auxiliary_heating": 0.95
-     },
-     "confidence": 0.9
-    },
     "choice": "auxiliary_heating",
     "probability": 0.95,
     "decided": true,
@@ -4798,22 +3087,10 @@
    {
     "name": "vertical_outline_of_spectrometer_channel",
     "stored": "spectroscopy",
-    "sources": {
-     "spectrometer_visible/channel/fibre_image/outline/z": "spectroscopy"
-    },
     "candidates": [
      "general",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "spectroscopy",
-     "probabilities": {
-      "general": 0.21,
-      "spectroscopy": 0.79
-     },
-     "confidence": 0.58
-    },
     "choice": "spectroscopy",
     "probability": 0.79,
     "decided": true,
@@ -4823,22 +3100,10 @@
    {
     "name": "volume_averaged_argon_ion_density",
     "stored": "plasma_state",
-    "sources": {
-     "summary/volume_average/n_i/argon/value": "plasma_state"
-    },
     "candidates": [
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "plasma_state": 1
-     },
-     "confidence": 1
-    },
     "choice": "plasma_state",
     "probability": 1,
     "decided": true,
@@ -4846,120 +3111,15 @@
     "cost_usd": 6.678e-05
    }
   ],
-  "releases": [
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014",
-   "typesafe/jev-1.14-20261014"
-  ],
-  "completed_at": "2026-12-16T22:13:23.381704+00:00",
   "disagreements": [
    {
     "name": "ion_state_vibrational_level",
     "stored": "auxiliary_heating",
-    "sources": {
-     "waves/coherent_wave/profiles_2d/ion/state/vibrational_level": "waves",
-     "waves/coherent_wave/beam_tracing/beam/ion/state/vibrational_level": "waves",
-     "waves/coherent_wave/global_quantities/ion/state/vibrational_level": "waves",
-     "waves/coherent_wave/profiles_1d/ion/state/vibrational_level": "waves"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0.12,
-      "auxiliary_heating": 0.01,
-      "waves": 0.87
-     },
-     "confidence": 0.8
-    },
     "choice": "waves",
     "probability": 0.87,
     "decided": true,
@@ -4969,28 +3129,12 @@
    {
     "name": "toroidal_total_torque",
     "stored": "fast_particles",
-    "sources": {
-     "distributions/distribution/global_quantities/source/torque_phi": "fast_particles",
-     "plasma_sources/source/global_quantities/torque_phi": "transport",
-     "core_sources/source/global_quantities/torque_phi": "transport"
-    },
     "candidates": [
      "fast_particles",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0.03,
-      "fast_particles": 0.07,
-      "plasma_state": 0.01,
-      "transport": 0.89
-     },
-     "confidence": 0.85
-    },
     "choice": "transport",
     "probability": 0.89,
     "decided": true,
@@ -5000,25 +3144,11 @@
    {
     "name": "diamagnetic_current_density_due_to_perpendicular_viscosity",
     "stored": "transport",
-    "sources": {
-     "edge_profiles/ggd/j_perpendicular_viscosity/diamagnetic": "edge_plasma_physics",
-     "plasma_profiles/ggd/j_perpendicular_viscosity/diamagnetic": "plasma_state"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0.01,
-      "edge_plasma_physics": 0.06,
-      "plasma_state": 0.93
-     },
-     "confidence": 0.89
-    },
     "choice": "plasma_state",
     "probability": 0.93,
     "decided": true,
@@ -5028,27 +3158,12 @@
    {
     "name": "electron_deposited_power",
     "stored": "transport",
-    "sources": {
-     "plasma_sources/source/global_quantities/electrons/power": "auxiliary_heating",
-     "core_sources/source/global_quantities/electrons/power": "transport"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "auxiliary_heating",
-     "probabilities": {
-      "general": 0,
-      "auxiliary_heating": 0.84,
-      "plasma_state": 0.01,
-      "transport": 0.15
-     },
-     "confidence": 0.79
-    },
     "choice": "auxiliary_heating",
     "probability": 0.84,
     "decided": true,
@@ -5058,24 +3173,11 @@
    {
     "name": "equivalent_electron_source_rate_due_to_injection",
     "stored": "plant_systems",
-    "sources": {
-     "gas_injection/valve/electron_rate": "fueling"
-    },
     "candidates": [
      "edge_plasma_physics",
      "fueling",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fueling",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0.01,
-      "fueling": 0.99
-     },
-     "confidence": 0.98
-    },
     "choice": "fueling",
     "probability": 0.99,
     "decided": true,
@@ -5085,22 +3187,10 @@
    {
     "name": "line_averaged_krypton_ion_density",
     "stored": "particle_measurement_diagnostics",
-    "sources": {
-     "summary/line_average/n_i/krypton/value": "plasma_state"
-    },
     "candidates": [
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "plasma_state": 1
-     },
-     "confidence": 1
-    },
     "choice": "plasma_state",
     "probability": 1,
     "decided": true,
@@ -5110,25 +3200,11 @@
    {
     "name": "methane_carbon_13_prefill_equivalent_electron_count",
     "stored": "plant_systems",
-    "sources": {
-     "summary/gas_injection_prefill/methane/value": "fueling",
-     "summary/gas_injection_prefill/methane_carbon_13/value": "fueling"
-    },
     "candidates": [
      "edge_plasma_physics",
      "fueling",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fueling",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "fueling": 1
-     },
-     "confidence": 1
-    },
     "choice": "fueling",
     "probability": 1,
     "decided": true,
@@ -5138,24 +3214,11 @@
    {
     "name": "nitrogen_equivalent_electron_source_rate",
     "stored": "plant_systems",
-    "sources": {
-     "summary/gas_injection_rates/nitrogen/value": "fueling"
-    },
     "candidates": [
      "edge_plasma_physics",
      "fueling",
      "general"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fueling",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "fueling": 1
-     },
-     "confidence": 1
-    },
     "choice": "fueling",
     "probability": 1,
     "decided": true,
@@ -5165,27 +3228,11 @@
    {
     "name": "normalized_electron_collisionality",
     "stored": "transport",
-    "sources": {
-     "edge_profiles/profiles_1d/electrons/collisionality_norm": "edge_plasma_physics",
-     "summary/pedestal_fits/linear/nustar_pedestal_top_electron/value": "edge_plasma_physics",
-     "core_profiles/profiles_1d/electrons/collisionality_norm": "plasma_state",
-     "plasma_profiles/profiles_1d/electrons/collisionality_norm": "plasma_state"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0.02,
-      "edge_plasma_physics": 0.09,
-      "plasma_state": 0.89
-     },
-     "confidence": 0.83
-    },
     "choice": "plasma_state",
     "probability": 0.89,
     "decided": true,
@@ -5195,27 +3242,12 @@
    {
     "name": "parallel_magnetic_field",
     "stored": "equilibrium",
-    "sources": {
-     "edge_profiles/ggd/b_field/parallel": "equilibrium",
-     "plasma_profiles/ggd/b_field/parallel": "equilibrium"
-    },
     "candidates": [
      "edge_plasma_physics",
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "equilibrium": 0.2,
-      "plasma_state": 0.8
-     },
-     "confidence": 0.73
-    },
     "choice": "plasma_state",
     "probability": 0.8,
     "decided": true,
@@ -5225,27 +3257,12 @@
    {
     "name": "parallel_power_normalized_of_beam_tracing_beam",
     "stored": "electromagnetic_wave_diagnostics",
-    "sources": {
-     "waves/coherent_wave/beam_tracing/beam/power_flow_norm/parallel": "waves",
-     "ece/channel/beam_tracing/beam/power_flow_norm/parallel": "waves"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "radiation_measurement_diagnostics",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0,
-      "auxiliary_heating": 0.05,
-      "radiation_measurement_diagnostics": 0,
-      "waves": 0.95
-     },
-     "confidence": 0.93
-    },
     "choice": "waves",
     "probability": 0.95,
     "decided": true,
@@ -5255,25 +3272,11 @@
    {
     "name": "per_toroidal_mode_thermal_ion_power_density",
     "stored": "auxiliary_heating",
-    "sources": {
-     "waves/coherent_wave/profiles_2d/ion/power_density_thermal_n_phi": "waves",
-     "waves/coherent_wave/profiles_1d/ion/power_density_thermal_n_phi": "waves"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0,
-      "auxiliary_heating": 0.05,
-      "waves": 0.95
-     },
-     "confidence": 0.92
-    },
     "choice": "waves",
     "probability": 0.95,
     "decided": true,
@@ -5283,30 +3286,11 @@
    {
     "name": "perpendicular_plasma_pressure",
     "stored": "edge_plasma_physics",
-    "sources": {
-     "edge_profiles/ggd/pressure_perpendicular/values": "edge_plasma_physics",
-     "core_profiles/profiles_1d/pressure_perpendicular": "plasma_state",
-     "edge_profiles/profiles_1d/pressure_perpendicular": "edge_plasma_physics",
-     "core_profiles/profiles_2d/pressure_perpendicular": "plasma_state",
-     "plasma_profiles/profiles_1d/pressure_perpendicular": "plasma_state",
-     "plasma_profiles/profiles_2d/pressure_perpendicular": "plasma_state",
-     "plasma_profiles/ggd/pressure_perpendicular/values": "plasma_state"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "plasma_state": 1
-     },
-     "confidence": 1
-    },
     "choice": "plasma_state",
     "probability": 1,
     "decided": true,
@@ -5316,28 +3300,12 @@
    {
     "name": "product_of_toroidal_current_density_and_major_radius",
     "stored": "magnetohydrodynamics",
-    "sources": {
-     "mhd/ggd/r_j_phi/values": "magnetohydrodynamics",
-     "plasma_profiles/ggd/r_j_total_phi/values": "plasma_state",
-     "edge_profiles/ggd/r_j_total_phi/values": "edge_plasma_physics"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "magnetohydrodynamics",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0.01,
-      "magnetohydrodynamics": 0.04,
-      "plasma_state": 0.95
-     },
-     "confidence": 0.93
-    },
     "choice": "plasma_state",
     "probability": 0.95,
     "decided": true,
@@ -5347,28 +3315,12 @@
    {
     "name": "radial_plasma_velocity",
     "stored": "magnetohydrodynamics",
-    "sources": {
-     "mhd/ggd/velocity_r/values": "magnetohydrodynamics",
-     "edge_transport/model/ggd/momentum/v/radial": "edge_plasma_physics",
-     "edge_transport/model/ggd/momentum/v/r": "edge_plasma_physics"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "magnetohydrodynamics",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0.05,
-      "edge_plasma_physics": 0.18,
-      "magnetohydrodynamics": 0.06,
-      "plasma_state": 0.71
-     },
-     "confidence": 0.61
-    },
     "choice": "plasma_state",
     "probability": 0.71,
     "decided": true,
@@ -5378,28 +3330,12 @@
    {
     "name": "radial_wave_vector_of_beam_tracing_beam",
     "stored": "electromagnetic_wave_diagnostics",
-    "sources": {
-     "ece/channel/beam_tracing/beam/wave_vector/k_r": "waves",
-     "waves/coherent_wave/beam_tracing/beam/wave_vector/k_r": "waves",
-     "ec_launchers/beam/direction/kr": "auxiliary_heating"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "radiation_measurement_diagnostics",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0,
-      "auxiliary_heating": 0.01,
-      "radiation_measurement_diagnostics": 0,
-      "waves": 0.99
-     },
-     "confidence": 0.99
-    },
     "choice": "waves",
     "probability": 0.99,
     "decided": true,
@@ -5409,33 +3345,12 @@
    {
     "name": "thermal_plasma_pressure",
     "stored": "edge_plasma_physics",
-    "sources": {
-     "edge_profiles/ggd/pressure_thermal/values": "edge_plasma_physics",
-     "plasma_profiles/profiles_1d/pressure_thermal": "plasma_state",
-     "sawteeth/profiles_1d/pressure_thermal": "plasma_state",
-     "plasma_profiles/ggd/pressure_thermal/values": "plasma_state",
-     "plasma_profiles/profiles_2d/pressure_thermal": "plasma_state",
-     "edge_profiles/profiles_1d/pressure_thermal": "edge_plasma_physics",
-     "core_profiles/profiles_2d/pressure_thermal": "plasma_state",
-     "core_profiles/profiles_1d/pressure_thermal": "plasma_state"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "magnetohydrodynamics",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "magnetohydrodynamics": 0.01,
-      "plasma_state": 0.99
-     },
-     "confidence": 0.99
-    },
     "choice": "plasma_state",
     "probability": 0.99,
     "decided": true,
@@ -5445,32 +3360,12 @@
    {
     "name": "tilt_angle_of_beam_tracing_beam",
     "stored": "electromagnetic_wave_diagnostics",
-    "sources": {
-     "ece/channel/beam/phase/angle": "radiation_measurement_diagnostics",
-     "ece/channel/beam/spot/angle": "radiation_measurement_diagnostics",
-     "waves/coherent_wave/beam_tracing/beam/spot/angle": "waves",
-     "ece/channel/beam_tracing/beam/spot/angle": "waves",
-     "ece/channel/beam_tracing/beam/phase/angle": "waves",
-     "ec_launchers/beam/spot/angle": "auxiliary_heating",
-     "waves/coherent_wave/beam_tracing/beam/phase/angle": "waves"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "radiation_measurement_diagnostics",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0.04,
-      "auxiliary_heating": 0.01,
-      "radiation_measurement_diagnostics": 0.02,
-      "waves": 0.93
-     },
-     "confidence": 0.91
-    },
     "choice": "waves",
     "probability": 0.93,
     "decided": true,
@@ -5480,512 +3375,6 @@
    {
     "name": "time",
     "stored": "magnetohydrodynamics",
-    "sources": {
-     "equilibrium/time_slice/constraints/ip/time_measurement": "equilibrium",
-     "equilibrium/time_slice/constraints/j_parallel/time_measurement": "equilibrium",
-     "equilibrium/time_slice/constraints/n_e/time_measurement": "equilibrium",
-     "equilibrium/time_slice/constraints/pressure_rotational/time_measurement": "equilibrium",
-     "runaway_electrons/distribution/markers/orbit_integrals_instant/time_orbit": "runaway_electrons",
-     "refractometer/channel/bandwidth/time_detector": "electromagnetic_wave_diagnostics",
-     "real_time_data/topic/time_stamp": "machine_operations",
-     "ntms/time_slice/mode/detailed_evolution/time_detailed": "magnetohydrodynamics",
-     "langmuir_probes/reciprocating/plunge/time_within_plunge": "particle_measurement_diagnostics",
-     "distributions/distribution/markers/orbit_integrals_instant/time_orbit": "fast_particles",
-     "distribution_sources/source/markers/orbit_integrals_instant/time_orbit": "fast_particles",
-     "core_instant_changes/time": "plasma_state",
-     "core_instant_changes/change/profiles_1d/time": "plasma_state",
-     "workflow/time": "data_management",
-     "workflow/time_loop/workflow_cycle/time": "data_management",
-     "waves/time": "waves",
-     "waves/coherent_wave/full_wave/time": "waves",
-     "waves/coherent_wave/beam_tracing/time": "waves",
-     "waves/coherent_wave/profiles_2d/time": "waves",
-     "waves/coherent_wave/profiles_1d/time": "waves",
-     "waves/coherent_wave/global_quantities/time": "waves",
-     "wall/time": "plasma_wall_interactions",
-     "wall/description_ggd/ggd/time": "plasma_wall_interactions",
-     "wall/description_ggd/brdf/time": "structural_components",
-     "wall/description_ggd/thickness/time": "structural_components",
-     "wall/description_ggd/component/time": "structural_components",
-     "wall/description_ggd/material/time": "structural_components",
-     "wall/description_ggd/grid_ggd/time": "structural_components",
-     "wall/description_2d/vessel/unit/element/j_phi/time": "magnetic_field_systems",
-     "wall/description_2d/mobile/unit/outline/time": "plasma_wall_interactions",
-     "wall/description_2d/limiter/unit/power_nuclear/time": "plasma_wall_interactions",
-     "wall/description_2d/limiter/unit/midplane_power_density_nuclear/time": "plasma_wall_interactions",
-     "wall/first_wall_power_flux_peak_outside_divertors/time": "plasma_wall_interactions",
-     "wall/first_wall_power_flux_peak/time": "plasma_wall_interactions",
-     "turbulence/time": "turbulence",
-     "turbulence/profiles_2d/time": "turbulence",
-     "turbulence/grid_2d/time": "turbulence",
-     "transport_solver_numerics/time": "data_management",
-     "transport_solver_numerics/restart_files/time": "data_management",
-     "transport_solver_numerics/boundary_conditions_ggd/time": "transport",
-     "transport_solver_numerics/solver_1d/time": "data_management",
-     "transport_solver_numerics/time_step_min/time": "data_management",
-     "transport_solver_numerics/time_step_average/time": "data_management",
-     "transport_solver_numerics/time_step/time": "data_management",
-     "tf/time": "magnetic_field_systems",
-     "tf/delta_b_field_phi_vacuum_r/time": "magnetic_field_systems",
-     "tf/b_field_phi_vacuum_r/time": "magnetic_field_systems",
-     "tf/field_map/time": "magnetic_field_systems",
-     "tf/coil/neutron_fast_flux_inboard/time": "neutronics",
-     "tf/coil/voltage/time": "magnetic_field_systems",
-     "tf/coil/current/time": "magnetic_field_systems",
-     "tf/coil/conductor/voltage/time": "magnetic_field_systems",
-     "thomson_scattering/time": "particle_measurement_diagnostics",
-     "thomson_scattering/laser/energy_out/time": "particle_measurement_diagnostics",
-     "thomson_scattering/laser/energy_in/time": "particle_measurement_diagnostics",
-     "thomson_scattering/channel/n_e/time": "particle_measurement_diagnostics",
-     "thomson_scattering/channel/t_e/time": "particle_measurement_diagnostics",
-     "thomson_scattering/channel/distance_separatrix_midplane/time": "particle_measurement_diagnostics",
-     "thomson_scattering/channel/delta_position/time": "particle_measurement_diagnostics",
-     "temporary/time": "general",
-     "temporary/dynamic_float6d/value/time": "general",
-     "temporary/dynamic_float5d/value/time": "general",
-     "temporary/dynamic_float4d/value/time": "general",
-     "temporary/dynamic_integer3d/value/time": "general",
-     "temporary/dynamic_float3d/value/time": "general",
-     "temporary/dynamic_integer2d/value/time": "general",
-     "temporary/dynamic_float2d/value/time": "general",
-     "temporary/dynamic_integer1d/value/time": "general",
-     "temporary/dynamic_float1d/value/time": "general",
-     "summary/time": "general",
-     "spi/time": "fueling",
-     "spectrometer_x_ray_crystal/time": "spectroscopy",
-     "spectrometer_x_ray_crystal/channel/profiles_line_integrated/time": "spectroscopy",
-     "spectrometer_x_ray_crystal/channel/frame/time": "spectroscopy",
-     "spectrometer_visible/time": "spectroscopy",
-     "spectrometer_visible/channel/polarization_spectroscopy/time": "spectroscopy",
-     "spectrometer_visible/channel/isotope_ratios/time": "spectroscopy",
-     "spectrometer_visible/channel/isotope_ratios/isotope/time": "spectroscopy",
-     "spectrometer_visible/channel/validity_timed/time": "spectroscopy",
-     "spectrometer_visible/channel/filter_spectrometer/photon_count/time": "spectroscopy",
-     "spectrometer_visible/channel/filter_spectrometer/photoelectric_voltage/time": "spectroscopy",
-     "spectrometer_visible/channel/filter_spectrometer/output_voltage/time": "spectroscopy",
-     "spectrometer_visible/channel/grating_spectrometer/processed_line/intensity/time": "spectroscopy",
-     "spectrometer_visible/channel/grating_spectrometer/processed_line/radiance/time": "spectroscopy",
-     "spectrometer_visible/channel/grating_spectrometer/intensity_spectrum/time": "spectroscopy",
-     "spectrometer_visible/channel/grating_spectrometer/radiance_spectral/time": "spectroscopy",
-     "spectrometer_visible/channel/active_spatial_resolution/time": "spectroscopy",
-     "spectrometer_uv/time": "spectroscopy",
-     "spectrometer_uv/channel/validity_timed/time": "spectroscopy",
-     "spectrometer_uv/channel/processed_line/intensity/time": "spectroscopy",
-     "spectrometer_uv/channel/processed_line/radiance/time": "spectroscopy",
-     "spectrometer_uv/channel/intensity_spectrum/time": "spectroscopy",
-     "spectrometer_uv/channel/radiance_spectral/time": "spectroscopy",
-     "spectrometer_uv/channel/supply_high_voltage/voltage_set/time": "spectroscopy",
-     "spectrometer_uv/channel/line_of_sight/position_parameter/time": "spectroscopy",
-     "spectrometer_uv/channel/line_of_sight/second_point/time": "spectroscopy",
-     "spectrometer_uv/channel/detector_position_parameter/time": "spectroscopy",
-     "spectrometer_mass/time": "spectroscopy",
-     "spectrometer_mass/residual_spectrum/time": "spectroscopy",
-     "spectrometer_mass/channel/time": "spectroscopy",
-     "soft_x_rays/time": "radiation_measurement_diagnostics",
-     "soft_x_rays/channel/validity_timed/time": "radiation_measurement_diagnostics",
-     "soft_x_rays/channel/power/time": "radiation_measurement_diagnostics",
-     "soft_x_rays/channel/brightness/time": "radiation_measurement_diagnostics",
-     "sawteeth/time": "magnetohydrodynamics",
-     "sawteeth/profiles_1d/time": "magnetohydrodynamics",
-     "runaway_electrons/time": "runaway_electrons",
-     "runaway_electrons/distribution/markers/time": "runaway_electrons",
-     "runaway_electrons/distribution/ggd/time": "runaway_electrons",
-     "runaway_electrons/ggd_fluid/time": "runaway_electrons",
-     "runaway_electrons/grid_ggd/time": "data_management",
-     "runaway_electrons/profiles_1d/time": "runaway_electrons",
-     "refractometer/time": "electromagnetic_wave_diagnostics",
-     "refractometer/channel/n_e_line/time": "electromagnetic_wave_diagnostics",
-     "refractometer/channel/bandwidth/time": "electromagnetic_wave_diagnostics",
-     "refractometer/channel/bandwidth/phase_quadrature/time": "electromagnetic_wave_diagnostics",
-     "refractometer/channel/bandwidth/n_e_line/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/psi_normalization/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/doppler/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/fluctuations_spectrum/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/fluctuations_level/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/amplitude/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/phase/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/raw_signal/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/frequencies/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_fluctuation/channel/antennas_orientation/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/psi_normalization/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/n_e/time": "plasma_state",
-     "reflectometer_profile/channel/n_e/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/channel/amplitude/time": "electromagnetic_wave_diagnostics",
-     "reflectometer_profile/channel/phase/time": "electromagnetic_wave_diagnostics",
-     "radiation/time": "plasma_state",
-     "radiation/process/ggd/time": "radiation_measurement_diagnostics",
-     "radiation/process/profiles_1d/time": "plasma_state",
-     "radiation/process/global_quantities/time": "plasma_state",
-     "radiation/grid_ggd/time": "data_management",
-     "pulse_schedule/time": "plasma_control",
-     "pulse_schedule/tf/time": "plasma_control",
-     "pulse_schedule/position_control/time": "plasma_control",
-     "pulse_schedule/pf_active/time": "plasma_control",
-     "pulse_schedule/flux_control/time": "plasma_control",
-     "pulse_schedule/density_control/time": "plasma_control",
-     "pulse_schedule/nbi/time": "plasma_control",
-     "pulse_schedule/lh/time": "plasma_control",
-     "pulse_schedule/ec/time": "plasma_control",
-     "pulse_schedule/ic/time": "plasma_control",
-     "polarimeter/time": "electromagnetic_wave_diagnostics",
-     "polarimeter/channel/ellipticity/time": "electromagnetic_wave_diagnostics",
-     "polarimeter/channel/faraday_angle/time": "electromagnetic_wave_diagnostics",
-     "plasma_transport/time": "transport",
-     "plasma_transport/model/code/output_flag/time": null,
-     "plasma_transport/model/ggd_fast/time": "transport",
-     "plasma_transport/model/ggd/time": "transport",
-     "plasma_transport/model/profiles_1d/time": "transport",
-     "plasma_transport/grid_ggd/time": "transport",
-     "plasma_sources/time": "transport",
-     "plasma_sources/source/code/output_flag/time": null,
-     "plasma_sources/source/ggd_fast/time": "transport",
-     "plasma_sources/source/ggd/time": "transport",
-     "plasma_sources/source/profiles_1d/time": "transport",
-     "plasma_sources/source/global_quantities/time": "transport",
-     "plasma_sources/grid_ggd/time": "data_management",
-     "plasma_profiles/time": "plasma_state",
-     "plasma_profiles/statistics/time": "plasma_state",
-     "plasma_profiles/ggd_fast/time": "plasma_state",
-     "plasma_profiles/ggd/time": "plasma_state",
-     "plasma_profiles/grid_ggd/time": "data_management",
-     "plasma_profiles/profiles_2d/time": "plasma_state",
-     "plasma_profiles/profiles_1d/time": "plasma_state",
-     "plasma_initiation/time": "plasma_initiation",
-     "plasma_initiation/profiles_2d/time": "plasma_initiation",
-     "plasma_initiation/b_field_lines/time": "plasma_initiation",
-     "plasma_initiation/global_quantities/neutral/density_volume_average/time": "plasma_state",
-     "plasma_initiation/global_quantities/neutral/temperature_volume_average/time": "plasma_initiation",
-     "plasma_initiation/global_quantities/ion/n_i_volume_average/time": "plasma_state",
-     "plasma_initiation/global_quantities/ion/t_i_volume_average/time": "plasma_state",
-     "plasma_initiation/global_quantities/ion/z_ion/time": "plasma_state",
-     "plasma_initiation/global_quantities/n_e_volume_average/time": "plasma_state",
-     "plasma_initiation/global_quantities/t_e_volume_average/time": "plasma_state",
-     "plasma_initiation/global_quantities/ip/time": "plasma_state",
-     "plasma_initiation/global_quantities/coulomb_logarithm/time": "plasma_initiation",
-     "plasma_initiation/global_quantities/connection_length/time": "plasma_initiation",
-     "plasma_initiation/global_quantities/b_field_perpendicular/time": "plasma_initiation",
-     "plasma_initiation/global_quantities/b_field_stray/time": "plasma_initiation",
-     "pf_plasma/time": "equilibrium",
-     "pf_plasma/element/time": "equilibrium",
-     "pf_passive/time": "magnetic_field_systems",
-     "pf_passive/loop/time": "magnetic_field_systems",
-     "pf_active/time": "magnetic_field_systems",
-     "pf_active/supply/current/time": "magnetic_field_systems",
-     "pf_active/supply/voltage/time": "magnetic_field_systems",
-     "pf_active/circuit/current/time": "magnetic_field_systems",
-     "pf_active/circuit/voltage/time": "magnetic_field_systems",
-     "pf_active/force_limits/force/time": "magnetic_field_systems",
-     "pf_active/coil/force_vertical_crushing/time": "magnetic_field_systems",
-     "pf_active/coil/force_radial_crushing/time": "magnetic_field_systems",
-     "pf_active/coil/force_vertical/time": "magnetic_field_systems",
-     "pf_active/coil/force_radial/time": "magnetic_field_systems",
-     "pf_active/coil/voltage/time": "magnetic_field_systems",
-     "pf_active/coil/current/time": "magnetic_field_systems",
-     "pf_active/coil/b_field_max_timed/time": "magnetic_field_systems",
-     "pf_active/coil/resistance_additional/time": "magnetic_field_systems",
-     "pellets/time": "fueling",
-     "pellets/time_slice/time": "fueling",
-     "ntms/time": "magnetohydrodynamics",
-     "ntms/time_slice/time": "magnetohydrodynamics",
-     "neutron_diagnostic/time": "neutronics",
-     "neutron_diagnostic/detector/temperature_sensor/amplitude/time": "neutronics",
-     "neutron_diagnostic/detector/temperature_sensor/frequency/time": "neutronics",
-     "neutron_diagnostic/detector/b_field_sensor/amplitude/time": "magnetic_field_diagnostics",
-     "neutron_diagnostic/detector/b_field_sensor/frequency/time": "neutronics",
-     "neutron_diagnostic/detector/test_generator/amplitude/time": "neutronics",
-     "neutron_diagnostic/detector/test_generator/frequency/time": "neutronics",
-     "neutron_diagnostic/detector/supply_low_voltage/voltage_out/time": "neutronics",
-     "neutron_diagnostic/detector/supply_low_voltage/voltage_set/time": "neutronics",
-     "neutron_diagnostic/detector/supply_high_voltage/voltage_out/time": "neutronics",
-     "neutron_diagnostic/detector/supply_high_voltage/voltage_set/time": "neutronics",
-     "neutron_diagnostic/detector/mode/spectrum/time": "neutronics",
-     "neutron_diagnostic/detector/mode/counting/time": "neutronics",
-     "nbi/time": "auxiliary_heating",
-     "nbi/unit/beamlets_group/tilting/time": "auxiliary_heating",
-     "nbi/unit/beam_power_fraction/time": "auxiliary_heating",
-     "nbi/unit/beam_current_fraction/time": "auxiliary_heating",
-     "nbi/unit/energy/time": "auxiliary_heating",
-     "nbi/unit/power_launched/time": "auxiliary_heating",
-     "mse/time": "spectroscopy",
-     "mse/channel/polarization_angle/time": "spectroscopy",
-     "mse/channel/active_spatial_resolution/time": "spectroscopy",
-     "mhd_linear/time": "magnetohydrodynamics",
-     "mhd_linear/time_slice/time": "magnetohydrodynamics",
-     "mhd/time": "magnetohydrodynamics",
-     "mhd/ggd/time": "edge_plasma_physics",
-     "mhd/grid_ggd/time": "data_management",
-     "operational_instrumentation/time": "mechanical_measurement_diagnostics",
-     "operational_instrumentation/sensor/temperature/time": "mechanical_measurement_diagnostics",
-     "operational_instrumentation/sensor/strain_rosette/time": "mechanical_measurement_diagnostics",
-     "operational_instrumentation/sensor/strain/time": "mechanical_measurement_diagnostics",
-     "operational_instrumentation/sensor/acceleration/time": "mechanical_measurement_diagnostics",
-     "operational_instrumentation/sensor/length/time": "mechanical_measurement_diagnostics",
-     "magnetics/time": "magnetic_field_diagnostics",
-     "magnetics/diamagnetic_flux/time": "magnetic_field_diagnostics",
-     "magnetics/ip/time": "magnetic_field_diagnostics",
-     "magnetics/shunt/voltage/time": "magnetic_field_diagnostics",
-     "magnetics/rogowski_coil/current/time": "magnetic_field_diagnostics",
-     "magnetics/b_field_phi_probe/voltage/time": "magnetic_field_diagnostics",
-     "magnetics/b_field_phi_probe/field/time": "magnetic_field_diagnostics",
-     "magnetics/b_field_pol_probe/voltage/time": "magnetic_field_diagnostics",
-     "magnetics/b_field_pol_probe/field/time": "magnetic_field_diagnostics",
-     "magnetics/flux_loop/voltage/time": "magnetic_field_diagnostics",
-     "magnetics/flux_loop/flux/time": "magnetic_field_diagnostics",
-     "lh_antennas/time": "auxiliary_heating",
-     "lh_antennas/power_launched/time": "auxiliary_heating",
-     "lh_antennas/antenna/row/time": "auxiliary_heating",
-     "lh_antennas/antenna/row/position/time": "auxiliary_heating",
-     "lh_antennas/antenna/module/phase/time": "auxiliary_heating",
-     "lh_antennas/antenna/module/reflection_coefficient/time": "auxiliary_heating",
-     "lh_antennas/antenna/module/power_reflected/time": "auxiliary_heating",
-     "lh_antennas/antenna/module/power_forward/time": "auxiliary_heating",
-     "lh_antennas/antenna/module/power_launched/time": "auxiliary_heating",
-     "lh_antennas/antenna/n_e/time": "auxiliary_heating",
-     "lh_antennas/antenna/pressure_tank/time": "auxiliary_heating",
-     "lh_antennas/antenna/position/z/time": "auxiliary_heating",
-     "lh_antennas/antenna/position/phi/time": "auxiliary_heating",
-     "lh_antennas/antenna/position/r/time": "auxiliary_heating",
-     "lh_antennas/antenna/n_parallel_peak/time": "waves",
-     "lh_antennas/antenna/phase_average/time": "auxiliary_heating",
-     "lh_antennas/antenna/reflection_coefficient/time": "auxiliary_heating",
-     "lh_antennas/antenna/power_reflected/time": "auxiliary_heating",
-     "lh_antennas/antenna/power_forward/time": "auxiliary_heating",
-     "lh_antennas/antenna/power_launched/time": "auxiliary_heating",
-     "langmuir_probes/time": "particle_measurement_diagnostics",
-     "langmuir_probes/embedded/time": "particle_measurement_diagnostics",
-     "langmuir_probes/embedded/multi_temperature_fits/time": "particle_measurement_diagnostics",
-     "iron_core/time": "magnetic_field_systems",
-     "iron_core/segment/magnetization_z/time": "magnetic_field_systems",
-     "iron_core/segment/magnetization_r/time": "magnetic_field_systems",
-     "interferometer/time": "electromagnetic_wave_diagnostics",
-     "interferometer/electrons_n/time": "electromagnetic_wave_diagnostics",
-     "interferometer/n_e_volume_average/time": "plasma_state",
-     "interferometer/channel/n_e/time": "electromagnetic_wave_diagnostics",
-     "interferometer/channel/n_e_line_average/time": "electromagnetic_wave_diagnostics",
-     "interferometer/channel/n_e_line/time": "electromagnetic_wave_diagnostics",
-     "interferometer/channel/path_length_variation/time": "electromagnetic_wave_diagnostics",
-     "interferometer/channel/wavelength/phase_corrected/time": "electromagnetic_wave_diagnostics",
-     "ic_antennas/time": "auxiliary_heating",
-     "ic_antennas/power_launched/time": "auxiliary_heating",
-     "ic_antennas/antenna/surface_current/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/strap/phase/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/strap/current/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/matching_element/phase/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/matching_element/capacitance/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/pressure/phase/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/pressure/amplitude/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/current/phase/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/current/amplitude/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/voltage/phase/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/voltage/amplitude/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/phase_reflected/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/phase_forward/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/coupling_resistance/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/power_reflected/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/power_forward/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/power_launched/time": "auxiliary_heating",
-     "ic_antennas/antenna/module/frequency/time": "auxiliary_heating",
-     "ic_antennas/antenna/power_reflected/time": "auxiliary_heating",
-     "ic_antennas/antenna/power_forward/time": "auxiliary_heating",
-     "ic_antennas/antenna/power_launched/time": "auxiliary_heating",
-     "ic_antennas/antenna/frequency/time": "auxiliary_heating",
-     "hard_x_rays/time": "radiation_measurement_diagnostics",
-     "hard_x_rays/emissivity_profile_1d/time": "radiation_measurement_diagnostics",
-     "hard_x_rays/channel/radiance/time": "radiation_measurement_diagnostics",
-     "gas_pumping/time": "plant_systems",
-     "gas_pumping/duct/flow_rate/time": "plant_systems",
-     "gas_pumping/duct/species/flow_rate/time": "plant_systems",
-     "gas_injection/time": "fueling",
-     "gas_injection/valve/voltage/time": "fueling",
-     "gas_injection/valve/electron_rate/time": "fueling",
-     "gas_injection/valve/flow_rate/time": "fueling",
-     "gas_injection/pipe/flow_rate/time": "fueling",
-     "focs/time": "magnetic_field_diagnostics",
-     "focs/current/time": "magnetic_field_diagnostics",
-     "focs/stokes_output/time": "magnetic_field_diagnostics",
-     "focs/b_field_z/time": "magnetic_field_diagnostics",
-     "ferritic/time": "magnetic_field_systems",
-     "ferritic/object/time_slice/time": "magnetic_field_systems",
-     "equilibrium/time": "equilibrium",
-     "equilibrium/time_slice/time": "equilibrium",
-     "equilibrium/grids_ggd/time": "equilibrium",
-     "em_coupling/time": "magnetic_field_systems",
-     "edge_transport/time": "edge_plasma_physics",
-     "edge_transport/model/code/output_flag/time": null,
-     "edge_transport/model/ggd_fast/time": "transport",
-     "edge_transport/model/ggd/time": "transport",
-     "edge_transport/grid_ggd/time": "transport",
-     "edge_sources/time": "edge_plasma_physics",
-     "edge_sources/source/ggd_fast/time": "edge_plasma_physics",
-     "edge_sources/source/ggd/time": "edge_plasma_physics",
-     "edge_sources/grid_ggd/time": "data_management",
-     "edge_profiles/time": "edge_plasma_physics",
-     "edge_profiles/statistics/time": "edge_plasma_physics",
-     "edge_profiles/ggd_fast/time": "edge_plasma_physics",
-     "edge_profiles/ggd/time": "edge_plasma_physics",
-     "edge_profiles/grid_ggd/time": "edge_plasma_physics",
-     "edge_profiles/profiles_1d/time": "edge_plasma_physics",
-     "ece/time": "radiation_measurement_diagnostics",
-     "ece/psi_normalization/time": "radiation_measurement_diagnostics",
-     "ece/channel/beam_tracing/time": "radiation_measurement_diagnostics",
-     "ece/channel/beam/phase/angle/time": "radiation_measurement_diagnostics",
-     "ece/channel/beam/phase/curvature/time": "radiation_measurement_diagnostics",
-     "ece/channel/beam/spot/angle/time": "radiation_measurement_diagnostics",
-     "ece/channel/beam/spot/size/time": "radiation_measurement_diagnostics",
-     "ece/channel/calibration_offset/time": "radiation_measurement_diagnostics",
-     "ece/channel/time": "radiation_measurement_diagnostics",
-     "ece/channel/voltage_t_radiation/time": "radiation_measurement_diagnostics",
-     "ece/t_radiation_central_o/time": "radiation_measurement_diagnostics",
-     "ece/t_radiation_central_x/time": "radiation_measurement_diagnostics",
-     "ece/t_radiation_central/time": "radiation_measurement_diagnostics",
-     "ec_launchers/time": "auxiliary_heating",
-     "ec_launchers/beam/time": "auxiliary_heating",
-     "ec_launchers/beam/polarization/time": "auxiliary_heating",
-     "ec_launchers/beam/power_launched/time": "auxiliary_heating",
-     "ec_launchers/beam/frequency/time": "auxiliary_heating",
-     "ec_launchers/mirror/movement/time": "auxiliary_heating",
-     "divertors/time": "divertor_physics",
-     "divertors/divertor/current_incident/time": "divertor_physics",
-     "divertors/divertor/particle_flux_recycled_total/time": "plasma_wall_interactions",
-     "divertors/divertor/power_nuclear/time": "neutronics",
-     "divertors/divertor/power_currents/time": "divertor_physics",
-     "divertors/divertor/power_recombination_neutrals/time": "divertor_physics",
-     "divertors/divertor/power_recombination_plasma/time": "divertor_physics",
-     "divertors/divertor/power_neutrals/time": "divertor_physics",
-     "divertors/divertor/power_black_body/time": "plasma_wall_interactions",
-     "divertors/divertor/power_radiated/time": "divertor_physics",
-     "divertors/divertor/power_convected/time": "divertor_physics",
-     "divertors/divertor/power_conducted/time": "divertor_physics",
-     "divertors/divertor/power_incident/time": "divertor_physics",
-     "divertors/divertor/wetted_area/time": "divertor_physics",
-     "divertors/divertor/target/tile/current_incident/time": "divertor_physics",
-     "divertors/divertor/target/current_incident/time": "divertor_physics",
-     "divertors/divertor/target/power_currents/time": "divertor_physics",
-     "divertors/divertor/target/power_recombination_neutrals/time": "divertor_physics",
-     "divertors/divertor/target/power_recombination_plasma/time": "divertor_physics",
-     "divertors/divertor/target/power_neutrals/time": "divertor_physics",
-     "divertors/divertor/target/power_black_body/time": "plasma_wall_interactions",
-     "divertors/divertor/target/power_radiated/time": "divertor_physics",
-     "divertors/divertor/target/power_convected/time": "divertor_physics",
-     "divertors/divertor/target/power_conducted/time": "divertor_physics",
-     "divertors/divertor/target/power_incident/time": "divertor_physics",
-     "divertors/divertor/target/power_incident_fraction/time": "divertor_physics",
-     "divertors/divertor/target/wetted_area/time": "divertor_physics",
-     "divertors/divertor/target/tilt_angle_pol/time": "divertor_physics",
-     "divertors/divertor/target/two_point_model/time": "divertor_physics",
-     "divertors/divertor/target/flux_expansion/time": "divertor_physics",
-     "divertors/divertor/target/power_flux_peak/time": "divertor_physics",
-     "distributions/time": "fast_particles",
-     "distributions/distribution/markers/time": "fast_particles",
-     "distributions/distribution/ggd/time": "fast_particles",
-     "distributions/distribution/profiles_2d/time": "fast_particles",
-     "distributions/distribution/profiles_1d/time": "fast_particles",
-     "distributions/distribution/global_quantities/time": "fast_particles",
-     "distribution_sources/time": "fast_particles",
-     "distribution_sources/source/markers/time": "fast_particles",
-     "distribution_sources/source/ggd/time": "fast_particles",
-     "distribution_sources/source/profiles_1d/time": "fast_particles",
-     "distribution_sources/source/global_quantities/time": "fast_particles",
-     "disruption/time": "magnetohydrodynamics",
-     "disruption/profiles_1d/time": "magnetohydrodynamics",
-     "disruption/halo_currents/time": "magnetohydrodynamics",
-     "cryostat/time": "structural_components",
-     "cryostat/description_2d/thermal_shield/unit/element/j_phi/time": "structural_components",
-     "cryostat/description_2d/cryostat/unit/element/j_phi/time": "magnetic_field_systems",
-     "core_transport/time": "transport",
-     "core_transport/model/code/output_flag/time": null,
-     "core_transport/model/profiles_1d/time": "transport",
-     "core_sources/time": "transport",
-     "core_sources/source/code/output_flag/time": null,
-     "core_sources/source/profiles_1d/time": "transport",
-     "core_sources/source/global_quantities/time": "transport",
-     "core_profiles/time": "plasma_state",
-     "core_profiles/statistics/time": "plasma_state",
-     "core_profiles/profiles_2d/time": "plasma_state",
-     "core_profiles/profiles_1d/time": "plasma_state",
-     "controllers/time": "plasma_control",
-     "controllers/nonlinear_controller/outputs/time": "plasma_control",
-     "controllers/nonlinear_controller/inputs/time": "plasma_control",
-     "controllers/linear_controller/outputs/time": "plasma_control",
-     "controllers/linear_controller/inputs/time": "plasma_control",
-     "controllers/linear_controller/pid/tau/time": "plasma_control",
-     "controllers/linear_controller/pid/d/time": "plasma_control",
-     "controllers/linear_controller/pid/i/time": "plasma_control",
-     "controllers/linear_controller/pid/p/time": "plasma_control",
-     "controllers/linear_controller/statespace/deltat/time": "plasma_control",
-     "controllers/linear_controller/statespace/d/time": "plasma_control",
-     "controllers/linear_controller/statespace/c/time": "plasma_control",
-     "controllers/linear_controller/statespace/b/time": "plasma_control",
-     "controllers/linear_controller/statespace/a/time": "plasma_control",
-     "coils_non_axisymmetric/time": "magnetic_field_systems",
-     "coils_non_axisymmetric/coil/neutron_fast_flux_inboard/time": "neutronics",
-     "coils_non_axisymmetric/coil/voltage/time": "magnetic_field_systems",
-     "coils_non_axisymmetric/coil/current/time": "magnetic_field_systems",
-     "coils_non_axisymmetric/coil/conductor/voltage/time": "magnetic_field_systems",
-     "charge_exchange/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/radiance_continuum/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/processed_line/shift/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/processed_line/width/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/processed_line/intensity/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/processed_line/radiance/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/radiance_spectral/time": "spectroscopy",
-     "charge_exchange/channel/spectrum/intensity_spectrum/time": "spectroscopy",
-     "charge_exchange/channel/ion_fast/radiance/time": "spectroscopy",
-     "charge_exchange/channel/bes/radiances/time": "spectroscopy",
-     "charge_exchange/channel/bes/lorentz_shift/time": "spectroscopy",
-     "charge_exchange/channel/bes/doppler_shift/time": "spectroscopy",
-     "charge_exchange/channel/ion/n_i_over_n_e/time": "spectroscopy",
-     "charge_exchange/channel/ion/velocity_pol/time": "spectroscopy",
-     "charge_exchange/channel/ion/velocity_phi/time": "spectroscopy",
-     "charge_exchange/channel/ion/t_i/time": "spectroscopy",
-     "charge_exchange/channel/momentum_phi/time": "spectroscopy",
-     "charge_exchange/channel/zeff_line_average/time": "spectroscopy",
-     "charge_exchange/channel/zeff/time": "plasma_state",
-     "charge_exchange/channel/t_i_average/time": "spectroscopy",
-     "charge_exchange/channel/position/z/time": "spectroscopy",
-     "charge_exchange/channel/position/phi/time": "spectroscopy",
-     "charge_exchange/channel/position/r/time": "spectroscopy",
-     "camera_x_rays/time": "radiation_measurement_diagnostics",
-     "camera_x_rays/detector_temperature/time": "radiation_measurement_diagnostics",
-     "camera_x_rays/detector_humidity/time": "radiation_measurement_diagnostics",
-     "camera_x_rays/t_e_magnetic_axis/time": "plasma_state",
-     "camera_x_rays/frame/time": "radiation_measurement_diagnostics",
-     "camera_visible/time": "radiation_measurement_diagnostics",
-     "camera_visible/channel/detector/frame/time": "radiation_measurement_diagnostics",
-     "camera_ir/time": "radiation_measurement_diagnostics",
-     "camera_ir/frame_analysis/time": "radiation_measurement_diagnostics",
-     "camera_ir/channel/camera/frame/time": "radiation_measurement_diagnostics",
-     "calorimetry/time": "mechanical_measurement_diagnostics",
-     "calorimetry/cooling_loop/mass_flow/time": "mechanical_measurement_diagnostics",
-     "calorimetry/cooling_loop/temperature_out/time": "mechanical_measurement_diagnostics",
-     "calorimetry/cooling_loop/temperature_in/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/transit_time/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/mass_flow/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/temperature_out/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/temperature_in/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/energy_cumulated/time": "mechanical_measurement_diagnostics",
-     "calorimetry/group/component/power/time": "mechanical_measurement_diagnostics",
-     "bremsstrahlung_visible/time": "radiation_measurement_diagnostics",
-     "bremsstrahlung_visible/channel/zeff_line_average/time": "radiation_measurement_diagnostics",
-     "bremsstrahlung_visible/channel/radiance_spectral/time": "radiation_measurement_diagnostics",
-     "bremsstrahlung_visible/channel/intensity/time": "radiation_measurement_diagnostics",
-     "breeding_blanket/time": "structural_components",
-     "breeding_blanket/time_slice/time": "structural_components",
-     "breeding_blanket/module/time_slice/time": "structural_components",
-     "breeding_blanket/module/cooling/time_slice/time": "structural_components",
-     "breeding_blanket/module/layer/time_slice/time": "structural_components",
-     "bolometer/time": "radiation_measurement_diagnostics",
-     "bolometer/power_density/time": "radiation_measurement_diagnostics",
-     "bolometer/camera/channel/validity_timed/time": "radiation_measurement_diagnostics",
-     "bolometer/camera/channel/power/time": "radiation_measurement_diagnostics",
-     "b_field_non_axisymmetric/time": "equilibrium",
-     "b_field_non_axisymmetric/time_slice/time": "equilibrium",
-     "barometry/time": "mechanical_measurement_diagnostics",
-     "barometry/gauge/pressure/time": "mechanical_measurement_diagnostics",
-     "balance_of_plant/time": "plant_systems"
-    },
     "candidates": [
      "auxiliary_heating",
      "data_management",
@@ -6016,41 +3405,6 @@
      "turbulence",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.94,
-      "auxiliary_heating": 0,
-      "data_management": 0.01,
-      "divertor_physics": 0,
-      "edge_plasma_physics": 0,
-      "electromagnetic_wave_diagnostics": 0,
-      "equilibrium": 0,
-      "fast_particles": 0,
-      "fueling": 0,
-      "machine_operations": 0.04,
-      "magnetic_field_diagnostics": 0,
-      "magnetic_field_systems": 0,
-      "magnetohydrodynamics": 0,
-      "mechanical_measurement_diagnostics": 0,
-      "neutronics": 0,
-      "particle_measurement_diagnostics": 0,
-      "plant_systems": 0,
-      "plasma_control": 0,
-      "plasma_initiation": 0,
-      "plasma_state": 0.01,
-      "plasma_wall_interactions": 0,
-      "radiation_measurement_diagnostics": 0,
-      "runaway_electrons": 0,
-      "spectroscopy": 0,
-      "structural_components": 0,
-      "transport": 0,
-      "turbulence": 0,
-      "waves": 0
-     },
-     "confidence": 0.94
-    },
     "choice": "general",
     "probability": 0.94,
     "decided": true,
@@ -6060,28 +3414,11 @@
    {
     "name": "toroidal_coordinate_of_detector",
     "stored": "particle_measurement_diagnostics",
-    "sources": {
-     "mse/channel/detector/centre/phi": "spectroscopy",
-     "spectrometer_uv/channel/detector/centre/phi": "spectroscopy",
-     "bolometer/camera/channel/detector/centre/phi": "radiation_measurement_diagnostics",
-     "spectrometer_visible/channel/detector/centre/phi": "spectroscopy",
-     "hard_x_rays/channel/detector/centre/phi": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.83,
-      "radiation_measurement_diagnostics": 0.05,
-      "spectroscopy": 0.12
-     },
-     "confidence": 0.74
-    },
     "choice": "general",
     "probability": 0.83,
     "decided": true,
@@ -6091,27 +3428,11 @@
    {
     "name": "toroidal_coordinate_of_optical_element",
     "stored": "radiation_measurement_diagnostics",
-    "sources": {
-     "camera_ir/optical_element/geometry/centre/phi": "radiation_measurement_diagnostics",
-     "camera_visible/channel/optical_element/geometry/centre/phi": "radiation_measurement_diagnostics",
-     "spectrometer_uv/channel/grating/centre/phi": "spectroscopy",
-     "spectrometer_visible/channel/optical_element/geometry/centre/phi": "spectroscopy"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.75,
-      "radiation_measurement_diagnostics": 0.12,
-      "spectroscopy": 0.13
-     },
-     "confidence": 0.62
-    },
     "choice": "general",
     "probability": 0.75,
     "decided": true,
@@ -6121,25 +3442,11 @@
    {
     "name": "toroidal_current_density_due_to_distribution_function_driven",
     "stored": "auxiliary_heating",
-    "sources": {
-     "distributions/distribution/profiles_1d/current_phi": "fast_particles",
-     "distributions/distribution/profiles_2d/current_phi": "fast_particles"
-    },
     "candidates": [
      "fast_particles",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0.01,
-      "fast_particles": 0.22,
-      "plasma_state": 0.77
-     },
-     "confidence": 0.66
-    },
     "choice": "plasma_state",
     "probability": 0.77,
     "decided": true,
@@ -6149,10 +3456,6 @@
    {
     "name": "toroidal_current_of_vacuum_vessel",
     "stored": "plasma_wall_interactions",
-    "sources": {
-     "wall/global_quantities/current_phi": "magnetic_field_systems",
-     "wall/description_2d/vessel/unit/element/j_phi": "magnetic_field_systems"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
@@ -6160,18 +3463,6 @@
      "magnetic_field_systems",
      "plasma_wall_interactions"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "magnetic_field_systems",
-     "probabilities": {
-      "general": 0.04,
-      "edge_plasma_physics": 0.01,
-      "machine_operations": 0,
-      "magnetic_field_systems": 0.71,
-      "plasma_wall_interactions": 0.24
-     },
-     "confidence": 0.64
-    },
     "choice": "magnetic_field_systems",
     "probability": 0.71,
     "decided": true,
@@ -6181,25 +3472,11 @@
    {
     "name": "toroidal_trapped_thermal_electron_torque_density_due_to_collisions",
     "stored": "transport",
-    "sources": {
-     "distributions/distribution/profiles_1d/trapped/collisions/electrons/torque_thermal_phi": "fast_particles",
-     "distributions/distribution/profiles_2d/trapped/collisions/electrons/torque_thermal_phi": "fast_particles"
-    },
     "candidates": [
      "fast_particles",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fast_particles",
-     "probabilities": {
-      "general": 0.07,
-      "fast_particles": 0.86,
-      "plasma_state": 0.07
-     },
-     "confidence": 0.79
-    },
     "choice": "fast_particles",
     "probability": 0.86,
     "decided": true,
@@ -6209,27 +3486,11 @@
    {
     "name": "toroidal_wave_mode_number",
     "stored": "auxiliary_heating",
-    "sources": {
-     "ic_antennas/antenna/surface_current/n_phi": "auxiliary_heating",
-     "waves/coherent_wave/profiles_1d/n_phi": "waves",
-     "waves/coherent_wave/global_quantities/n_phi": "waves",
-     "waves/coherent_wave/profiles_2d/n_phi": "waves"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "waves"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "waves",
-     "probabilities": {
-      "general": 0.24,
-      "auxiliary_heating": 0.11,
-      "waves": 0.65
-     },
-     "confidence": 0.48
-    },
     "choice": "waves",
     "probability": 0.65,
     "decided": true,
@@ -6239,25 +3500,11 @@
    {
     "name": "vertical_coordinate_of_aperture",
     "stored": "auxiliary_heating",
-    "sources": {
-     "nbi/unit/aperture/centre/z": "auxiliary_heating",
-     "spectrometer_visible/channel/aperture/centre/z": "spectroscopy"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.78,
-      "auxiliary_heating": 0.13,
-      "spectroscopy": 0.09
-     },
-     "confidence": 0.67
-    },
     "choice": "general",
     "probability": 0.78,
     "decided": true,
@@ -6269,28 +3516,11 @@
    {
     "name": "first_local_tangential_coordinate_of_fibre_bundle",
     "stored": null,
-    "sources": {
-     "camera_ir/fibre_bundle/fibre_positions/x1": "radiation_measurement_diagnostics",
-     "spectrometer_visible/channel/fibre_bundle/fibre_positions/x1": "spectroscopy",
-     "camera_visible/channel/fibre_bundle/geometry/outline/x1": "radiation_measurement_diagnostics",
-     "spectrometer_visible/channel/fibre_bundle/geometry/outline/x1": "spectroscopy",
-     "camera_ir/fibre_bundle/geometry/outline/x1": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.6,
-      "radiation_measurement_diagnostics": 0.2,
-      "spectroscopy": 0.2
-     },
-     "confidence": 0.4
-    },
     "choice": "general",
     "probability": 0.6,
     "decided": false,
@@ -6300,26 +3530,11 @@
    {
     "name": "first_local_tangential_front_surface_radius_of_optical_element",
     "stored": "radiation_measurement_diagnostics",
-    "sources": {
-     "camera_visible/channel/optical_element/front_surface/x1_curvature": "radiation_measurement_diagnostics",
-     "spectrometer_visible/channel/optical_element/front_surface/x1_curvature": "spectroscopy",
-     "camera_ir/optical_element/front_surface/x1_curvature": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.59,
-      "radiation_measurement_diagnostics": 0.36,
-      "spectroscopy": 0.05
-     },
-     "confidence": 0.38
-    },
     "choice": "general",
     "probability": 0.59,
     "decided": false,
@@ -6329,24 +3544,11 @@
    {
     "name": "plasma_inductance",
     "stored": "equilibrium",
-    "sources": {
-     "equilibrium/time_slice/global_quantities/plasma_inductance": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0,
-      "equilibrium": 0.51,
-      "plasma_state": 0.49
-     },
-     "confidence": 0.26
-    },
     "choice": "equilibrium",
     "probability": 0.51,
     "decided": false,
@@ -6356,28 +3558,12 @@
    {
     "name": "radial_coordinate_of_annulus_center",
     "stored": "magnetic_field_systems",
-    "sources": {
-     "ic_antennas/antenna/module/strap/geometry/annulus/r": "auxiliary_heating",
-     "pf_passive/loop/element/geometry/annulus/r": "magnetic_field_systems",
-     "ferritic/object/axisymmetric/annulus/r": "magnetic_field_systems"
-    },
     "candidates": [
      "auxiliary_heating",
      "general",
      "machine_operations",
      "magnetic_field_systems"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.53,
-      "auxiliary_heating": 0.1,
-      "machine_operations": 0,
-      "magnetic_field_systems": 0.37
-     },
-     "confidence": 0.37
-    },
     "choice": "general",
     "probability": 0.53,
     "decided": false,
@@ -6387,25 +3573,11 @@
    {
     "name": "radial_coordinate_of_detector_pixel",
     "stored": "radiation_measurement_diagnostics",
-    "sources": {
-     "spectrometer_x_ray_crystal/channel/camera/pixel_position/r": "spectroscopy",
-     "camera_x_rays/camera/pixel_position/r": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.58,
-      "radiation_measurement_diagnostics": 0.33,
-      "spectroscopy": 0.09
-     },
-     "confidence": 0.37
-    },
     "choice": "general",
     "probability": 0.58,
     "decided": false,
@@ -6415,27 +3587,11 @@
    {
     "name": "radial_current_density_due_to_ion_neutral_friction",
     "stored": "plasma_state",
-    "sources": {
-     "plasma_profiles/ggd/j_ion_neutral_friction/radial": "plasma_state",
-     "edge_profiles/ggd/j_ion_neutral_friction/r": "edge_plasma_physics",
-     "plasma_profiles/ggd/j_ion_neutral_friction/r": "plasma_state",
-     "edge_profiles/ggd/j_ion_neutral_friction/radial": "edge_plasma_physics"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "edge_plasma_physics",
-     "probabilities": {
-      "general": 0.26,
-      "edge_plasma_physics": 0.4,
-      "plasma_state": 0.34
-     },
-     "confidence": 0.1
-    },
     "choice": "edge_plasma_physics",
     "probability": 0.4,
     "decided": false,
@@ -6445,16 +3601,6 @@
    {
     "name": "radial_magnetic_field",
     "stored": "equilibrium",
-    "sources": {
-     "plasma_profiles/ggd/b_field/radial": "equilibrium",
-     "mhd/ggd/b_field_r/values": "magnetohydrodynamics",
-     "plasma_profiles/ggd/b_field/r": "equilibrium",
-     "wall/description_ggd/ggd/b_field/r": "magnetic_field_systems",
-     "equilibrium/time_slice/ggd/b_field_r/values": "equilibrium",
-     "equilibrium/time_slice/profiles_2d/b_field_r": "equilibrium",
-     "edge_profiles/ggd/b_field/r": "equilibrium",
-     "edge_profiles/ggd/b_field/radial": "equilibrium"
-    },
     "candidates": [
      "edge_plasma_physics",
      "equilibrium",
@@ -6465,21 +3611,6 @@
      "plasma_state",
      "plasma_wall_interactions"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "equilibrium": 0.52,
-      "machine_operations": 0,
-      "magnetic_field_systems": 0.01,
-      "magnetohydrodynamics": 0,
-      "plasma_state": 0.47,
-      "plasma_wall_interactions": 0
-     },
-     "confidence": 0.45
-    },
     "choice": "equilibrium",
     "probability": 0.52,
     "decided": false,
@@ -6489,25 +3620,11 @@
    {
     "name": "radiated_power_over_scrape_off_layer",
     "stored": "edge_plasma_physics",
-    "sources": {
-     "summary/global_quantities/power_radiated_outside_lcfs/value": "radiation_measurement_diagnostics",
-     "summary/scrape_off_layer/power_radiated/value": "edge_plasma_physics"
-    },
     "candidates": [
      "edge_plasma_physics",
      "general",
      "radiation_measurement_diagnostics"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "edge_plasma_physics",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0.62,
-      "radiation_measurement_diagnostics": 0.38
-     },
-     "confidence": 0.43
-    },
     "choice": "edge_plasma_physics",
     "probability": 0.62,
     "decided": false,
@@ -6517,27 +3634,12 @@
    {
     "name": "resistive_diffusion_time",
     "stored": null,
-    "sources": {
-     "summary/global_quantities/tau_resistive/value": "transport",
-     "mhd_linear/time_slice/toroidal_mode/plasma/tau_resistive": "magnetohydrodynamics"
-    },
     "candidates": [
      "general",
      "magnetohydrodynamics",
      "plasma_state",
      "transport"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "transport",
-     "probabilities": {
-      "general": 0,
-      "magnetohydrodynamics": 0.39,
-      "plasma_state": 0.01,
-      "transport": 0.6
-     },
-     "confidence": 0.47
-    },
     "choice": "transport",
     "probability": 0.6,
     "decided": false,
@@ -6547,26 +3649,11 @@
    {
     "name": "roughness_of_optical_element",
     "stored": "radiation_measurement_diagnostics",
-    "sources": {
-     "spectrometer_visible/channel/optical_element/material_properties/roughness": "spectroscopy",
-     "camera_ir/optical_element/material_properties/roughness": "radiation_measurement_diagnostics",
-     "camera_visible/channel/optical_element/material_properties/roughness": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.53,
-      "radiation_measurement_diagnostics": 0.39,
-      "spectroscopy": 0.08
-     },
-     "confidence": 0.3
-    },
     "choice": "general",
     "probability": 0.53,
     "decided": false,
@@ -6576,24 +3663,11 @@
    {
     "name": "time_of_diamagnetic_loop",
     "stored": "equilibrium",
-    "sources": {
-     "equilibrium/time_slice/constraints/diamagnetic_flux/time_measurement": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.56,
-      "equilibrium": 0.31,
-      "plasma_state": 0.13
-     },
-     "confidence": 0.34
-    },
     "choice": "general",
     "probability": 0.56,
     "decided": false,
@@ -6603,24 +3677,11 @@
    {
     "name": "time_of_toroidal_field_coil",
     "stored": "equilibrium",
-    "sources": {
-     "equilibrium/time_slice/constraints/b_field_tor_vacuum_r/time_measurement": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "equilibrium",
-     "probabilities": {
-      "general": 0.47,
-      "equilibrium": 0.51,
-      "plasma_state": 0.02
-     },
-     "confidence": 0.26
-    },
     "choice": "equilibrium",
     "probability": 0.51,
     "decided": false,
@@ -6630,24 +3691,11 @@
    {
     "name": "time_of_x_point",
     "stored": "equilibrium",
-    "sources": {
-     "equilibrium/time_slice/constraints/x_point/time_measurement": "equilibrium"
-    },
     "candidates": [
      "equilibrium",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.6,
-      "equilibrium": 0.39,
-      "plasma_state": 0.01
-     },
-     "confidence": 0.4
-    },
     "choice": "general",
     "probability": 0.6,
     "decided": false,
@@ -6657,25 +3705,11 @@
    {
     "name": "toroidal_co_passing_thermal_ion_charge_state_torque_density_due_to_collisions",
     "stored": "transport",
-    "sources": {
-     "distributions/distribution/profiles_1d/co_passing/collisions/ion/state/torque_thermal_phi": "fast_particles",
-     "distributions/distribution/profiles_2d/co_passing/collisions/ion/state/torque_thermal_phi": "fast_particles"
-    },
     "candidates": [
      "fast_particles",
      "general",
      "plasma_state"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "fast_particles",
-     "probabilities": {
-      "general": 0.28,
-      "fast_particles": 0.45,
-      "plasma_state": 0.27
-     },
-     "confidence": 0.18
-    },
     "choice": "fast_particles",
     "probability": 0.45,
     "decided": false,
@@ -6685,25 +3719,11 @@
    {
     "name": "toroidal_coordinate_of_polarizer",
     "stored": "electromagnetic_wave_diagnostics",
-    "sources": {
-     "spectrometer_visible/channel/polarizer/centre/phi": "spectroscopy",
-     "ece/polarizer/centre/phi": "radiation_measurement_diagnostics"
-    },
     "candidates": [
      "general",
      "radiation_measurement_diagnostics",
      "spectroscopy"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "general",
-     "probabilities": {
-      "general": 0.47,
-      "radiation_measurement_diagnostics": 0.24,
-      "spectroscopy": 0.29
-     },
-     "confidence": 0.2
-    },
     "choice": "general",
     "probability": 0.47,
     "decided": false,
@@ -6713,12 +3733,6 @@
    {
     "name": "vertical_magnetic_vector_potential",
     "stored": "magnetohydrodynamics",
-    "sources": {
-     "edge_profiles/ggd/a_field/z": "edge_plasma_physics",
-     "wall/description_ggd/ggd/a_field/z": "magnetic_field_systems",
-     "plasma_profiles/ggd/a_field/z": "equilibrium",
-     "mhd/ggd/a_field_z/values": "magnetohydrodynamics"
-    },
     "candidates": [
      "edge_plasma_physics",
      "equilibrium",
@@ -6729,28 +3743,14 @@
      "plasma_state",
      "plasma_wall_interactions"
     ],
-    "raw_answer": {
-     "type": "choice",
-     "choice": "plasma_state",
-     "probabilities": {
-      "general": 0,
-      "edge_plasma_physics": 0,
-      "equilibrium": 0.4,
-      "machine_operations": 0,
-      "magnetic_field_systems": 0.01,
-      "magnetohydrodynamics": 0.01,
-      "plasma_state": 0.58,
-      "plasma_wall_interactions": 0
-     },
-     "confidence": 0.52
-    },
     "choice": "plasma_state",
     "probability": 0.58,
     "decided": false,
     "differs": false,
     "cost_usd": 0.000170352
    }
-  ]
+  ],
+  "raw_answer_receipt": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T220836656266-pilot-flagged-names-repair/domain-reading.json"
  },
  "reader_flags": {
   "single_reader_flags": [
