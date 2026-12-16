@@ -28,9 +28,7 @@ def wilson(successes: int, n: int, z: float = 1.959963984540054) -> tuple[float,
     return wilson_interval(successes, n)
 
 
-def newcombe(
-    k1: int, n1: int, k2: int, n2: int
-) -> tuple[float, float, float]:
+def newcombe(k1: int, n1: int, k2: int, n2: int) -> tuple[float, float, float]:
     """Newcombe's hybrid score interval for p2 - p1 (method 10)."""
     p1, p2 = k1 / n1, k2 / n2
     l1, u1 = wilson(k1, n1)
@@ -60,13 +58,19 @@ def fisher_p(k1: int, n1: int, k2: int, n2: int) -> float:
     observed = probability(a)
     lo = max(0, row1 - (total - col1))
     hi = min(row1, col1)
-    tail = sum(probability(x) for x in range(lo, hi + 1) if probability(x) <= observed + 1e-12)
+    tail = sum(
+        probability(x) for x in range(lo, hi + 1) if probability(x) <= observed + 1e-12
+    )
     return min(1.0, tail)
 
 
 def share(record: dict) -> tuple[int, int]:
     counts = record.get("outcome_counts") or record.get("outcomes") or {}
-    n = record.get("sources_total") or len(record.get("sources") or []) or sum(counts.values())
+    n = (
+        record.get("sources_total")
+        or len(record.get("sources") or [])
+        or sum(counts.values())
+    )
     return counts.get(ACCEPTED, 0), n
 
 

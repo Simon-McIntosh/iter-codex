@@ -78,9 +78,8 @@ def main() -> None:
     unattributed = [
         row
         for row in rows
-        if row["run_id"] is None and any(
-            op in TEXT_OPERATIONS for op in [row["operation"] or ""]
-        )
+        if row["run_id"] is None
+        and any(op in TEXT_OPERATIONS for op in [row["operation"] or ""])
     ]
 
     inside = Counter()
