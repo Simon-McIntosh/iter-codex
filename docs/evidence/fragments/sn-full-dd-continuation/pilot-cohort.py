@@ -77,13 +77,32 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--classes", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        help="a cohort record whose paths are already taken by an earlier wave",
+    )
+    ap.add_argument("--allocation", help="JSON object overriding the class allocation")
+    ap.add_argument("--wave", default="one")
     args = ap.parse_args()
+
+    taken_paths: set[str] = set()
+    for path in args.exclude:
+        taken_paths |= {
+            s["path"] for s in json.loads(Path(path).read_text())["sources"]
+        }
+    allocation = (
+        json.loads(Path(args.allocation).read_text()) if args.allocation else ALLOCATION
+    )
 
     classes = json.loads(Path(args.classes).read_text())
     rows = classes["rows"]
     rng = random.Random(SEED)
 
     def excluded(row: dict) -> bool:
+        if row["path"] in taken_paths:
+            return True
         detail = row.get("detail") or {}
         name = detail.get("name_id") or ""
         if name in EXCLUDED_NAMES:
@@ -97,7 +116,7 @@ def main() -> int:
         by_class[row["class"]].append(row)
 
     cohort = []
-    for cls, n in ALLOCATION.items():
+    for cls, n in allocation.items():
         pool = by_class.get(cls, [])
         for row in stratified(pool, min(n, len(pool)), rng):
             cohort.append(
@@ -123,7 +142,8 @@ def main() -> int:
                 key=lambda kv: -kv[1],
             )
         ),
-        "allocation": ALLOCATION,
+        "wave": args.wave,
+        "allocation": allocation,
         "cohort_size": len(cohort),
         "by_class": dict(
             sorted(
