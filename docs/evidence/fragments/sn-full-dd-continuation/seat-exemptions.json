@@ -2,7 +2,7 @@
   "schema": "seat-exemptions/1",
   "plan": "sn-full-dd-continuation",
   "section": "s9",
-  "goal": "Record why each judgment that falls short of the seat shape is exempted from it rather than fitted, or removed from the pipeline, and name the test that holds each exemption.",
+  "goal": "Record why each judgment that falls short of the seat shape is exempted from it rather than fitted, name the test that holds each exemption, and name the shortfall that has since landed as a measured seat.",
   "ruling": "lead, 2026-12-15: a recorded exemption closes an entry that never accepts, rejects or retries on its own; an exemption cites the code showing the entry decides nothing, and a test must fail if an exempted entry comes to gate acceptance.",
   "base_revision": "a7c83b531",
   "entries": [
@@ -87,17 +87,6 @@
       "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_the_review_audit_is_report_only"
     }
   ],
-  "removal": {
-    "entry": "duplicate-near-duplicates",
-    "disposition": "removed from the pipeline",
-    "evidence": "iter_codex/standard_names/near_duplicates.py is imported by its own test and by three evidence-fragment scripts that recorded earlier worklist runs (docs/evidence/fragments/sn-catalog-grouping/scg-near-duplicate-worklist-run.py, sn-judgment-evaluation/sje-synonym-candidates-run.py, names-follow-the-rules brief); no production path calls judge_worklist or build_worklist, and no name is accepted, rejected or retried on it. The duplicate judgment that does run is review/audits.py run_duplicate_detection, which is retained and is not this entry.",
-    "removed": [
-      "iter_codex/standard_names/near_duplicates.py",
-      "tests/standard_names/test_near_duplicate_worklist.py"
-    ],
-    "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_the_near_duplicate_worklist_is_not_in_the_pipeline",
-    "retained_caller": "iter_codex/standard_names/review/audits.py::run_duplicate_detection"
-  },
   "hold_note": "The exemption of the similarity gates rests on their being measured distances rather than judged answers; their recall risk is stated in the triage and is for the pilot to measure, not for a seat bar.",
   "guard_run": {
     "command": "UV_PROJECT_ENVIRONMENT=/home/ITER/mcintos/Code/imas-codex/.venv PYTHONPATH=$PWD /home/ITER/mcintos/Code/imas-codex/.venv/bin/python -m pytest -p no:cacheprovider tests/standard_names/test_exempted_seats_decide_nothing.py tests/standard_names/test_name_reading.py tests/standard_names/test_review_cascade.py tests/standard_names/test_compose_candidate_selection.py",
@@ -107,7 +96,19 @@
   },
   "negative_control": {
     "what": "appending 'persist_reviewed_name = None' to worker_generate_docs.py and re-running the generator guard",
-    "result": "1 failed, 5 passed \u2014 the guard fired; file restored byte-for-byte and the tree is clean at that path",
+    "result": "1 failed, 5 passed — the guard fired; file restored byte-for-byte and the tree is clean at that path",
     "log": "runs/r-20261210T062450136594-sn-full-dd-continuation-s9/logs/seat-exemptions-negative-control.log"
-  }
+  },
+  "measured_seats": [
+    {
+      "entry": "duplicate-near-duplicates",
+      "stage": "duplicate detection (near-duplicate worklist)",
+      "landed_in": "6b73c507b",
+      "landed_subject": "feat(standard_names): one measured duplicate detector for listing, review and folds",
+      "why": "The worklist's own graded question is gone. build_worklist applies the delivered configuration's candidate gates (cosine and lexical), and judge_worklist reads each pair through duplicate_detection.judge_pairs, which is the same measured detector that sn listing, sn review and the fold guard use. One model, one pair of fitted bars, one fingerprint: a worklist and a review cannot call the same pair differently.",
+      "configured": "iter_codex/standard_names/duplicate_detection.py DETECTION, whose model and bars are fitted on labelled pairs",
+      "guard": "tests/standard_names/test_exempted_seats_decide_nothing.py::test_the_near_duplicate_worklist_asks_the_measured_detector",
+      "note": "Main's detector module is not on this head's base, so the restored worklist cannot be imported here; the guard reads its source and the record rather than importing it. The merged tree carries duplicate_detection.py and its own configuration test."
+    }
+  ]
 }

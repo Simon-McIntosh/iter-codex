@@ -80,7 +80,8 @@ def test_the_record_covers_every_exempted_entry():
         "template-anchor-selection",
         "review-audit-judge",
     }
-    assert record["removal"]["entry"] == "duplicate-near-duplicates"
+    landed = {item["entry"]: item for item in record["measured_seats"]}
+    assert landed["duplicate-near-duplicates"]["landed_in"] == "6b73c507b"
 
 
 @pytest.mark.parametrize("module", _GENERATOR_MODULES)
@@ -90,10 +91,16 @@ def test_a_generator_module_reaches_no_acceptance_symbol(module):
     assert not (referenced & _ACCEPTANCE_SYMBOLS), module
 
 
-def test_the_near_duplicate_worklist_is_not_in_the_pipeline():
-    with pytest.raises(ImportError):
-        __import__("iter_codex.standard_names.near_duplicates")
-    assert not (_REPO / "tests/standard_names/test_near_duplicate_worklist.py").exists()
+def test_the_near_duplicate_worklist_asks_the_measured_detector():
+    """It is a measured seat, not an exemption: its pair judgement is the
+    delivered detector's, so a worklist and a review cannot disagree."""
+    source = (_REPO / "iter_codex/standard_names/near_duplicates.py").read_text(
+        encoding="utf-8"
+    )
+    assert "from iter_codex.standard_names.duplicate_detection import" in source
+    assert "await judge_pairs(records" in source
+    assert "DETECTION.cosine_gate" in source
+    assert "DETECTION.lexical_gate" in source
 
 
 def test_vocabulary_reuse_is_advisory():

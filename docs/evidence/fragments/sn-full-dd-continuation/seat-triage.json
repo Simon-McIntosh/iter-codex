@@ -23,9 +23,9 @@
     "c": "remove or exempt because it never accepts, rejects or retries on its own"
   },
   "counts": {
-    "a_fit": 4,
+    "a_fit": 5,
     "b_merge": 8,
-    "c_exempt_or_remove": 11,
+    "c_exempt_or_remove": 10,
     "total": 23
   },
   "entries": [
@@ -277,12 +277,22 @@
     {
       "entry": "duplicate-near-duplicates",
       "stage": "duplicate detection (near-duplicate worklist)",
-      "ending": "c",
-      "why": "It has no production caller: iter_codex/standard_names/near_duplicates.py is imported only by its own test, and judge_worklist is called nowhere else. Nothing in the pipeline retries or accepts on it.",
-      "disposition": "remove from the pipeline, recorded; the module and its test go in the same commit",
-      "verification": "rg -n 'near_duplicates|judge_worklist' over iter_codex/ and tests/ returns the module itself and tests/standard_names/test_near_duplicate_worklist.py only",
+      "ending": "a",
+      "why": "Triage recorded it as a judgment with no production caller and no fitted bar: a 0.95 fixed argument on a graded three-level question. It has since landed as a measured seat: duplicate_detection.py carries one detector with its own configured model and bars fitted on labelled pairs, and the worklist's build_worklist and judge_worklist both read it, alongside sn listing, sn review and the fold guard.",
+      "disposition": "fitted as its own measured seat; landed by 6b73c507b, so nothing is removed here and the earlier removal is withdrawn",
+      "verification": "duplicate_detection.py holds DETECTION and judge_pairs; near_duplicates.py imports both and passes its candidates through the configuration's gates; tests/standard_names/test_duplicate_detection_configuration.py holds the configuration",
       "effort_hours": 0.5,
-      "code_change": "delete iter_codex/standard_names/near_duplicates.py and tests/standard_names/test_near_duplicate_worklist.py"
+      "code_change": "none beyond the record; the seat landed in main at 6b73c507b, and the worklist and its test are kept",
+      "endings_historical": "c at triage time",
+      "landed_in": "6b73c507b",
+      "landed_measurement": "one detected configuration, fingerprint over the model, both question texts, both thresholds and the candidate gates: model typesafe/jev-1.14, cosine_gate 0.85, lexical_gate 0.6, name_veto 0.1, record_threshold 0.5",
+      "landed_labels_bought_by": "6b73c507b",
+      "labelled_set": {
+        "size": null,
+        "population": "labelled duplicate pairs",
+        "fitted_by": "6b73c507b, outside this section's spend",
+        "note": "the module cites docs/evidence/fragments/names-follow-the-rules/duplicate-detection-measured.json for the measurement, which that commit did not yet carry; the size and cost are not restated here because this section did not measure them"
+      }
     },
     {
       "entry": "name-semantic-similarity-gate",
@@ -362,52 +372,82 @@
     "finding": "cascade_thresholds.json names source_receipts at a run directory that no longer exists, and nothing in the package reads it: cascade_calibration.py defines ReceiptUnavailable and _read_json and no call site uses either, so no load, no dispatch and no test verifies the receipts, the golden digest or the paired evidence digest.",
     "reproduce": "rg -n 'source_receipts|ReceiptUnavailable|_read_json' over iter_codex/ returns cascade_calibration.py:16, :19-27 only, plus the JSON key itself; the named path /home/ITER/mcintos/.config/reckon/crew/runs/r-20261016T101231058904-srtj-evidence-supply/evidence-decisions.jsonl does not exist",
     "consequence": "the cascade pairing is not merely unrefused; it is unverifiable, so the recorded calibration cannot be re-scored and a refit needs a fresh population",
-    "also_absent": ["rules_version", "question digest"]
+    "also_absent": [
+      "rules_version",
+      "question digest"
+    ]
   },
   "acceptance_boundary_disagreement": {
     "recorded_by": "docs/evidence/fragments/sn-full-dd-continuation/judgment-seats.json entry name-review-acceptance, and judgment-seats-checks.log boundary_at_bar",
     "reproduced_at_base": {
       "command": "reader_decision_score(p, threshold=0.17218027452442722, min_score=0.85) against reader_refuses(p, threshold)",
-      "at_the_bar": {"p": 0.17218027452442722, "refuses": true, "score": 0.85, "accepted": true},
-      "below": {"p": 0.17218027352442722, "refuses": false, "score": 0.8500000008711799, "accepted": true},
-      "above": {"p": 0.17218027552442722, "refuses": true, "score": 0.8499999995772026, "accepted": false}
+      "at_the_bar": {
+        "p": 0.17218027452442722,
+        "refuses": true,
+        "score": 0.85,
+        "accepted": true
+      },
+      "below": {
+        "p": 0.17218027352442722,
+        "refuses": false,
+        "score": 0.8500000008711799,
+        "accepted": true
+      },
+      "above": {
+        "p": 0.17218027552442722,
+        "refuses": true,
+        "score": 0.8499999995772026,
+        "accepted": false
+      }
     },
     "why_it_happens": "reader_decision_score maps the break probability continuously so that the reader's threshold lands exactly on min_score, and the accept path accepts at mapped >= min_score. The reader's own rule is a refusal at p >= threshold. At the single point p == threshold the two rules disagree: the seat refuses and production accepts.",
     "proposed_one_line_resolution": "reader_decision_score caps its refuse branch at math.nextafter(min_score, 0.0), so a name the reader flags can never score at or above the acceptance minimum, which is the cap _route already applies to the contradiction veto.",
     "resolution_shape": "if break_probability >= threshold: return min(min_score - (min_score - 0.5) * ((break_probability - threshold) / (1.0 - threshold)), math.nextafter(min_score, 0.0)) and otherwise the existing accept branch unchanged",
-    "validated_at_the_bar": {"p": 0.17218027452442722, "refuses": true, "score": 0.8499999999999999, "accepted": false},
-    "validated_either_side": {"below_accepted": true, "above_accepted": false, "scores_unchanged": true},
+    "validated_at_the_bar": {
+      "p": 0.17218027452442722,
+      "refuses": true,
+      "score": 0.8499999999999999,
+      "accepted": false
+    },
+    "validated_either_side": {
+      "below_accepted": true,
+      "above_accepted": false,
+      "scores_unchanged": true
+    },
     "what_the_change_does_not_touch": "map_decision_score, whose inclusive boundary at the cutoff is fitted as inclusive on the paired calibration (policy.accept_selection in cascade_thresholds.json), and which is not this defect",
     "why_not_the_other_direction": "moving min_score is the other available repair and is refused: the bar 0.85 would then have to be fitted as well, and name-review-acceptance has no measurement for it. Making acceptance the reader's verdict needs no new number, because the reader's bar is already fitted."
   },
   "totals": {
-    "a_entries": 4,
+    "a_entries": 5,
     "a_labelled_items": 1043,
     "a_cost_usd_estimate": 2.15,
     "a_effort_hours": 15.5,
     "b_entries": 8,
     "b_cost_usd_estimate": 0.24,
     "b_effort_hours": 8.5,
-    "c_entries": 11,
+    "c_entries": 10,
     "c_cost_usd_estimate": 0.0,
     "c_effort_hours": 5.5,
     "cost_usd_estimate": 2.39,
     "cost_usd_ceiling_with_reruns": 7.2,
     "effort_hours": 29.5,
     "section_spend_ceiling_usd": 20.0,
-    "headroom_usd_at_estimate": 17.61
+    "headroom_usd_at_estimate": 17.61,
+    "a_entries_landed_in_main": 1,
+    "a_entries_fitted_in_section": 4,
+    "a_labelled_items_note": "1043 covers the four a-entries fitted in this section; duplicate-near-duplicates was measured and paid for by 6b73c507b"
   },
   "node_plan": [
     "one node per a-entry, since section 9 requires the seats to run side by side",
     "one node for the two wiring-only merges (name-review-acceptance and composition-candidate-selection), because both are the whole-rule seat's and both want the boundary fix in the same test",
     "the b-entries that fold into a cascade route land in that route's own node; they are not separate dispatches",
-    "one node for the c-dispositions, which is a record plus the near-duplicate module's removal"
+    "one node for the ten c-dispositions, which is a record (the near-duplicate entry moved to an a-ending when its measured detector landed at 6b73c507b)"
   ],
   "decision_required": [
     {
       "id": "exemption-as-a-third-ending",
-      "question": "Section 9's done-when admits two endings: meet all six properties, or be removed because the judgment duplicates another seat's. Eleven of the twenty-three entries are neither: they are generators, argmins, embedding gates, advisory flags or report-only judges which never accept, reject or retry on their own. Does an exemption, recorded with its reason, count as a close?",
-      "why_it_matters": "Without a rule, those eleven must either be forced into a seat shape that does not describe them or removed from the pipeline, and removing the generators would remove generation. With a rule, section 9's done-when needs one clause added and eleven entries close at their recorded disposition.",
+      "question": "Section 9's done-when admits two endings: meet all six properties, or be removed because the judgment duplicates another seat's. Ten of the twenty-three entries are neither: they are generators, argmins, embedding gates, advisory flags or report-only judges which never accept, reject or retry on their own. Does an exemption, recorded with its reason, count as a close?",
+      "why_it_matters": "Without a rule, the ten c-entries must either be forced into a seat shape that does not describe them or removed from the pipeline, and removing the generators would remove generation. With a rule, section 9's done-when needs one clause added and those entries close at their recorded disposition. (The triage read eleven c-entries; duplicate-near-duplicates has since landed as a measured seat, so the count is ten.)",
       "lead_ask": "rule yes or no; if yes, the exemption clause is added to section 9's done-when by the coordinator, not by a worker"
     },
     {
@@ -421,9 +461,11 @@
   "negative_control": {
     "what_this_record_can_be_falsified_by": "a reader can check any entry's ending against section 8's recorded question and call site; an entry marked c whose record shows it accepts, rejects or retries on its own falsifies the triage, and an entry marked b whose merged seat does not already measure that question falsifies the merge",
     "checked_here": [
-      "duplicate-near-duplicates has no production caller (rg over iter_codex/ and tests/)",
       "the cascade receipts are unread (rg over iter_codex/ finds no call site)",
-      "the acceptance boundary disagrees at exactly the bar (reproduced above with the repository's own functions)"
+      "the acceptance boundary disagrees at exactly the bar (reproduced above with the repository's own functions)",
+      "duplicate-near-duplicates asks the delivered detector's question (near_duplicates.py imports judge_pairs and DETECTION; the configuration fingerprint is checked by tests/standard_names/test_duplicate_detection_configuration.py)"
     ]
-  }
+  },
+  "corrected_at": "2026-12-16",
+  "correction_note": "The duplicate-near-duplicates entry was corrected after main landed 6b73c507b, which fitted the duplicate detector this entry had recorded as unfitted. Its ending is a; the c-count falls from eleven to ten and the a-count rises from four to five."
 }

@@ -47,12 +47,19 @@
       "properties": {
         "own_configuration_section": {
           "verdict": "met",
-          "code": ["pyproject.toml:406-414 holds the model and the threshold in the one section"],
-          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json design seat sn-name-reading-whole-rule"]
+          "code": [
+            "pyproject.toml:406-414 holds the model and the threshold in the one section"
+          ],
+          "measurement": [
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json design seat sn-name-reading-whole-rule"
+          ]
         },
         "bar_fitted_at_live_rules_on_heldout": {
           "verdict": "met",
-          "code": ["iter_codex/standard_names/name_reading.py:70 ADOPTED_THRESHOLD", "iter_codex/standard_names/name_reading.py:359 rules_version()"],
+          "code": [
+            "iter_codex/standard_names/name_reading.py:70 ADOPTED_THRESHOLD",
+            "iter_codex/standard_names/name_reading.py:359 rules_version()"
+          ],
           "measurement": [
             "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json: rules_version 3.16, labelled_size 295, positives 83, labels are the final holdout's adjudicated reference labels",
             "judgment-seats-checks.log: rules_version=3.16 in this checkout at the record's revision"
@@ -75,7 +82,9 @@
             "iter_codex/standard_names/name_reading.py:1441 _answer_probability returns None unless breaks.noul is numeric in 0..1",
             "iter_codex/standard_names/name_reading.py:1330-1341 read_adopted returns RESULT_REFUSED with refusal='no_probability'"
           ],
-          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log control 4: reading an unreadable probability as a break fails its assertion (EXIT=1)"]
+          "measurement": [
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log control 4: reading an unreadable probability as a break fails its assertion (EXIT=1)"
+          ]
         },
         "unmeasured_pairing_refused": {
           "verdict": "met",
@@ -83,12 +92,16 @@
             "iter_codex/standard_names/name_reading.py:98-124 SeatCalibration.for_model/for_pairing raise SeatCalibrationMismatch",
             "tests/standard_names/test_name_reading.py:731 TestTheAdoptedReaderIsTheMeasuredOne asserts get_model(ADOPTED_SEAT) == ADOPTED_MODEL, the threshold equals the holdout's, and the question digest equals the measured one"
           ],
-          "measurement": ["tests/standard_names/test_name_reading.py:732-757 committed gate"],
+          "measurement": [
+            "tests/standard_names/test_name_reading.py:732-757 committed gate"
+          ],
           "enforcement": "committed gate, not a load-time refusal. Unlike chat_seat(), no for_pairing call guards ask_adopted, so a configuration override reaches the call and is caught by the suite rather than at load. Recorded here so section 9 does not read this entry as load-refused."
         },
         "floor_controls_with_red_negative_control": {
           "verdict": "met",
-          "code": ["iter_codex/standard_names/name_reading.py:1296 read_adopted refuses behind the adopted rules version"],
+          "code": [
+            "iter_codex/standard_names/name_reading.py:1296 read_adopted refuses behind the adopted rules version"
+          ],
           "measurement": [
             "docs/evidence/fragments/decision-reading-lifts-sn-quality/both-readers-calibrated.json calibration.floor: 16/17 real defects flagged (Wilson 0.730-0.990), 0/13 non-defects flagged (Wilson 0.0-0.228) at the configured bar",
             "docs/evidence/fragments/names-follow-the-rules/name-reading-round-four-negative-control.log and name-reading-question-shape-negative-control.log: committed red runs (planted holdout name in the rules text; planted unseparated model; planted overlap)"
@@ -112,17 +125,27 @@
       "properties": {
         "own_configuration_section": {
           "verdict": "met",
-          "code": ["pyproject.toml:395-404 holds the model and the threshold in the one section"],
-          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json seat sn-name-reading"]
+          "code": [
+            "pyproject.toml:395-404 holds the model and the threshold in the one section"
+          ],
+          "measurement": [
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json seat sn-name-reading"
+          ]
         },
         "bar_fitted_at_live_rules_on_heldout": {
           "verdict": "met",
-          "code": ["iter_codex/standard_names/name_reading.py:134 CHAT_SEAT carries model, threshold, rules_version and question_sha256 together"],
-          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json: rules 3.16, fitted_bar 0.55, holdout 294 names (82 positives, 68 defects), 68 false alarms"]
+          "code": [
+            "iter_codex/standard_names/name_reading.py:134 CHAT_SEAT carries model, threshold, rules_version and question_sha256 together"
+          ],
+          "measurement": [
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json: rules 3.16, fitted_bar 0.55, holdout 294 names (82 positives, 68 defects), 68 false alarms"
+          ]
         },
         "production_asks_measured_question": {
           "verdict": "met",
-          "code": ["iter_codex/standard_names/name_reading.py:138 CHAT_SEAT.question_sha256 pins the measured question"],
+          "code": [
+            "iter_codex/standard_names/name_reading.py:138 CHAT_SEAT.question_sha256 pins the measured question"
+          ],
           "measurement": [
             "judgment-seats-checks.log: chat_seat_question_sha256=d51e540e5b56bee343d5385658562b4c1f975799563c137c60577283796f0e8f, chat_seat_rules_version=3.16",
             "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json declares its seat by its model string, which is the model this checkout resolves"
@@ -130,8 +153,12 @@
         },
         "unreadable_answer_abstains": {
           "verdict": "met",
-          "code": ["iter_codex/standard_names/name_reading.py:809 validate_answer; an unreadable answer yields no verdict"],
-          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log control 4 (validate_answer reading unreadable as a break) exits 1"]
+          "code": [
+            "iter_codex/standard_names/name_reading.py:809 validate_answer; an unreadable answer yields no verdict"
+          ],
+          "measurement": [
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log control 4 (validate_answer reading unreadable as a break) exits 1"
+          ]
         },
         "unmeasured_pairing_refused": {
           "verdict": "met",
@@ -139,11 +166,15 @@
             "iter_codex/standard_names/name_reading.py:142-160 chat_seat calls CHAT_SEAT.for_pairing(model, threshold), so a configuration change reaches the check",
             "tests/standard_names/test_name_reading.py:791 TestTheChatSeatCarriesItsOwnBar"
           ],
-          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log controls 1 and 3: disabling for_model and moving the configured bar to 0.45 both raise and exit 1"]
+          "measurement": [
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log controls 1 and 3: disabling for_model and moving the configured bar to 0.45 both raise and exit 1"
+          ]
         },
         "floor_controls_with_red_negative_control": {
           "verdict": "met",
-          "code": ["iter_codex/standard_names/name_reading.py:142 chat_seat is the only runtime pairing refusal"],
+          "code": [
+            "iter_codex/standard_names/name_reading.py:142 chat_seat is the only runtime pairing refusal"
+          ],
           "measurement": [
             "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved.json: floor 13 conforming / 17 defects with Wilson intervals, 24 NC-8 controls",
             "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log: four committed red runs (for_model disabled, ask_model bypassing the seat, threshold moved, unreadable read as a break)"
@@ -163,7 +194,7 @@
       "model": "perplexity/pplx-decider-v1.2 (through the whole-rule reader)",
       "model_config": "[tool.iter-codex.sn-name-reading-whole-rule] (pyproject.toml:406), selected by [sn-review].name-semantic-reader = \"whole-rule\" and [sn-review].name-score-source = \"measured-reader\" (pyproject.toml:740, 746)",
       "threshold": 0.85,
-  "threshold_config": "iter_codex/standard_names/defaults.py:13 DEFAULT_MIN_SCORE. No pyproject key and no configuration section holds it; no measurement fits it.",
+      "threshold_config": "iter_codex/standard_names/defaults.py:13 DEFAULT_MIN_SCORE. No pyproject key and no configuration section holds it; no measurement fits it.",
       "decides": "persist the name as reviewed at or above min_score; otherwise refine. The reader's own bar enters only through the score mapping.",
       "properties": {
         "own_configuration_section": {
@@ -176,8 +207,12 @@
         },
         "bar_fitted_at_live_rules_on_heldout": {
           "verdict": "short",
-          "code": ["iter_codex/standard_names/defaults.py:13 DEFAULT_MIN_SCORE: float = 0.85"],
-          "measurement": ["no committed measurement fits 0.85 on any labelled population; the reader's own bar is measured, this acceptance bar is not"]
+          "code": [
+            "iter_codex/standard_names/defaults.py:13 DEFAULT_MIN_SCORE: float = 0.85"
+          ],
+          "measurement": [
+            "no committed measurement fits 0.85 on any labelled population; the reader's own bar is measured, this acceptance bar is not"
+          ]
         },
         "production_asks_measured_question": {
           "verdict": "short",
@@ -186,7 +221,9 @@
             "iter_codex/standard_names/review/cascade.py:226-250 _route refuses only when mapped < min_score",
             "iter_codex/standard_names/review/cascade.py:729 reader_refuses refuses at probability >= threshold"
           ],
-          "measurement": ["judgment-seats-checks.log boundary_at_bar: refuses=True, score=0.85, accepts_at_min_score=True. At exactly the measured bar the seat's own rule refuses the name and the acceptance mapping accepts it."],
+          "measurement": [
+            "judgment-seats-checks.log boundary_at_bar: refuses=True, score=0.85, accepts_at_min_score=True. At exactly the measured bar the seat's own rule refuses the name and the acceptance mapping accepts it."
+          ],
           "note": "The question half is met (the digest matches); the bar-application half is not. A name landing exactly on the bar is accepted by production and refused by the seat."
         },
         "unreadable_answer_abstains": {
@@ -195,17 +232,23 @@
             "iter_codex/standard_names/review/cascade.py:766-790 whole_rule_semantic raises when the reader returns no probability",
             "iter_codex/standard_names/review/cascade.py:856-914 _name_judgment raises on no usable judgment and adjudicate_review falls back to the unjudged path"
           ],
-          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log control 4"]
+          "measurement": [
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/chat-seat-moved-negative-control.log control 4"
+          ]
         },
         "unmeasured_pairing_refused": {
           "verdict": "short",
-          "code": ["[sn-review].name-semantic-reader and name-score-source are free strings (pyproject.toml:740, 746); no code refuses a pairing of the acceptance bar with a reader it was not fitted for"],
+          "code": [
+            "[sn-review].name-semantic-reader and name-score-source are free strings (pyproject.toml:740, 746); no code refuses a pairing of the acceptance bar with a reader it was not fitted for"
+          ],
           "measurement": []
         },
         "floor_controls_with_red_negative_control": {
           "verdict": "short",
           "code": [],
-          "measurement": ["no committed control plants a name at the acceptance bar and requires it to be refused, and none moves 0.85 and requires a failure"]
+          "measurement": [
+            "no committed control plants a name at the acceptance bar and requires it to be refused, and none moves 0.85 and requires a failure"
+          ]
         }
       }
     },
@@ -225,12 +268,17 @@
       "properties": {
         "own_configuration_section": {
           "verdict": "short",
-          "code": ["pyproject.toml:506-513 holds the model", "iter_codex/standard_names/review/cascade_thresholds.json holds the bar"],
+          "code": [
+            "pyproject.toml:506-513 holds the model",
+            "iter_codex/standard_names/review/cascade_thresholds.json holds the bar"
+          ],
           "measurement": []
         },
         "bar_fitted_at_live_rules_on_heldout": {
           "verdict": "short",
-          "code": ["cascade_thresholds.json has no rules_version field at all"],
+          "code": [
+            "cascade_thresholds.json has no rules_version field at all"
+          ],
           "measurement": [
             "cascade_thresholds.json: name calibration n=283, validation n=259, copy-group bootstrap intervals, policy states validation never fits a cutoff",
             "judgment-seats-checks.log: has_rules_version=False",
@@ -239,8 +287,12 @@
         },
         "production_asks_measured_question": {
           "verdict": "short",
-          "code": ["no question digest is recorded for the cascade judgments; cascade_thresholds.json.golden_sha256 digests the golden set, not the question"],
-          "measurement": ["judgment-seats-checks.log: has_question_digest=False"]
+          "code": [
+            "no question digest is recorded for the cascade judgments; cascade_thresholds.json.golden_sha256 digests the golden set, not the question"
+          ],
+          "measurement": [
+            "judgment-seats-checks.log: has_question_digest=False"
+          ]
         },
         "unreadable_answer_abstains": {
           "verdict": "met",
@@ -252,13 +304,17 @@
         },
         "unmeasured_pairing_refused": {
           "verdict": "short",
-          "code": ["the model comes from [sn-judge] and the bar from a JSON file; nothing checks the pair"],
+          "code": [
+            "the model comes from [sn-judge] and the bar from a JSON file; nothing checks the pair"
+          ],
           "measurement": []
         },
         "floor_controls_with_red_negative_control": {
           "verdict": "short",
           "code": [],
-          "measurement": ["docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-negative-control.log controls the label packet's integrity (digest mismatch, missing item, missing checker), not the floor or the threshold"]
+          "measurement": [
+            "docs/evidence/fragments/decision-reading-lifts-sn-quality/cascade-heldout-reading-negative-control.log controls the label packet's integrity (digest mismatch, missing item, missing checker), not the floor or the threshold"
+          ]
         }
       }
     },
@@ -276,16 +332,52 @@
       "threshold_config": "iter_codex/standard_names/review/cascade_thresholds.json docs.accept_threshold",
       "decides": "accept the documentation at or above the cutoff; refine below it",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["pyproject.toml:506-513 vs cascade_thresholds.json"], "measurement": []},
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "pyproject.toml:506-513 vs cascade_thresholds.json"
+          ],
+          "measurement": []
+        },
         "bar_fitted_at_live_rules_on_heldout": {
           "verdict": "short",
-          "code": ["cascade_thresholds.json has no rules_version field"],
-          "measurement": ["cascade_thresholds.json: docs calibration n=210, validation n=176, rubric score kind; the table is at rules 3.6 per cascade-heldout-reading.json, live is 3.16"]
+          "code": [
+            "cascade_thresholds.json has no rules_version field"
+          ],
+          "measurement": [
+            "cascade_thresholds.json: docs calibration n=210, validation n=176, rubric score kind; the table is at rules 3.6 per cascade-heldout-reading.json, live is 3.16"
+          ]
         },
-        "production_asks_measured_question": {"verdict": "short", "code": ["no question digest recorded"], "measurement": ["judgment-seats-checks.log: has_question_digest=False"]},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["iter_codex/standard_names/review/cascade.py:916-960 _docs_judgment requires a usable judgment; adjudicate_review falls back to unjudged"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": ["model in [sn-judge], bar in JSON, no pair check"], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": ["the committed controls cover the label packet, not the docs floor"]}
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [
+            "no question digest recorded"
+          ],
+          "measurement": [
+            "judgment-seats-checks.log: has_question_digest=False"
+          ]
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "iter_codex/standard_names/review/cascade.py:916-960 _docs_judgment requires a usable judgment; adjudicate_review falls back to unjudged"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [
+            "model in [sn-judge], bar in JSON, no pair check"
+          ],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": [
+            "the committed controls cover the label packet, not the docs floor"
+          ]
+        }
       }
     },
     {
@@ -299,12 +391,42 @@
       "threshold_config": "[tool.iter-codex.sn-review].disagreement-threshold (pyproject.toml:716), with per-profile overrides 0.20 and 1.0",
       "decides": "run another review cycle when N>=2 scores and max-min >= threshold",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["panel models in [sn-review.names], bar in [sn-review] and each profile"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["0.20 has no fitted probability meaning; it is a score spread"], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["pyproject.toml:715: disagreement is true iff N>=2 numeric scores; a missing score cannot create one"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "panel models in [sn-review.names], bar in [sn-review] and each profile"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "0.20 has no fitted probability meaning; it is a score spread"
+          ],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "pyproject.toml:715: disagreement is true iff N>=2 numeric scores; a missing score cannot create one"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -318,12 +440,42 @@
       "threshold_config": "iter_codex/standard_names/review/jev_review.py:116 CHECK_FAIL_PROBABILITY",
       "decides": "a check at or above 0.5 marks the judgment failed and forces refine",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["constant in code, model in pyproject"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["jev_review.py:116"], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["check_failed requires a numeric probability; an absent one never fails the check"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "constant in code, model in pyproject"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "jev_review.py:116"
+          ],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "check_failed requires a numeric probability; an absent one never fails the check"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -337,12 +489,42 @@
       "threshold_config": "iter_codex/standard_names/review/jev_review.py:526 CONTRADICTION_VETO_PROBABILITY",
       "decides": "cap the mapped score just below min_score when the contradiction mass reaches 0.30",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["constant in code"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["jev_review.py:526"], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["jev_review.py:1319 requires the contradicts choice or a mass at the constant; an absent answer fires nothing"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "constant in code"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "jev_review.py:526"
+          ],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "jev_review.py:1319 requires the contradicts choice or a mass at the constant; an absent answer fires nothing"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -356,12 +538,48 @@
       "threshold_config": "the reader's bar is recorded in the selection row (compose_selection.py:128 'threshold'), but the selection never compares against it",
       "decides": "select the argmin probability. The bar is recorded, not applied, so a candidate above the bar can still be selected when every candidate is.",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["mode and count in [sn-compose], the reader's model and bar in another section"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["compose_selection.py:128 records the bar; no measurement fits selection-by-argmin on this population"], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": ["compose_selection.py:103 selects min(readable, key=probability); the measured bar is not applied to the answer"], "measurement": ["judgment-seats-checks.log boundary_at_bar shows the bar is a decision boundary elsewhere; here it is not used at all"]},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["compose_selection.py:94-95 raises ValueError('Compose candidate reader returned no probability'), so an unreadable answer aborts the selection rather than being read as a verdict"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "not_applicable", "code": ["no bar participates in the selection"], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "mode and count in [sn-compose], the reader's model and bar in another section"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "compose_selection.py:128 records the bar; no measurement fits selection-by-argmin on this population"
+          ],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [
+            "compose_selection.py:103 selects min(readable, key=probability); the measured bar is not applied to the answer"
+          ],
+          "measurement": [
+            "judgment-seats-checks.log boundary_at_bar shows the bar is a decision boundary elsewhere; here it is not used at all"
+          ]
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "compose_selection.py:94-95 raises ValueError('Compose candidate reader returned no probability'), so an unreadable answer aborts the selection rather than being read as a verdict"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "not_applicable",
+          "code": [
+            "no bar participates in the selection"
+          ],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -375,12 +593,42 @@
       "threshold_config": "no bar exists for this seat",
       "decides": "a flag holds the documentation; unanswered also holds it",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["model in [sn-review.docs]; no bar to hold with it"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["name_definition_seat.py:115-140 verdict is categorical"], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["name_definition_seat.py:115-149 unanswered('the review seat returned no verdict') is a hold, never a pass"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "model in [sn-review.docs]; no bar to hold with it"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "name_definition_seat.py:115-140 verdict is categorical"
+          ],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "name_definition_seat.py:115-149 unanswered('the review seat returned no verdict') is a hold, never a pass"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -394,12 +642,42 @@
       "threshold_config": "no bar exists",
       "decides": "a genuine hit holds the documentation; anything else keeps the grep verdict",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["model only; no bar"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["prose_adjudicator.py:369-498 returns bool(verdict.genuine_banned)"], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["prose_adjudicator.py:430-470: any error or lease failure returns True, so the grep verdict stands and the candidate is held"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "model only; no bar"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "prose_adjudicator.py:369-498 returns bool(verdict.genuine_banned)"
+          ],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "prose_adjudicator.py:430-470: any error or lease failure returns True, so the grep verdict stands and the candidate is held"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -413,12 +691,40 @@
       "threshold_config": "jev_review.CONTRADICTION_VETO_PROBABILITY used through claim_contradicts",
       "decides": "a contradiction holds the documentation",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["two files"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["claim_contradicts needs a choice or a mass; an absent answer fires nothing"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "two files"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "claim_contradicts needs a choice or a mass; an absent answer fires nothing"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -432,12 +738,40 @@
       "threshold_config": "deterministic validation, not a fitted bar",
       "decides": "a proposal is accepted as a candidate only if it passes grammar validation",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["the section holds a model and a dedup-similarity bar, but that bar does not gate this answer"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["a malformed proposal fails grammar validation and is dropped; it cannot become a candidate"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "the section holds a model and a dedup-similarity bar, but that bar does not gate this answer"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "a malformed proposal fails grammar validation and is dropped; it cannot become a candidate"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -451,12 +785,40 @@
       "threshold_config": "deterministic validation",
       "decides": "a candidate is accepted only if strict grammar validation passes",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["model and rotation count in two sections"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["an invalid candidate raises and cannot be persisted"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "model and rotation count in two sections"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "an invalid candidate raises and cannot be persisted"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -470,12 +832,40 @@
       "threshold_config": "deterministic",
       "decides": "the text is persisted and then reviewed; a shared-part alteration exhausts the documentation",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["model only"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["a shared-part alteration is refused rather than written"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "model only"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "a shared-part alteration is refused rather than written"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -489,12 +879,40 @@
       "threshold_config": "no bar",
       "decides": "the description is written, then rewritten by generate_docs",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["model only"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["a failed structured call writes nothing"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "model only"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "a failed structured call writes nothing"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -508,12 +926,44 @@
       "threshold_config": "[tool.iter-codex.sn-compose].dedup-similarity-threshold (pyproject.toml:583), read by settings.get_sn_dedup_threshold",
       "decides": "a hit adds a retry trigger; it is advisory and never a hard reject (pyproject.toml:583 comment)",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["the bar is in [sn-compose]; the embedding model is in [embedding]"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["vocab_semantic_dedup.DUPLICATE_THRESHOLD is a second fixed 0.82 for callers that pass no bar"], "measurement": ["no committed measurement fits 0.85 or 0.82 on a labelled duplicate population"]},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["the score is a cosine similarity; a missing score yields no hit"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "the bar is in [sn-compose]; the embedding model is in [embedding]"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "vocab_semantic_dedup.DUPLICATE_THRESHOLD is a second fixed 0.82 for callers that pass no bar"
+          ],
+          "measurement": [
+            "no committed measurement fits 0.85 or 0.82 on a labelled duplicate population"
+          ]
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "the score is a cosine similarity; a missing score yields no hit"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       },
       "note": "This is the entry the section's negative control names: a threshold read from a configuration constant with no fitted measurement."
     },
@@ -522,20 +972,63 @@
       "stage": "duplicate detection (near-duplicate worklist)",
       "call_site": "iter_codex/standard_names/near_duplicates.py:127 build_worklist, :200 judge_worklist",
       "question": "Which names are near-duplicates of each other, and whether a Jev model judges the pair a duplicate.",
-  "model": "a caller-supplied decisions model (judge_worklist model argument); the module's own default is not bound to a seat",
+      "model": "a caller-supplied decisions model (judge_worklist model argument); the module's own default is not bound to a seat",
       "model_config": "no configuration section; the caller passes the model",
       "threshold": 0.95,
       "threshold_config": "iter_codex/standard_names/near_duplicates.py:131 fixed default argument",
       "decides": "pairs at or above the similarity enter the worklist; the model's answer is recorded with no bar applied",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["none"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["near_duplicates.py:131"], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "short", "code": ["judge_worklist records the model's answer without an abstention state"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "none"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "near_duplicates.py:131"
+          ],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "short",
+          "code": [
+            "judge_worklist records the model's answer without an abstention state"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       },
-      "note": "No production caller: only tests import this module; iter_codex/cli/sn.py uses families.harmonize's different worklist. Recorded because it is a live code path able to flag duplicates."
+      "note": "No production caller: only tests import this module; iter_codex/cli/sn.py uses families.harmonize's different worklist. Recorded because it is a live code path able to flag duplicates.",
+      "correction": {
+        "landed_in": "6b73c507b",
+        "landed_subject": "feat(standard_names): one measured duplicate detector for listing, review and folds",
+        "what_landed": "duplicate_detection.py holds one DetectionConfiguration with its model, both question texts, both thresholds and the candidate gates, fingerprinted and fitted on labelled pairs; build_worklist and judge_worklist both read it, so the worklist asks the delivered detector's measured question rather than passing a caller's model through.",
+        "properties_now_met": [
+          "own_configuration_section",
+          "bar_fitted_at_live_rules_on_heldout",
+          "production_asks_measured_question",
+          "unmeasured_pairing_refused"
+        ],
+        "why_the_reading_below_stands": "every verdict below was measured at this record's revision and was true then; this note is the forward correction, not a rewrite of the reading",
+        "corrected_at": "2026-12-16"
+      }
     },
     {
       "id": "name-semantic-similarity-gate",
@@ -548,12 +1041,42 @@
       "threshold_config": "iter_codex/standard_names/defaults.py:27 SEMANTIC_SIM_CRITICAL (a code constant)",
       "decides": "below the gate, the name is persisted at a synthetic sub-threshold score (SEMANTIC_SIM_SYNTHETIC_SCORE 0.30) with no LLM review",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["defaults.py:27 constant; embedding model in [embedding]"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["defaults.py:27"], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["worker_review_names.py:1239 guards on sem_sim is not None; a missing similarity skips the gate and the name goes to review rather than being rejected"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "defaults.py:27 constant; embedding model in [embedding]"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "defaults.py:27"
+          ],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "worker_review_names.py:1239 guards on sem_sim is not None; a missing similarity skips the gate and the name goes to review rather than being rejected"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -567,12 +1090,40 @@
       "threshold_config": "[tool.iter-codex.sn].desc-name-similarity-threshold (pyproject.toml:704)",
       "decides": "below the bar, the name is routed to refine documentation instead of review",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["bar in [sn], embedding model in [embedding]"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["a failed similarity computation logs and does not route"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "bar in [sn], embedding model in [embedding]"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "a failed similarity computation logs and does not route"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -586,12 +1137,44 @@
       "threshold_config": "iter_codex/standard_names/name_rule_attribution.py:48 RULE_BREAK_THRESHOLD",
       "decides": "names the rules a refusal is attributed to; it never accepts a name",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["constant in code, model in pyproject"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["the constant is set on labelled development names at the reader's flag rate, not on a held-out set"], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": ["the per-rule question is a different question from the name-level one; no digest is recorded"], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["an absent probability attributes nothing"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "constant in code, model in pyproject"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "the constant is set on labelled development names at the reader's flag rate, not on a held-out set"
+          ],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [
+            "the per-rule question is a different question from the name-level one; no digest is recorded"
+          ],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "an absent probability attributes nothing"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -605,12 +1188,52 @@
       "threshold_config": "iter_codex/standard_names/domain_decision.py:92 CONFIDENCE_FLOOR (code). [sn-domain-tree].threshold = 0.8 (pyproject.toml:393) is a different bar, consumed only by iter_codex/graph/dd_domain_classifier.py:188-190.",
       "decides": "decide the domain at or above the floor; otherwise leave it undecided",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["the section's clause threshold is 0.8 and unused here; the floor in force is 0.68 in code"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["domain_decision.py:92"], "measurement": ["docs/evidence/fragments/sn-catalog-grouping/scg-name-domain-writer.html: 0.68 is the highest observed probability at which at most 5% of 73 calibration names fall below it; accuracy is reported on calibration 56/70, validation 52/71, pooled 120/159, so a held-out cohort exists, but the floor itself was not selected against a measured target on it"]},
-        "production_asks_measured_question": {"verdict": "short", "code": ["no question digest is recorded for the domain seat"], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["domain_decision.py:340-390 undecided() for no answer, a choice outside the options, no probability, or a probability below the floor"], "measurement": ["docs/evidence/fragments/sn-catalog-grouping/scg-name-domain-writer.html reports the undecided count"]},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": ["the model is resolved through get_model('sn-domain-tree') and the floor is a module constant; nothing checks the pair"], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": ["the fragment reports accuracy and the below-floor fraction; no planted-defect floor control with a committed red run"]}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "the section's clause threshold is 0.8 and unused here; the floor in force is 0.68 in code"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "domain_decision.py:92"
+          ],
+          "measurement": [
+            "docs/evidence/fragments/sn-catalog-grouping/scg-name-domain-writer.html: 0.68 is the highest observed probability at which at most 5% of 73 calibration names fall below it; accuracy is reported on calibration 56/70, validation 52/71, pooled 120/159, so a held-out cohort exists, but the floor itself was not selected against a measured target on it"
+          ]
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [
+            "no question digest is recorded for the domain seat"
+          ],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "domain_decision.py:340-390 undecided() for no answer, a choice outside the options, no probability, or a probability below the floor"
+          ],
+          "measurement": [
+            "docs/evidence/fragments/sn-catalog-grouping/scg-name-domain-writer.html reports the undecided count"
+          ]
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [
+            "the model is resolved through get_model('sn-domain-tree') and the floor is a module constant; nothing checks the pair"
+          ],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": [
+            "the fragment reports accuracy and the below-floor fraction; no planted-defect floor control with a committed red run"
+          ]
+        }
       }
     },
     {
@@ -624,12 +1247,42 @@
       "threshold_config": "no bar",
       "decides": "an inconsistent verdict flags the outlying members; no probability floor gates it",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["model only"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["family_consistency.py:2438 verdict_probability is computed but no floor applies"], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "short", "code": ["a failed or unparseable answer raises; the family is left unjudged by exception, and no abstention is recorded"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "model only"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "family_consistency.py:2438 verdict_probability is computed but no floor applies"
+          ],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "short",
+          "code": [
+            "a failed or unparseable answer raises; the family is left unjudged by exception, and no abstention is recorded"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -643,12 +1296,42 @@
       "threshold_config": "no bar",
       "decides": "the member with the highest expected value anchors the family",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["model only"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": ["families.py:944 selects max(expected.values()) with no bar"], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["with no expected values there is no anchor and no choice is made"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "model only"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [
+            "families.py:944 selects max(expected.values()) with no bar"
+          ],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "with no expected values there is no anchor and no choice is made"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       }
     },
     {
@@ -662,12 +1345,40 @@
       "threshold_config": "no bar",
       "decides": "adds audit findings to the batch; it cannot accept, reject or score a name",
       "properties": {
-        "own_configuration_section": {"verdict": "short", "code": ["model only"], "measurement": []},
-        "bar_fitted_at_live_rules_on_heldout": {"verdict": "short", "code": [], "measurement": []},
-        "production_asks_measured_question": {"verdict": "short", "code": [], "measurement": []},
-        "unreadable_answer_abstains": {"verdict": "met", "code": ["findings are optional; an unreadable answer contributes no finding"], "measurement": []},
-        "unmeasured_pairing_refused": {"verdict": "short", "code": [], "measurement": []},
-        "floor_controls_with_red_negative_control": {"verdict": "short", "code": [], "measurement": []}
+        "own_configuration_section": {
+          "verdict": "short",
+          "code": [
+            "model only"
+          ],
+          "measurement": []
+        },
+        "bar_fitted_at_live_rules_on_heldout": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "production_asks_measured_question": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "unreadable_answer_abstains": {
+          "verdict": "met",
+          "code": [
+            "findings are optional; an unreadable answer contributes no finding"
+          ],
+          "measurement": []
+        },
+        "unmeasured_pairing_refused": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        },
+        "floor_controls_with_red_negative_control": {
+          "verdict": "short",
+          "code": [],
+          "measurement": []
+        }
       },
       "note": "Report-only by construction. Recorded because it flags; section 9 may treat it as out of scope for measurement rather than as a seat to build."
     }
@@ -679,42 +1390,292 @@
     "what_it_holds": "the two reader seats meet all six; an entry reading a threshold from a configuration constant with no fitted measurement reads as falling short; the shortfall list is checked against the verdicts rather than restated"
   },
   "shortfalls": [
-    {"entry": "name-review-acceptance", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "the acceptance bar 0.85 is an unfitted code constant, and at exactly the reader's measured bar the mapping accepts what the seat refuses"},
-    {"entry": "cascade-name-route", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "model and bar in two files; no rules version or question digest in the calibration; no pair check; controls cover the label packet only"},
-    {"entry": "cascade-docs-route", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "same as the name route; the table is at rules 3.6 against a live 3.16"},
-    {"entry": "cascade-quorum-disagreement", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.20 is a score spread with no fitted meaning"},
-    {"entry": "cascade-per-check-failure", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.5 is a code constant"},
-    {"entry": "cascade-contradiction-veto", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.30 is a code constant"},
-    {"entry": "composition-candidate-selection", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "floor_controls_with_red_negative_control"], "why": "the measured bar is recorded in the selection row and never compared; selection is an argmin"},
-    {"entry": "docs-name-definition-seat", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "a categorical verdict with no bar and no measurement"},
-    {"entry": "docs-banned-prose-adjudicator", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "a boolean adjudicator with no bar and no measurement"},
-    {"entry": "docs-contradiction-check", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "shares the unfitted 0.30 veto constant"},
-    {"entry": "generate-compose-name", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "no bar on the answer; grammar validation only"},
-    {"entry": "generate-refine-name", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "no bar on the answer; validation only"},
-    {"entry": "generate-docs", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "no bar on the answer"},
-    {"entry": "enrich-parent-documentation", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "no bar on the answer"},
-    {"entry": "duplicate-vocabulary-reuse", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.85 (and the second 0.82) are configuration constants with no fitted measurement"},
-    {"entry": "duplicate-near-duplicates", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unreadable_answer_abstains", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.95 fixed argument and no model seat; no production caller"},
-    {"entry": "name-semantic-similarity-gate", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "SEMANTIC_SIM_CRITICAL 0.55 is a code constant"},
-    {"entry": "docs-desc-name-similarity-gate", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "0.55 configured in [sn] with no fitted measurement"},
-    {"entry": "name-rule-attribution", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "RULE_BREAK_THRESHOLD 0.3 is fitted on development names, not a held-out set, and attribution is not acceptance"},
-    {"entry": "domain-decision", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "the floor in force is a code constant 0.68 while the section's 0.8 serves a different consumer"},
-    {"entry": "family-consistency", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unreadable_answer_abstains", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "categorical verdicts with no bar"},
-    {"entry": "template-anchor-selection", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "argmax with no bar"},
-    {"entry": "review-audit-judge", "missing": ["own_configuration_section", "bar_fitted_at_live_rules_on_heldout", "production_asks_measured_question", "unmeasured_pairing_refused", "floor_controls_with_red_negative_control"], "why": "report-only; may be out of scope rather than a seat to build"}
+    {
+      "entry": "name-review-acceptance",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "the acceptance bar 0.85 is an unfitted code constant, and at exactly the reader's measured bar the mapping accepts what the seat refuses"
+    },
+    {
+      "entry": "cascade-name-route",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "model and bar in two files; no rules version or question digest in the calibration; no pair check; controls cover the label packet only"
+    },
+    {
+      "entry": "cascade-docs-route",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "same as the name route; the table is at rules 3.6 against a live 3.16"
+    },
+    {
+      "entry": "cascade-quorum-disagreement",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "0.20 is a score spread with no fitted meaning"
+    },
+    {
+      "entry": "cascade-per-check-failure",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "0.5 is a code constant"
+    },
+    {
+      "entry": "cascade-contradiction-veto",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "0.30 is a code constant"
+    },
+    {
+      "entry": "composition-candidate-selection",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "the measured bar is recorded in the selection row and never compared; selection is an argmin"
+    },
+    {
+      "entry": "docs-name-definition-seat",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "a categorical verdict with no bar and no measurement"
+    },
+    {
+      "entry": "docs-banned-prose-adjudicator",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "a boolean adjudicator with no bar and no measurement"
+    },
+    {
+      "entry": "docs-contradiction-check",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "shares the unfitted 0.30 veto constant"
+    },
+    {
+      "entry": "generate-compose-name",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "no bar on the answer; grammar validation only"
+    },
+    {
+      "entry": "generate-refine-name",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "no bar on the answer; validation only"
+    },
+    {
+      "entry": "generate-docs",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "no bar on the answer"
+    },
+    {
+      "entry": "enrich-parent-documentation",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "no bar on the answer"
+    },
+    {
+      "entry": "duplicate-vocabulary-reuse",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "0.85 (and the second 0.82) are configuration constants with no fitted measurement"
+    },
+    {
+      "entry": "duplicate-near-duplicates",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unreadable_answer_abstains",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "0.95 fixed argument and no model seat; no production caller",
+      "correction": {
+        "landed_in": "6b73c507b",
+        "now": "a measured seat with its own fitted configuration",
+        "remaining": [
+          "unreadable_answer_abstains"
+        ],
+        "note": "the module records the detector's probabilities and verdict; whether an unreadable answer abstains in the worklist path is for its own test to hold, not this record"
+      }
+    },
+    {
+      "entry": "name-semantic-similarity-gate",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "SEMANTIC_SIM_CRITICAL 0.55 is a code constant"
+    },
+    {
+      "entry": "docs-desc-name-similarity-gate",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "0.55 configured in [sn] with no fitted measurement"
+    },
+    {
+      "entry": "name-rule-attribution",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "RULE_BREAK_THRESHOLD 0.3 is fitted on development names, not a held-out set, and attribution is not acceptance"
+    },
+    {
+      "entry": "domain-decision",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "the floor in force is a code constant 0.68 while the section's 0.8 serves a different consumer"
+    },
+    {
+      "entry": "family-consistency",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unreadable_answer_abstains",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "categorical verdicts with no bar"
+    },
+    {
+      "entry": "template-anchor-selection",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "argmax with no bar"
+    },
+    {
+      "entry": "review-audit-judge",
+      "missing": [
+        "own_configuration_section",
+        "bar_fitted_at_live_rules_on_heldout",
+        "production_asks_measured_question",
+        "unmeasured_pairing_refused",
+        "floor_controls_with_red_negative_control"
+      ],
+      "why": "report-only; may be out of scope rather than a seat to build"
+    }
   ],
   "summary": {
     "entries": 25,
-    "meet_all_six": ["whole-rule-reader", "chat-reader"],
+    "meet_all_six": [
+      "whole-rule-reader",
+      "chat-reader"
+    ],
     "falling_short": 23,
     "not_applicable_properties": [
-      {"entry": "composition-candidate-selection", "property": "unmeasured_pairing_refused", "why": "no bar participates in the selection, so there is no pairing to refuse"}
+      {
+        "entry": "composition-candidate-selection",
+        "property": "unmeasured_pairing_refused",
+        "why": "no bar participates in the selection, so there is no pairing to refuse"
+      }
     ],
     "negative_control_result": {
       "whole_rule_reader_meets_all_six": true,
       "chat_reader_meets_all_six": true,
       "constant_threshold_without_fitted_measurement_reads_short": true,
       "entries_marking_everything_met": false
-    }
+    },
+    "landed_since_reading": [
+      "duplicate-near-duplicates"
+    ],
+    "landed_since_note": "falling_short 23 counts the reading at this record's revision; one of those shortfalls (duplicate-near-duplicates) has since landed as a measured seat, so the triage's forward count reads 22"
   }
 }

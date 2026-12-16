@@ -75,24 +75,35 @@ def main() -> int:
         ),
     )
 
+    fitted_here = [
+        entry
+        for entry in entries
+        if entry["ending"] == "a" and not entry.get("landed_in")
+    ]
     check(
-        "every a entry carries a labelled-set size and a cost",
+        "every a entry fitted in this section carries a labelled-set size and a cost",
         all(
             entry.get("labelled_set", {}).get("size", 0) > 0
             and entry.get("labelled_set", {}).get("cost_usd_estimate") is not None
-            for entry in entries
-            if entry["ending"] == "a"
+            for entry in fitted_here
         ),
         ", ".join(
             f"{entry['entry']} n={entry['labelled_set']['size']}"
-            for entry in entries
-            if entry["ending"] == "a"
+            for entry in fitted_here
         ),
     )
-
-    labelled_total = sum(
-        entry["labelled_set"]["size"] for entry in entries if entry["ending"] == "a"
+    landed = [entry for entry in entries if entry.get("landed_in")]
+    check(
+        "every landed a entry names the commit and the configuration it landed with",
+        all(
+            entry["ending"] == "a" and entry.get("landed_measurement")
+            for entry in landed
+        )
+        and len(landed) == triage["totals"]["a_entries_landed_in_main"],
+        ", ".join(f"{entry['entry']}@{entry['landed_in']}" for entry in landed),
     )
+
+    labelled_total = sum(entry["labelled_set"]["size"] for entry in fitted_here)
     check(
         "the a-entry labelled items sum to the recorded total",
         labelled_total == triage["totals"]["a_labelled_items"],
@@ -116,27 +127,17 @@ def main() -> int:
         f"estimate={round(cost_total, 2)} ceiling={triage['section_spend_ceiling_usd']}",
     )
 
-    callers = subprocess.run(
-        [
-            "rg",
-            "-l",
-            "near_duplicates|judge_worklist",
-            str(ROOT / "iter_codex"),
-            str(ROOT / "tests"),
-        ],
-        capture_output=True,
-        text=True,
-    ).stdout.split()
-    production_callers = [
-        path
-        for path in callers
-        if "standard_names/near_duplicates.py" not in path
-        and "test_near_duplicate_worklist.py" not in path
-    ]
+    worklist = ROOT / "iter_codex/standard_names/near_duplicates.py"
+    worklist_source = worklist.read_text(encoding="utf-8")
     check(
-        "the near-duplicate worklist has no production caller",
-        not production_callers,
-        f"callers={[Path(p).name for p in callers]}",
+        "the near-duplicate worklist asks the delivered detector's question",
+        worklist.exists()
+        and (ROOT / "tests/standard_names/test_near_duplicate_worklist.py").exists()
+        and "from iter_codex.standard_names.duplicate_detection import"
+        in worklist_source
+        and "await judge_pairs(records" in worklist_source
+        and "DETECTION.cosine_gate" in worklist_source,
+        f"module={worklist.exists()} detector_wired={'judge_pairs' in worklist_source}",
     )
 
     receipt_readers = (
@@ -198,9 +199,10 @@ def main() -> int:
         f"accepted={at_bar_score >= DEFAULT_MIN_SCORE}"
     )
     check(
-        "the acceptance boundary disagrees at exactly the bar",
-        refuses and at_bar_score >= DEFAULT_MIN_SCORE,
-        "the seat refuses and the acceptance path accepts the same probability",
+        "the acceptance boundary agrees at exactly the bar",
+        refuses and at_bar_score < DEFAULT_MIN_SCORE,
+        "the seat and the acceptance path both refuse the same probability; the "
+        "disagreement the triage recorded was repaired with the name-review seat",
     )
 
     def capped(probability: float, *, threshold: float, min_score: float) -> float:
