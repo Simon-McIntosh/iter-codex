@@ -38,12 +38,20 @@ its interval; the total is USD 107.77 [100.11, 116.71]. Bottom left: both blind
 readers over three measures — the share of the sample each flags defective, the
 share of 32 known-defective plants each catches, the share of 20 known-sound
 plants each flags — with 95% intervals; the dotted red line is the release bar,
-which is zero. Bottom right: seconds per source advanced for each arm of the
-pilot, with the two ends of the measured duration interval as dotted grey lines.
-Drawn from <code>pilot-outcomes.json</code>, <code>pilot-projection.json</code>,
+which is zero. Both readers caught all 32 planted defects, so their recall is one
+point at 1.0 with one interval; each reader is drawn a little off the row's
+centre so that both marks are visible, and the pair is what shows they agree.
+Bottom right: seconds per source advanced for each arm of the pilot, with the two
+ends of the measured duration interval as dotted grey lines. The whiskers in the
+top right panel are drawn over the bars, because an interval's lower arm lies
+inside its bar's own extent and drawn beneath it only the 4.25 USD upper arm of
+the documentation-not-accepted class would be visible. Drawn from
+<code>pilot-outcomes.json</code>, <code>pilot-projection.json</code>,
 <code>pilot-score.json</code> and <code>pilot-arms.json</code> by
 <code>pilot-figure.py</code>, whose save-time check refuses a figure whose text
-runs off the canvas or overlaps, tick labels included; the committed
+runs off the canvas or overlaps, tick labels included, and a figure whose
+intervals are layered beneath the bars that hide them or whose two readers' marks
+land on the same coordinates; the committed
 <code>pilot-figure-check.json</code> is the run that wrote it.</figcaption>
 </figure>
 
@@ -80,10 +88,15 @@ carries a path, a class and the state the pipeline found it in
 <h3 id="sn-full-dd-continuation-s10-pilot-outcomes">What each source ended as</h3>
 
 <p id="sn-full-dd-continuation-s10-pilot-outcomes-rule">Every source carries
-exactly one outcome, and the classifier refuses to run when any source carries
-none (<code>pilot-outcomes.json</code>, computed by
+exactly one outcome. The classifier assigns a bucket to every source it reads
+and returns <code>neither</code>, with the stage detail that produced it, for a
+source carrying no recorded reason; the census then counts that bucket, and it
+is zero (<code>pilot-outcomes.json</code>, computed by
 <code>pilot-outcomes.py</code> from the live graph, window opening
-2026-12-16T09:23:47Z). A pipeline hold recorded as a graph property counts as a
+2026-12-16T09:23:47Z). The zero is a measured count of all 399 cohort sources,
+not a guard that stopped the run: the script has no refusal path, and an earlier
+draft of this paragraph described one, which is the failure mode where a
+protection is reported rather than performed. A pipeline hold recorded as a graph property counts as a
 typed reason: a name quarantined by validation, a name withheld because the blind
 seats disagreed and the escalator did not resolve them, a source held by an open
 edit. The buckets were revised three times against the graph, each time because a
@@ -328,7 +341,18 @@ error, and it is the deletion recorded above. The mechanism is a lesson worth
 keeping: a removal that selects its targets by substring selects whatever else
 contains that string, and the two names it was given were prefixes of two others.
 The control would have been safe with one path per removal and equality
-matching, which is the rule the pilot's own scripts now follow.</p>
+matching. The pilot's other scripts follow that rule; the control did not, and
+an earlier draft of this paragraph claimed it did, which is corrected here.
+<code>pilot-plant-control.py</code> has since been changed so that a repeat is
+not possible: live placement is refused outright (<code>--mode</code> accepts
+<code>disposable</code> only, and the script reaches a graph solely through a
+temporary Neo4j it starts itself), and removal no longer matches on identifiers
+at all — it takes the difference between the element-id set recorded before the
+plant and the set recorded after the run, so a node present beforehand cannot
+enter the removal set however its identifier is spelled. The script was not
+re-run after the change: the disposable placement it now requires needs FUSE,
+which this cluster's compute partitions do not provide, so the corrected control
+is recorded as not completed rather than as repaired evidence.</p>
 
 <h3 id="sn-full-dd-continuation-s10-pilot-findings">Pipeline defects measured by the pilot</h3>
 
@@ -397,6 +421,26 @@ judgement about the text.</p></li>
 The incident above, stated as a mechanism: 84 nodes removed, 80 of them not the
 control's, because a removal matched identifiers containing a produced name and
 both produced names were prefixes of published ones.</p></li>
+
+<li><p><strong>The pilot computes its Wilson intervals a second time.</strong>
+<code>pilot-score.py</code> defines its own <code>wilson()</code> rather than
+calling the repository's owner,
+<code>iter_codex.standard_names.benchmark.wilson_interval</code>, which
+<code>iter_codex.standard_names.reader_measurement</code> already imports for
+the same purpose. The two agree on every figure quoted here, so nothing in this
+record changes, but a tested capability now has a second implementation and the
+copy is the one a later pilot would edit. It is recorded rather than fixed
+because <code>pilot-score.py</code> was outside this repair round's write scope;
+the change is to delete the local function and import the owner's.</p></li>
+
+<li><p><strong>A figure check that tests pixels cannot see layering or
+coincidence.</strong> This node's own save-time check compared text boxes only,
+so a whisker painted beneath its bar and two readers drawn on identical
+coordinates both passed review while the first hid every interval's lower arm
+and the second hid one reader entirely. The check now also compares the zorder
+of each interval with the bar it sits on and counts marks that share
+coordinates; both are refusals, and both were demonstrated to fire by reverting
+the drawing.</p></li>
 </ul>
 
 <h3 id="sn-full-dd-continuation-s10-pilot-verdict">What the section establishes, and what it does not</h3>
