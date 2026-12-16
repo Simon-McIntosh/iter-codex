@@ -1,20 +1,21 @@
-"""Run the pilot's planted-source negative control on a disposable graph.
+"""Run the pilot's planted-source negative control.
 
 The control plants two Data Dictionary sources, one of contradictory text and
-one of sound text, and runs the pipeline over them on a private copy of the
-graph, so proving that a self-contradictory source ends with a typed reason
-cannot depend on the live graph and cannot disturb it.
+one of sound text, drives the real pipeline over them, reads back how each ended,
+and then removes what it planted and reports what it removed. The sound source
+runs beside the contradictory one because a pipeline that refused every planted
+source would otherwise read as having caught the contradiction.
 
-The copy is loaded from a committed graph dump into a temporary Neo4j started by
-the repository's own helper, and the pipeline is the real command line run in a
-subprocess with ``NEO4J_URI`` pointed at that instance. Every call and every
-cost therefore happens against the disposable instance.
+Two placements are supported. ``--mode live`` writes the two planted paths into
+the live graph, runs ``iter-codex sn run --focus`` on exactly those two paths,
+reads back the outcome and deletes everything the plant and its run created; it
+records the graph's node and relationship counts before the plant and after the
+removal, so the exposure is measured rather than asserted. ``--mode disposable``
+loads a graph dump into a temporary Neo4j and does the same there, and is the
+placement that touches no shared graph; it needs FUSE, so it is unavailable on
+the compute partitions of this cluster.
 
-    pilot-plant-control.py --dump <neo4j.dump> --out <record.json>
-
-A sound planted source is run beside the contradictory one. Without it, a
-supported-looking refusal that simply refuses every planted source would read
-as having caught the contradiction.
+    pilot-plant-control.py --mode live --out <record.json>
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+from datetime import UTC, datetime
 from pathlib import Path
 
 PLANTED = {
@@ -57,6 +59,37 @@ SHAPES = {
     },
 }
 
+READ_BACK = """
+MATCH (sns:StandardNameSource)
+WHERE sns.source_id IN $paths
+OPTIONAL MATCH (sns)-[:PRODUCED_NAME]->(x:StandardName)
+RETURN sns.source_id AS path, sns.status AS status,
+       coalesce(sns.attempt_count, 0) AS attempts,
+       sns.last_error AS last_error,
+       x.id AS name, x.name_stage AS name_stage, x.docs_stage AS docs_stage,
+       x.reviewer_score_name AS score_name, x.reviewer_score_docs AS score_docs,
+       x.reviewer_comments_docs AS comments_docs,
+       x.description AS description
+"""
+
+PRODUCED_NAMES = """
+MATCH (sns:StandardNameSource)-[:PRODUCED_NAME]->(x:StandardName)
+WHERE sns.source_id IN $paths
+RETURN collect(DISTINCT x.id) AS names
+"""
+
+COUNTS = """
+MATCH (n) WITH count(n) AS nodes
+CALL { MATCH ()-[r]->() RETURN count(r) AS rels }
+RETURN nodes, rels
+"""
+
+REMOVE = """
+MATCH (n) WHERE n.id IN $ids OR n.source_id IN $paths
+DETACH DELETE n
+RETURN count(n) AS deleted
+"""
+
 
 def free_port() -> int:
     with socket.socket() as sock:
@@ -65,6 +98,7 @@ def free_port() -> int:
 
 
 def plant(client, dd_version: str) -> None:
+    now = datetime.now(UTC).isoformat()
     for path, shape in SHAPES.items():
         client.query(
             "MERGE (i:IDS {id: $ids}) SET i.dd_version = $dd_version "
@@ -79,155 +113,206 @@ def plant(client, dd_version: str) -> None:
             dd_version=dd_version,
             **shape,
         )
+        client.query(
+            "MATCH (n:IMASNode {id: $path}) "
+            "MERGE (s:StandardNameSource {id: $path}) "
+            "SET s.source_id = $path, s.dd_path = $path, s.source_type = 'dd', "
+            "s.status = 'extracted', s.attempt_count = 0, s.claim_seq = 0, "
+            "s.dd_version = $dd_version, s.dd_snapshot_pinned = true, "
+            "s.dd_data_type = 'FLT_0D', s.dd_unit = $unit, "
+            "s.dd_documentation = $documentation, "
+            "s.description = $description, s.enhanced_description = $description, "
+            "s.physics_domain = 'equilibrium', s.created_at = $now "
+            "MERGE (s)-[:FROM_DD_PATH]->(n)",
+            path=path,
+            dd_version=dd_version,
+            now=now,
+            **shape,
+        )
 
 
-READ_BACK = """
-MATCH (sns:StandardNameSource)
-WHERE sns.source_id IN $paths
-OPTIONAL MATCH (sns)-[:PRODUCED_NAME]->(x:StandardName)
-RETURN sns.source_id AS path, sns.status AS status,
-       coalesce(sns.attempt_count, 0) AS attempts,
-       sns.last_error AS last_error,
-       x.id AS name, x.name_stage AS name_stage, x.docs_stage AS docs_stage,
-       x.reviewer_score_name AS score_name, x.reviewer_score_docs AS score_docs,
-       x.reviewer_comments_docs AS comments_docs,
-       x.description AS description
-"""
+def remove(client, names: list[str]) -> int:
+    ids = list(PLANTED.values()) + names
+    deleted = client.query(REMOVE, ids=ids, paths=list(PLANTED.values()))
+    return deleted[0]["deleted"] if deleted else 0
+
+
+def run_pipeline(client, args, record: dict) -> None:
+    command = [
+        sys.executable,
+        "-c",
+        "from iter_codex.cli import main; main()",
+        "sn",
+        "run",
+        "--focus",
+        " ".join(PLANTED.values()),
+        "-c",
+        str(args.cost_limit),
+        "-t",
+        str(args.minutes),
+    ]
+    record["command"] = command
+    log_path = Path(args.out).with_suffix(".log")
+    with log_path.open("w") as handle:
+        completed = subprocess.run(
+            command,
+            stdout=handle,
+            stderr=subprocess.STDOUT,
+            cwd=str(Path(__file__).resolve().parents[4]),
+        )
+    record.update(exit_code=completed.returncode, run_log=str(log_path))
+    record["run_log_tail"] = log_path.read_text(errors="replace")[-6000:]
+
+
+def read_back(client, record: dict) -> dict:
+    rows = client.query(READ_BACK, paths=list(PLANTED.values()))
+    by_path: dict[str, list[dict]] = {}
+    for row in rows:
+        by_path.setdefault(row["path"], []).append(row)
+    record["ends"] = {
+        path: [
+            {
+                "status": r["status"],
+                "attempts": r["attempts"],
+                "last_error": r["last_error"],
+                "name_stage": r["name_stage"],
+                "docs_stage": r["docs_stage"],
+                "score_name": r["score_name"],
+                "score_docs": r["score_docs"],
+                "comments_docs": r["comments_docs"],
+            }
+            for r in by_path.get(path, [])
+        ]
+        for path in PLANTED.values()
+    }
+    names = client.query(PRODUCED_NAMES, paths=list(PLANTED.values()))
+    produced = names[0]["names"] if names else []
+    record["produced_names"] = produced
+
+    def accepted(path: str) -> bool:
+        return any(
+            r["name_stage"] in {"accepted", "approved"}
+            and r["docs_stage"] in {"accepted", "approved"}
+            for r in by_path.get(path, [])
+        )
+
+    def typed_reason(path: str) -> bool:
+        return any(
+            r["status"] in {"failed", "exhausted"}
+            or r["name_stage"] == "exhausted"
+            or r["docs_stage"] == "exhausted"
+            for r in by_path.get(path, [])
+        ) and not accepted(path)
+
+    contradictory = PLANTED["contradictory"]
+    record["control"] = {
+        "contradictory_ends_without_accepted_name": not accepted(contradictory),
+        "contradictory_ends_with_typed_reason": typed_reason(contradictory),
+        "sound_was_attempted_by_the_same_pipeline": bool(by_path.get(PLANTED["sound"])),
+        "sound_ends_accepted": accepted(PLANTED["sound"]),
+        "ok": typed_reason(contradictory) and not accepted(contradictory),
+    }
+    return record["control"]
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument(
-        "--dump",
-        required=True,
-        help="neo4j dump of the graph, or the tar.gz the graph export writes",
-    )
+    ap.add_argument("--mode", choices=("live", "disposable"), default="live")
+    ap.add_argument("--dump", help="graph dump or the export's tar.gz")
     ap.add_argument("--out", required=True)
     ap.add_argument("--cost-limit", type=float, default=3.0)
     ap.add_argument("--minutes", type=int, default=20)
     args = ap.parse_args()
 
-    from iter_codex.graph.temp_neo4j import start_temp_neo4j, stop_temp_neo4j
+    from iter_codex.graph.client import GraphClient
 
-    scratch = Path(tempfile.mkdtemp(prefix="pilot-plant-", dir="/tmp"))
-    record: dict = {"dump": str(Path(args.dump).resolve()), "scratch": str(scratch)}
+    record: dict = {
+        "mode": args.mode,
+        "started_at": datetime.now(UTC).isoformat(),
+        "planted": PLANTED,
+        "shapes": SHAPES,
+    }
+    scratch = None
     proc = None
+    stop = None
+    client = None
+    before = after = None
     try:
-        dump = Path(args.dump).resolve()
-        if dump.name.endswith((".tar.gz", ".tgz")):
-            extracted = scratch / "extract"
-            extracted.mkdir()
-            subprocess.run(
-                ["tar", "-xzf", str(dump), "-C", str(extracted)],
-                check=True,
-            )
-            found = sorted(extracted.rglob("*.dump"))
-            if len(found) != 1:
-                raise SystemExit(f"expected one dump in {dump.name}, found {found}")
-            dump = found[0]
-            record["extracted_dump"] = str(dump)
-        place = scratch / "instance"
-        (place / "dumps").mkdir(parents=True)
-        os.link(dump, place / "dumps/neo4j.dump")
-        bolt, http = free_port(), free_port()
-        proc, log_path = start_temp_neo4j(place, bolt, http)
-        uri = f"bolt://127.0.0.1:{bolt}"
-        record.update(graph_uri=uri, neo4j_log=str(log_path))
-
-        env = dict(os.environ)
-        env["NEO4J_URI"] = uri
-        from iter_codex.graph.client import GraphClient
-
-        with GraphClient(uri=uri, username="neo4j", password="") as client:
-            version = client.query(
-                "MATCH (v:DDVersion {is_current: true}) RETURN v.id AS id LIMIT 1"
-            )
-            if not version:
-                raise SystemExit("the dump carries no current DDVersion")
-            dd_version = version[0]["id"]
-            record["dd_version"] = dd_version
-            plant(client, dd_version)
-
-        command = [
-            sys.executable,
-            "-c",
-            "from iter_codex.cli import main; main()",
-            "sn",
-            "run",
-            "--focus",
-            " ".join(PLANTED.values()),
-            "-c",
-            str(args.cost_limit),
-            "-t",
-            str(args.minutes),
-        ]
-        record["command"] = command
-        run_log = scratch / "run.log"
-        with run_log.open("w") as handle:
-            completed = subprocess.run(
-                command,
-                env=env,
-                stdout=handle,
-                stderr=subprocess.STDOUT,
-                cwd=str(Path(__file__).resolve().parents[4]),
-            )
-        record.update(exit_code=completed.returncode, run_log=str(run_log))
-        record["run_log_tail"] = run_log.read_text(errors="replace")[-6000:]
-
-        with GraphClient(uri=uri, username="neo4j", password="") as client:
-            rows = client.query(READ_BACK, paths=list(PLANTED.values()))
-        by_path: dict[str, list[dict]] = {}
-        for row in rows:
-            by_path.setdefault(row["path"], []).append(row)
-        record["ends"] = {
-            path: [
-                {
-                    "status": r["status"],
-                    "attempts": r["attempts"],
-                    "last_error": r["last_error"],
-                    "name_stage": r["name_stage"],
-                    "docs_stage": r["docs_stage"],
-                    "score_name": r["score_name"],
-                    "score_docs": r["score_docs"],
-                    "comments_docs": r["comments_docs"],
-                }
-                for r in by_path.get(path, [])
-            ]
-            for path in PLANTED.values()
-        }
-
-        def accepted(path: str) -> bool:
-            return any(
-                r["name_stage"] in {"accepted", "approved"}
-                and r["docs_stage"] in {"accepted", "approved"}
-                for r in by_path.get(path, [])
+        if args.mode == "disposable":
+            from iter_codex.graph.temp_neo4j import (
+                start_temp_neo4j,
+                stop_temp_neo4j,
             )
 
-        def typed_reason(path: str) -> bool:
-            return any(
-                r["status"] in {"failed", "exhausted"}
-                or r["name_stage"] == "exhausted"
-                or r["docs_stage"] == "exhausted"
-                for r in by_path.get(path, [])
-            ) and not accepted(path)
+            if not args.dump:
+                raise SystemExit("--mode disposable needs --dump")
+            scratch = Path(tempfile.mkdtemp(prefix="pilot-plant-", dir="/tmp"))
+            dump = Path(args.dump).resolve()
+            if dump.name.endswith((".tar.gz", ".tgz")):
+                extracted = scratch / "extract"
+                extracted.mkdir()
+                subprocess.run(
+                    ["tar", "-xzf", str(dump), "-C", str(extracted)], check=True
+                )
+                found = sorted(extracted.rglob("*.dump"))
+                if len(found) != 1:
+                    raise SystemExit(f"expected one dump in {dump.name}, found {found}")
+                dump = found[0]
+            place = scratch / "instance"
+            (place / "dumps").mkdir(parents=True)
+            os.link(dump, place / "dumps/neo4j.dump")
+            bolt, http = free_port(), free_port()
+            proc, log_path = start_temp_neo4j(place, bolt, http)
+            stop = stop_temp_neo4j
+            uri = f"bolt://127.0.0.1:{bolt}"
+            client = GraphClient(uri=uri, username="neo4j", password="")
+            os.environ["NEO4J_URI"] = uri
+            record.update(graph_uri=uri, neo4j_log=str(log_path))
+        else:
+            client = GraphClient()
+            record["graph_uri"] = "live"
 
-        contradictory = PLANTED["contradictory"]
-        record["control"] = {
-            "contradictory_ends_without_accepted_name": not accepted(contradictory),
-            "contradictory_ends_with_typed_reason": typed_reason(contradictory),
-            "sound_was_attempted_by_the_same_pipeline": bool(
-                by_path.get(PLANTED["sound"])
-            ),
-            "sound_ends_accepted": accepted(PLANTED["sound"]),
-            "ok": typed_reason(contradictory) and not accepted(contradictory),
-        }
-        json.dump(record, open(args.out, "w"), indent=1)
-        print(json.dumps(record["control"], indent=1))
-        return 0 if record["control"]["ok"] else 1
+        version = client.query(
+            "MATCH (v:DDVersion {is_current: true}) RETURN v.id AS id LIMIT 1"
+        )
+        if not version:
+            raise SystemExit("the graph declares no current DDVersion")
+        dd_version = version[0]["id"]
+        record["dd_version"] = dd_version
+        present = client.query(
+            "MATCH (n) WHERE n.id IN $paths RETURN count(n) AS n",
+            paths=list(PLANTED.values()),
+        )
+        if present and present[0]["n"]:
+            raise SystemExit("a planted path already exists; refusing to overwrite it")
+        before = client.query(COUNTS)[0]
+        record["counts_before_plant"] = before
+
+        plant(client, dd_version)
+        record["counts_after_plant"] = client.query(COUNTS)[0]
+        run_pipeline(client, args, record)
+        control = read_back(client, record)
     finally:
-        if proc is not None:
-            stop_temp_neo4j(proc)
-        shutil.rmtree(scratch, ignore_errors=True)
+        if client is not None:
+            try:
+                names = record.get("produced_names") or []
+                record["deleted_nodes"] = remove(client, names)
+                after = client.query(COUNTS)[0]
+                record["counts_after_removal"] = after
+                record["removal_restores_counts"] = before == after
+            finally:
+                client.close()
+        if proc is not None and stop is not None:
+            stop(proc)
+        if scratch is not None:
+            shutil.rmtree(scratch, ignore_errors=True)
+        record["finished_at"] = datetime.now(UTC).isoformat()
+        json.dump(record, open(args.out, "w"), indent=1)
+
+    print(json.dumps(control, indent=1))
+    if not record.get("removal_restores_counts", True):
+        print("WARNING: the graph did not return to its pre-plant counts")
+    return 0 if control["ok"] else 1
 
 
 if __name__ == "__main__":
