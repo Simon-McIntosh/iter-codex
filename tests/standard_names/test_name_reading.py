@@ -88,6 +88,37 @@ _SCORED_READINGS = (
 )
 
 
+def test_fitting_excludes_only_isolation_refusals_and_preserves_labels():
+    from iter_codex.standard_names.seat_fitting import isolate_population
+
+    rows = [
+        {"name": "radius", "label": 1},
+        {"name": "radius", "label": 1},
+        {"name": "plasma_current", "label": 0},
+    ]
+    retained, record = isolate_population(rows, "name", "The radius is measured.", 1)
+
+    assert retained == [rows[2]]
+    assert record["rows_before"] == 3
+    assert record["rows_after"] == 1
+    assert record["identities_before"] == 2
+    assert record["identities_after"] == 1
+    assert record["excluded"][0]["name"] == "radius"
+    assert record["excluded"][0]["rules_sentence"] == "The radius is measured."
+
+
+def test_fitting_refuses_more_exclusions_than_authorized():
+    from iter_codex.standard_names.seat_fitting import isolate_population
+
+    with pytest.raises(ValueError, match="1 isolation exclusions exceed 0"):
+        isolate_population(
+            [{"name": "radius"}, {"name": "plasma_current"}],
+            "name",
+            "The radius is measured.",
+            0,
+        )
+
+
 def holdout_record() -> dict:
     return json.loads(_HOLDOUT.read_text(encoding="utf-8"))
 

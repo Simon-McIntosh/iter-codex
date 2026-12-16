@@ -458,9 +458,19 @@ def main() -> None:
     )
     parser.add_argument("--skip-planted", action="store_true")
     parser.add_argument("--out", type=Path, default=RESULTS)
+    parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--max-exclusions", type=int, default=5)
     args = parser.parse_args()
 
-    rows = _rows()
+    from iter_codex.standard_names.name_reading import whole_rule_question
+    from iter_codex.standard_names.seat_fitting import isolate_population
+
+    rows, isolation = isolate_population(
+        _rows(),
+        "canonical_unit",
+        whole_rule_question()["breaks"]["instructions"],
+        args.max_exclusions,
+    )
     selected = rows[: args.limit] if args.limit else rows
     context = _graph_context(sorted({row["canonical_unit"] for row in selected}))
     model = get_model("sn-judge")
@@ -503,6 +513,7 @@ def main() -> None:
         "question_identity": question_identity(),
         "question_sha256": question_sha256(),
         "population": {
+            "isolation": isolation,
             "sheet": "docs/evidence/fragments/sn-judgment-evaluation/golden-name-acceptable.json",
             "rows": total,
             "answerable": answerable,
@@ -582,6 +593,27 @@ def main() -> None:
 
     args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False))
     print(json.dumps({"bar": result["fitted"] and result["fitted"]["bar"]}))
+    if args.apply:
+        fitted = result["fitted"]
+        if (
+            not fitted
+            or fitted["validation"]["balanced_accuracy"]
+            <= result["floor_control"]["p95_balanced_accuracy"]
+            or fitted["validation"]["balanced_accuracy"]
+            <= result["carried_bar_at_this_question"]["validation"]["balanced_accuracy"]
+            or result.get("planted_floor", {}).get("defect_arm_accepts") != 0
+        ):
+            raise RuntimeError("the refitted name route misses its measured floor")
+        from iter_codex.standard_names.seat_fitting import apply_fit
+
+        apply_fit(
+            section=result["seat"],
+            source=Path(cascade.__file__),
+            symbol="NAME_ROUTE_SEAT",
+            threshold=fitted["bar"],
+            rules_version=result["question_identity"],
+            question_sha256=result["question_sha256"],
+        )
 
 
 if __name__ == "__main__":
