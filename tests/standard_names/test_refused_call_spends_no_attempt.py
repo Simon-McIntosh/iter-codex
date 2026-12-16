@@ -124,6 +124,32 @@ def test_three_refusals_leave_the_attempt_counter_unchanged(
         assert PROVIDER_REFUSAL in reason
 
 
+def test_a_call_that_answered_keeps_its_attempt_charged(disposable_neo4j_empty):
+    """A provider error after the request was answered is not an unproduced call."""
+    from iter_codex.discovery.base.llm import LLMStructuredCallError
+    from iter_codex.standard_names.pool_limits import return_unproduced_attempt
+
+    with GraphClient() as graph:
+        _plant_claimed(graph, claim_seq=1)
+        _plant_admission(graph, seq=1, pool="generate_docs")
+        answered = LLMStructuredCallError(
+            "the answer did not match the schema",
+            cost=0.1,
+            input_tokens=10,
+            output_tokens=5,
+            cache_read_tokens=0,
+            cache_creation_tokens=0,
+            response_count=1,
+        )
+        assert (
+            return_unproduced_attempt(
+                sn_id=SN, pool="generate_docs", exc=answered, graph=graph
+            )
+            is None
+        )
+        assert _charged(graph, pool="generate_docs") == 1
+
+
 def test_every_identity_pool_charges_and_the_set_is_not_silently_narrowed():
     """A pool that claims work charges an attempt, so it must be able to return one."""
     from iter_codex.standard_names.pool_limits import ATTEMPT_CHARGING_POOLS
