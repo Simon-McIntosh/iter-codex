@@ -1,0 +1,47 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-16T00:38:20.948Z",
+  "dispatched_at": "2026-12-16T00:26:02Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/sn-full-dd-continuation-s9.html",
+      "line": 14,
+      "severity": "non-blocking",
+      "summary": "The caption states that in the top-right panel the family-level question (open square) 'ranks higher on every dimension and is rejected on calibration'. Measured on image-0, the open square is higher than the filled dimension marker at only one of the three dimensions: quantity 0.875 against 0.709. At spelling the square is 0.838 against 0.898 and at template 0.855 against 0.866, so the family-level question ranks lower on two of the three. The underlying records agree (family-consistency-seat-fit-microsoft-family.json: quantity 0.8754, spelling 0.8384, template 0.8547; family-consistency-seat-fit-microsoft.json: 0.7091, 0.8984, 0.8661), so this is a caption claim contradicted by the figure it describes, not a plotting error: the markers are drawn at the values the records hold. The caption is otherwise substantive, naming the whiskers, the dotted nulls, the open-square series, the re-read share and the source records, so it is not a title repeat. Figure: docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s9/family-break-seat.svg."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/family-break-seat-figure.py",
+      "line": 221,
+      "severity": "non-blocking",
+      "summary": "The family-level open square is drawn at zorder=3 beneath the dimension marker's zorder=4, and at the template category the two are only 0.011 apart, so the square's top edge and upper corners are hidden by the filled circle. Measured on image-0, the template circle spans columns 1308-1318 and rows 71-82, while the square's outline spans columns 1307-1318 with its top edge at row 77 and its bottom edge at row 88; only rows 80-88 of the square's dark grey rgb(74,74,74) outline are drawn visibly, so the marker reads as a shallow bracket with the circle sitting where its lid belongs. The value is printed as '0.855' below the marker in the same colour, so a reader can still recover the number, and the square's lower edge still shows that a second, open series sits below the dimension's, which is why this is not blocking. Figure: docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s9/family-break-seat.svg."
+    }
+  ],
+  "notes": "Read-only figure review of the one PNG attached to this node. Only image-0.png was opened and measured; no SVG and no other image was read, and no file was edited, created, moved, deleted, redrawn, relabelled or reformatted. The figure was matched to its repository path by the two axes, the row and series names and the printed values in the PNG against the drawing script the run's diff shows writing it: panel values 0.8245/0.8044/0.6424/0.4529/0.4428 and re-read 0.9831/0.3241/1.0/0.1847/1.0 match the committed family-break-seat-figure.log ranking block, and the top-right dimension and family values match family-consistency-seat-fit-microsoft.json and family-consistency-seat-fit-microsoft-family.json at head f061de94484b, so the attachment is the reviewed head's figure. Pixel measurements (canvas 1400x720, outer-border purity, white-pixel share, colour census, marker and spine positions) were taken from the named PNG with PIL. No suite ran for this figure review, so added_failure_count is 0 with no ids. Two findings are recorded, both non-blocking: the render is legible and nothing in it stops a reader reading the data. The caption's 'higher on every dimension' claim and the occluded open square at the template category are the two defects found, and both are reported rather than repaired under this review's read-only contract.",
+  "project": "imas-codex",
+  "review_run_id": "r-20261216T002504437315-review-of-sn-full-dd-continuation-s9-f061de94484b-figure",
+  "reviewed_base_sha": "d250ea29be3f6553c5140fa99e44eaba6744f9d8",
+  "reviewed_figures": [
+    {
+      "drawing_script": "docs/evidence/fragments/sn-full-dd-continuation/family-break-seat-figure.py",
+      "image": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T002504437315-review-of-sn-full-dd-continuation-s9-f061de94484b-figure/image-0.png",
+      "pixels": "1400x720",
+      "rendered_from": "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s9/family-break-seat.svg"
+    }
+  ],
+  "reviewed_head_sha": "f061de94484b925f467f87b4193a8c925611f0d3",
+  "reviewed_run_id": "r-20261210T062450136594-sn-full-dd-continuation-s9",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "pass - every text artist clears the 4.5:1 floor and every data mark clears the 3:1 mark floor on white. Text is black (21:1) or the dark grey rgb(74,74,74) at 8.87:1, which carries the grey series labels '0.875', '0.838' and '0.855' in the top-right panel. The blue labels '0.709', '0.898' and '0.866' are rgb(42,111,176) at 5.25:1. The grey rgb(146,146,146) appears only as data marks - the bar fills in the bottom panels and the dotted null and chance lines - at 3.11:1, above the 3:1 mark floor, and never as text. The 0.5 chance line and the dotted nulls are reference marks rather than text, so no reading depends on their contrast.",
+    "data_ink": "pass - the ink is data: four panels of markers, whiskers and flat bars, with pure white at 88.0 percent of the 1,008,000 pixels measured on image-0. The largest non-white colours are the grey data fill and marks rgb(146,146,146) at 49,748 px, the blue series rgb(42,111,176) at 23,717 px, and black text and axes at 8,574 px. No band, gradient, label box or background competes with the marks.",
+    "decoration": "pass - flat fills only, with no gridline, shading, background fill, drop shadow or styled theme. Measured on image-0, the only full-width rules are the left axis spines at x=121 and x=865, the bottom spines at y=306 and y=641, and the grey 0.5 chance line at y=257 with its twin in the right panel. No dark run appears at the top or right edge of any panel (no vertical run longer than 200 px at x=630 or x=1374, and no horizontal rule at the panel tops), so the top and right spines are absent as the style requires.",
+    "label_collision": "pass - no label is clipped and none overlaps another. Measured on image-0, the outer pixel row and column on all four sides carry no non-white pixel (0 of 1,400 on each row and 0 of 720 on each column), so no text runs off the canvas; the producer's own committed log records 67 texts checked, 0 outside canvas and 0 overlapping labels. The tightest pair is in the top-right panel, where the blue '0.866' sits above its circle and the grey '0.855' below its open square, one above and one below the marker row, so the two do not touch. The only occlusion is the open square behind the filled circle at the template category, recorded as a finding.",
+    "legibility": "pass - image-0 at 1400x720 is four panels whose every axis label, tick label, row name and printed value is readable at a glance. Top left names four categories (quantity, spelling, template, family OR) with tick labels 0.4 to 0.9 and axis label 'held-out balanced accuracy'. Top right names the same three dimensions and prints both series at each (0.709 over 0.875, 0.898 over 0.838, 0.866 over 0.855) with axis label 'AUC (bar-free)'. Bottom left prints five bar values with their re-read share ('0.825 re-read 0.98', '0.804 re-read 0.32', '0.642 re-read 1.00', '0.453 re-read 0.18', '0.443 re-read 1.00') under 'mean AUC over the three questions (definition level)'. Bottom right prints six ladder values (0.825, 0.866, 0.792, 0.775, 0.579, 0.525, 0.495) under 'mean AUC over the three questions'. Type is 14 pt on the 1400 px canvas; nothing requires zooming or a second look.",
+    "table_form": "pass - the figure carries spatial comparisons a table of the same numbers would not: whiskered fold ranges against a shuffle null and a 0.5 chance line (top left), a candidate question's marker plotted beside each dimension's own null (top right), five decision models ranked by bar length (bottom left), and a context ladder whose bars show which level alone moves the measure (bottom right). No panel depicts scalar information in table form."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T01:35:00Z",
+  "total": null
+}
