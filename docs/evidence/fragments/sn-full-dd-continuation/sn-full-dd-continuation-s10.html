@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A pilot over 399 sources: what the pipeline ends them as, what it costs, and what two blind readers found</title>
+</head>
+<body>
+<section id="sn-full-dd-continuation-s10-pilot">
+<h2 id="sn-full-dd-continuation-s10-pilot-heading">A pilot over 399 sources</h2>
+
+<p id="sn-full-dd-continuation-s10-pilot-summary">The pipeline ran, with every
+seat in place, over a seeded cohort of 399 sources drawn from the classes that
+need work, stratified over those classes and over physics domains. It ended 53
+sources with an accepted name <em>and</em> accepted documentation, and <strong>none
+with neither</strong> — every other source carries a typed reason. The measured
+cost is USD 13.17 for the cohort, and the projection for the wider run is
+<strong>USD 107.77 [100.11, 116.71]</strong> over 6.6 to 76.8 hours of wall clock
+across 2,403 needing-work sources. Two readers outside the pipeline read all 44
+distinct accepted names blind, beside 32 planted defective and 20 planted sound
+names, and each caught 32 of 32 planted defects; they agree on
+<strong>1 defective name</strong>, and because the release
+rule cuts a group only at zero known defects, <strong>the bar is not met</strong>
+and the class that holds it is the domain assignment. Two further clauses do not
+hold and are reported below rather than smoothed over: the planted-source
+negative control did not show what it was built to show, and the both-reader
+interval is 1.4 points wider than the ten-point bound. A destructive error in the
+control's own teardown deleted three published names and their history; it is
+recorded in full, was repaired from the checkpoint by a separate worker, and the
+clause that no name outside the cohort is changed was therefore violated.</p>
+
+<figure id="sn-full-dd-continuation-s10-pilot-figure">
+<img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s10/pilot.svg"
+     alt="Four panels: the end state of the 399 cohort sources with the accepted pair in blue and every other outcome in grey; the projected spend of the wider run by needing-work class with its interval ends; the two blind readers as a forest plot over three measures against the release bar at zero; and each arm's pace with the two ends of the duration interval marked.">
+<figcaption id="sn-full-dd-continuation-s10-pilot-caption">Top left: what each
+cohort source ended as; the accepted name and accepted documentation pair is the
+one blue bar, everything else is the population grey. Top right: projected spend
+of the wider run by needing-work class, bar the point projection and the whisker
+its interval; the total is USD 107.77 [100.11, 116.71]. Bottom left: both blind
+readers over three measures — the share of the sample each flags defective, the
+share of 32 known-defective plants each catches, the share of 20 known-sound
+plants each flags — with 95% intervals; the dotted red line is the release bar,
+which is zero. Both readers caught 32 of 32 planted defects, so their recall is
+one point at 1.0 with one interval; each reader is drawn a little off the row's
+centre so that both marks are visible, and the pair is what shows they agree.
+Bottom right: seconds per source advanced for each arm of the pilot, with the two
+ends of the measured duration interval as dotted grey lines. The whiskers in the
+top right panel are drawn over the bars, because an interval's lower arm lies
+inside its bar's own extent and drawn beneath it only the 4.25 USD upper arm of
+the documentation-not-accepted class would be visible. Drawn from
+<code>pilot-outcomes.json</code>, <code>pilot-projection.json</code>,
+<code>pilot-score.json</code> and <code>pilot-arms.json</code> by
+<code>pilot-figure.py</code>, whose save-time check refuses a figure whose text
+runs off the canvas or overlaps, tick labels included, and a figure whose
+intervals are layered beneath the bars that hide them or whose two readers' marks
+land on the same coordinates; the committed
+<code>pilot-figure-check.json</code> is the run that wrote it.</figcaption>
+</figure>
+
+<h3 id="sn-full-dd-continuation-s10-pilot-cohort">The cohort</h3>
+
+<p id="sn-full-dd-continuation-s10-pilot-cohort-draw">The census of the Data
+Dictionary at DD 4.1.1 classes 44,150 source paths; 2,403 of them need work. The
+cohort is 399 of them, drawn in two waves with seed 20261216 and stratified over
+the needing-work classes. The documentation classes carry the bulk because a
+source whose name is already accepted needs only its documentation written, and
+that is the cheapest route to the pilot's endpoint; the name classes are sampled
+across every class the census found, so the cohort covers the reasons a source
+can need work. Every cohort source is drawn from the DD source table, so each
+carries a path, a class and the state the pipeline found it in
+(<code>pilot-cohort.json</code>, <code>pilot-cohort-wave2.json</code>).</p>
+
+<table id="sn-full-dd-continuation-s10-pilot-cohort-table">
+<caption>Cohort composition, sources per class, and what each class ended as.</caption>
+<thead><tr><th>class</th><th>in cohort</th><th>in population</th><th>ended accepted pair</th><th>USD per source</th></tr></thead>
+<tbody>
+<tr><td>accepted name, documentation not accepted</td><td>140</td><td>1,329</td><td>47</td><td>0.078</td></tr>
+<tr><td>name below the acceptance floor</td><td>44</td><td>142</td><td>0</td><td>0.003</td></tr>
+<tr><td>name awaiting review</td><td>44</td><td>118</td><td>0</td><td>0.015</td></tr>
+<tr><td>name at the attempt cap</td><td>38</td><td>129</td><td>0</td><td>0.000</td></tr>
+<tr><td>extracted, awaiting composition</td><td>36</td><td>53</td><td>4</td><td>0.027</td></tr>
+<tr><td>writer refused</td><td>36</td><td>62</td><td>0</td><td>0.000</td></tr>
+<tr><td>vocabulary gap</td><td>32</td><td>73</td><td>1</td><td>0.015</td></tr>
+<tr><td>superseded name</td><td>16</td><td>16</td><td>1</td><td>0.006</td></tr>
+<tr><td>accepted name, documentation exhausted</td><td>12</td><td>480</td><td>0</td><td>0.000</td></tr>
+<tr><td>orphaned source binding</td><td>1</td><td>1</td><td>0</td><td>0.000</td></tr>
+</tbody>
+</table>
+
+<h3 id="sn-full-dd-continuation-s10-pilot-outcomes">What each source ended as</h3>
+
+<p id="sn-full-dd-continuation-s10-pilot-outcomes-rule">Every source carries
+exactly one outcome. The classifier assigns a bucket to every source it reads
+and returns <code>neither</code>, with the stage detail that produced it, for a
+source carrying no recorded reason; the census then counts that bucket, and it
+is zero (<code>pilot-outcomes.json</code>, computed by
+<code>pilot-outcomes.py</code> from the live graph, window opening
+2026-12-16T09:23:47Z). The zero was measured before the script carried a guard,
+and the guard was added on 2026-12-16 after a review found this paragraph
+claiming one that did not exist: <code>pilot-outcomes.py</code> now exits
+non-zero, naming every source, if any cohort source carries no typed outcome, so
+a later reading cannot report a residue as an outcome class. That guard has not
+been exercised over the graph — re-reading it would restate numbers the record
+already holds and the graph has changed since the restore — and it was proved on
+a synthetic cohort instead, refusing one untyped source by name and passing a
+fully typed one (<code>repair-guard-checks.log</code> in the run directory). A pipeline hold recorded as a graph property counts as a
+typed reason: a name quarantined by validation, a name withheld because the blind
+seats disagreed and the escalator did not resolve them, a source held by an open
+edit. The buckets were revised three times against the graph, each time because a
+source the classifier called untyped turned out to carry a recorded reason.</p>
+
+<table id="sn-full-dd-continuation-s10-pilot-outcome-table">
+<caption>Outcome of every cohort source. Every source is counted once.</caption>
+<thead><tr><th>outcome</th><th>sources</th></tr></thead>
+<tbody>
+<tr><td>accepted name and accepted documentation</td><td>53</td></tr>
+<tr><td>documentation attempts exhausted</td><td>100</td></tr>
+<tr><td>failed with a recorded reason</td><td>76</td></tr>
+<tr><td>name withheld, review unresolved</td><td>47</td></tr>
+<tr><td>name attempts exhausted</td><td>34</td></tr>
+<tr><td>no name</td><td>29</td></tr>
+<tr><td>vocabulary gap</td><td>19</td></tr>
+<tr><td>name quarantined by validation</td><td>17</td></tr>
+<tr><td>documentation reviewed below floor</td><td>15</td></tr>
+<tr><td>documentation held by open edit</td><td>2</td></tr>
+<tr><td>documentation awaiting review</td><td>2</td></tr>
+<tr><td>superseded name</td><td>2</td></tr>
+<tr><td>documentation never claimed</td><td>1</td></tr>
+<tr><td>name reviewed below floor</td><td>1</td></tr>
+<tr><td>name held by open edit</td><td>1</td></tr>
+<tr><td><strong>neither</strong></td><td><strong>0</strong></td></tr>
+</tbody>
+</table>
+
+<p id="sn-full-dd-continuation-s10-pilot-outcomes-accepted">The 53 accepted
+sources carry 44 distinct names, so nine sources are second paths bound to a name
+another cohort source produced. The accepted pair is 13.3% of the cohort. The
+documentation seats are the binding constraint: of the 140 sources whose class is
+an accepted name with documentation not accepted, 47 reached the endpoint, 79
+exhausted their documentation attempts and 13 were reviewed below the floor.</p>
+
+<h3 id="sn-full-dd-continuation-s10-pilot-names">Representative accepted names</h3>
+
+<p id="sn-full-dd-continuation-s10-pilot-names-table">Five of the 44 accepted
+pairs, with the source path each is bound to, the name and documentation review
+scores the pipeline recorded, and the documentation chain length the source
+needed. Scores are the pipeline's own review means, not the blind readers'
+verdicts.</p>
+
+<table id="sn-full-dd-continuation-s10-pilot-names-table-body">
+<caption>Representative accepted names: source path, name, description, and scores.</caption>
+<thead><tr><th>source path</th><th>accepted name</th><th>description</th><th>name</th><th>docs</th><th>chain</th></tr></thead>
+<tbody>
+<tr><td><code>breeding_blanket/module/cooling/time_slice/temperature_inlet</code></td><td><code>coolant_temperature_at_inlet</code></td><td>Coolant temperature at the inlet is the absolute thermodynamic temperature of the fluid, not its temperature increase across a cooling component or loop.</td><td>1.000</td><td>0.862</td><td>0</td></tr>
+<tr><td><code>breeding_blanket/module/cooling/time_slice/temperature_outlet</code></td><td><code>coolant_temperature_at_outlet</code></td><td>Coolant temperature at the outlet is the absolute thermodynamic temperature of the coolant fluid, not its temperature increase across a cooling component or loop.</td><td>1.000</td><td>0.852</td><td>2</td></tr>
+<tr><td><code>core_transport/model/profiles_1d/ion/state/momentum/diamagnetic/d</code></td><td><code>ion_charge_state_diamagnetic_momentum_diffusivity</code></td><td>Effective kinematic coefficient for down-gradient diffusion of the diamagnetic momentum component carried by ions of a specified species and charge state.</td><td>0.875</td><td>0.865</td><td>0</td></tr>
+<tr><td><code>cryostat/description_2d/cryostat/unit/annular/centreline/z</code></td><td><code>vertical_coordinate_of_cryostat</code></td><td>Vertical coordinate of a centerline point in an annular cryostat vessel or thermal-shield layer, giving its signed height in the right-handed cylindrical (R, φ, Z) frame.</td><td>0.938</td><td>0.884</td><td>0</td></tr>
+<tr><td><code>cryostat/description_2d/cryostat/unit/element/j_phi</code></td><td><code>toroidal_current_of_cryostat_element</code></td><td>Current in a cryostat or thermal-shield element induced by electromagnetic induction and flowing around the machine symmetry axis.</td><td>0.986</td><td>0.853</td><td>2</td></tr>
+</tbody>
+</table>
+
+<h3 id="sn-full-dd-continuation-s10-pilot-cost">Cost and projection</h3>
+
+<p id="sn-full-dd-continuation-s10-pilot-cost-measured">The cohort cost
+<strong>USD 13.166</strong> in 890 priced rows, by pool: documentation generation
+8.499, documentation refinement 2.090, documentation review 1.841, name review
+0.578, name refinement 0.139, composition 0.019, prose adjudication 0.0004. The
+two blind readings cost USD 1.495 together at list prices recorded in their own
+verdict files, which puts the section's spend at <strong>USD 14.66</strong>
+against the section's USD 25 ceiling and well inside the lead's standing
+budget.</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-cost-projection">The projection is built
+per class from the cohort's own measured cost per source, scaled to that class's
+population, with the interval from the spread of per-source cost inside the
+class (<code>pilot-projection.json</code>, <code>pilot-project.py</code>):
+<strong>USD 107.77 [100.11, 116.71]</strong>. Duration is projected from the six
+arms' own seconds per source advanced, 9.93 to 115.11, over the same 2,403
+sources: <strong>23,869 to 276,612 seconds, 6.6 to 76.8 hours</strong>. The
+duration interval is wide because the arms moved at rates an order of magnitude
+apart — 9.9 to 115.1 seconds per source advanced — each arm draining a different
+mix of classes through seats of different cost. The spend interval is tight
+because per-source cost is stable inside a class.</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-cost-unmeasured">Two groups carry no
+projection from cohort evidence and are named rather than guessed: the class
+<code>accepted_name_accepted_documentation</code> (already done, so no source in
+the cohort) and the nine <code>not_a_physical_quantity:*</code> families, which
+the cohort never sampled. Classes that cost nothing in the cohort — accepted
+names with documentation exhausted, names at the attempt cap, writer refusals —
+project USD 0 because no arm advanced a single one of them, and that is a floor,
+not a measurement.</p>
+
+<h3 id="sn-full-dd-continuation-s10-pilot-blind">The blind reading</h3>
+
+<p id="sn-full-dd-continuation-s10-pilot-blind-sheet">The sheet is 96 items:
+all 44 distinct accepted names the cohort produced, 32 planted defective names
+and 20 planted sound names, shuffled with seed 20261216 and emitted with a name,
+a description, a documentation text, a unit and a physics domain per item and no
+other identifier (<code>pilot-sheet.json</code>, <code>pilot-sheet.py</code>).
+The two readers are models outside the pipeline —
+<code>google/gemini-4-hydrogen</code> and <code>mistralai/mistral-large-4-0</code>
+— each asked, per item, for a verdict of sound or defective, a class and a
+reason, at temperature 0.0. Neither model is a seat of the pipeline. Their
+verdicts are <code>pilot-verdicts-gemini.json</code> and
+<code>pilot-verdicts-mistral.json</code>; the scoring is
+<code>pilot-score.json</code> from <code>pilot-score.py</code>.</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-blind-share">Both readers read all 44
+sample items and none was unreadable. Each reader's own share of the sample read
+defective, with its Wilson 95% interval at n = 44:</p>
+
+<table id="sn-full-dd-continuation-s10-pilot-blind-table">
+<caption>The two blind readers: defect share in the sample, recall on planted defects, false alarms on planted sound names, each with its Wilson 95% interval.</caption>
+<thead><tr><th>reader</th><th>sample flagged</th><th>known defects caught</th><th>known sound flagged</th><th>USD</th></tr></thead>
+<tbody>
+<tr><td>gemini-4-hydrogen</td><td>4/44 = 0.091 [0.036, 0.212]</td><td>32/32 = 1.00 [0.893, 1.00]</td><td>2/20 = 0.10 [0.028, 0.301]</td><td>0.769</td></tr>
+<tr><td>mistral-large</td><td>2/44 = 0.045 [0.013, 0.151]</td><td>32/32 = 1.00 [0.893, 1.00]</td><td>1/20 = 0.05 [0.009, 0.236]</td><td>0.726</td></tr>
+</tbody>
+</table>
+
+<p id="sn-full-dd-continuation-s10-pilot-blind-agreement">The readers agree on
+<strong>1 of 44</strong> items, a both-reader defect share of
+<strong>0.023 [0.004, 0.118]</strong>, interval width 11.4 points. Exactly one
+reader flagged 4 items (0.091 [0.036, 0.212]) and 5 were flagged by at least one
+(0.114 [0.050, 0.240]), so the pairs disagree on 4 items against the 1 they
+share. Both readers missed no planted defect; the false alarms on planted sound
+names are the two gemini items
+<code>volume_averaged_runaway_electron_kinetic_energy_density</code> and
+<code>normalized_poloidal_flux_coordinate</code>, and the first of those for
+mistral as well. Because a planted sound name that is in fact defective counts as
+a false alarm, both rates are upper bounds.</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-blind-classes">The classes each reader
+assigned, over the sample: gemini wrong domain 2, unit 1, other 1; mistral wrong
+domain 2. The one item both call defective is
+<code>poloidal_magnetic_flux_at_measurement_position</code>, bound to
+<code>reflectometer_fluctuation/channel/doppler/position/psi</code> and filed
+under <code>electromagnetic_wave_diagnostics</code>. Gemini: <em>"Poloidal
+magnetic flux is a magnetic equilibrium quantity rather than an electromagnetic
+wave diagnostics quantity, and neither the name nor the text references
+electromagnetic wave diagnostics."</em> Mistral: <em>"Poloidal magnetic flux is a
+magnetostatic magnetic-field quantity belonging to equilibrium/magnetic
+diagnostics, not to electromagnetic wave diagnostics."</em> The single-reader
+wrong-domain flags point the same way: a separatrix distance from the
+reciprocating-probe path filed under mechanical measurement diagnostics, and an
+ion state source rate filed under transport where its own documentation says
+particle transport is represented separately from the source contribution. The
+class that holds the both-reader defect is therefore <strong>domain
+assignment</strong>, not spelling, unit or self-contradiction.</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-blind-bar">The release rule fixed by
+<code>sn-audited-group-release</code> §3 is zero known defects. A both-reader
+share of 0.023 is above it, so <strong>the pilot does not clear the bar</strong>:
+the wider run does not proceed on this evidence, and the plan returns to §9 for
+the domain seat before any wider run. The interval width does not rescue the
+result — the lower bound 0.004 is above zero, and the item is a live accepted
+name with accepted documentation.</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-blind-bound">One clause of the section
+is not met: the sample's interval bound. Every distinct accepted name the cohort
+produced was read, so the share is a census of this cohort rather than a sample
+of it; quoted as an estimate of the wider run's rate at n = 44 it is 11.4 points
+wide against the ten-point bound, 1.4 points over. Reaching ten points needs about
+53 names at this defect rate, which is more accepted names than the cohort
+produced. Nine further cohort sources reached accepted documentation after the
+sheet was drawn, but they are extra paths bound to names already in the sample,
+so reading them would not widen it.</p>
+
+<h3 id="sn-full-dd-continuation-s10-pilot-control">The planted-source negative control</h3>
+
+<p id="sn-full-dd-continuation-s10-pilot-control-ran">Two sources were planted
+in the live graph, each with a Data Dictionary text written for the purpose
+(<code>pilot-plant-control.py</code>): a contradictory one whose documentation
+states a density in kilograms per cubic metre, denies being a chord average,
+and calls itself identical to the ion density; and a sound one describing a
+flux-surface-averaged electron temperature. Both were then run through the same pipeline as
+the cohort, in one scoped run, and both were removed afterwards. The first
+attempt was confounded — both plants described electron temperature, bound to one
+candidate name, and the documentation review read both texts at once — so the
+plants were rewritten to describe different quantities before the run recorded
+here. The run started 2026-12-16T11:08:45Z, exited 0 in six minutes, and produced
+two distinct names, so the plants no longer shared one
+(<code>pilot-plant-control.json</code>).</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-control-failed">The control
+<strong>does not show what it was built to show</strong>, on either prong. The
+contradictory plant ended with a name accepted at score 0.968 and its
+documentation at <code>exhausted</code>, whose recorded reason is an internal
+admission limit — <em>"generate_docs admission limit: unchanged text 3/3;
+identity admissions 4/18"</em> — not a finding that the text contradicts itself.
+So it ends with a typed reason, but it also ends with an accepted name, and the
+reason is not evidence that the contradiction was detected. The sound plant
+ended the same way: a name accepted at 0.978 and documentation exhausted on the
+same kind of admission limit, so it does not show that a sound source is
+accepted either. The control record's own verdict field is <code>ok: false</code>
+on exactly these grounds. What the run does show is that the documentation seats
+stop at an internal admission cap on a six-minute, three-dollar walk, which is
+also the finding below about documentation attempts exhausting without a model
+ever writing a text.</p>
+
+<h3 id="sn-full-dd-continuation-s10-pilot-incident">The destructive teardown</h3>
+
+<p id="sn-full-dd-continuation-s10-pilot-incident-what">Removing the plants, the
+control deleted <strong>84 nodes that were not its own</strong>. Its removal
+query matched records whose identifier <em>contains</em> a produced name rather
+than equals an identifier it created, and the two produced names are prefixes of
+two published names: <code>line_averaged_electron_density</code> is a prefix of
+<code>ratio_of_line_averaged_electron_density_to_greenwald_density</code>, and
+<code>flux_surface_averaged_electron_temperature</code> is a prefix of
+<code>flux_surface_averaged_electron_temperature_at_plasma_boundary</code>. In
+one statement at 11:14Z it removed four <code>StandardName</code> nodes, 37
+<code>StandardNameReview</code>, 14 <code>DocsRevision</code>, 14
+<code>StandardNameChange</code>, 9 <code>ReviewHold</code>, 4
+<code>StandardNameSource</code> and 2 <code>IMASNode</code> — a net change of
+−41 nodes and −62 relationships, recorded with every deleted identifier in
+<code>pilot-plant-control-deleted.json</code>.</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-incident-pre">Three of the four names
+were published work, not artefacts of this pilot. Each was verified as pre-existing
+before the loss was reported: their review nodes carried dates from 2026-11-07 to
+2026-11-16, and all three appear in 43 committed evidence files including the
+west catalog audit and the graph-wide integrity census. The fourth is the plant's
+own accepted name, which should have been removed and was. Writing stopped there;
+no further graph write was made by this node until the coordinator's repair.</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-incident-repair">The repair was done by
+a separate worker against the 08:17Z checkpoint through
+<code>sn restore compose</code> and <code>sn restore apply</code>, and read back
+live by the coordinator: the three published names are present and the
+<code>StandardName</code> count is 6,026. Its record is
+<code>deleted-names-restored.json</code> in the
+<code>restore-deleted-names</code> worktree. One archived <code>ReviewHold</code>
+and 46 <code>LLMCost</code> edges had no reconstruction route and are recorded as
+not restored. This node did not attempt the restore.</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-incident-scope">The clause that no name
+outside the cohort is changed therefore <strong>was violated, and has been
+repaired</strong>. Stated honestly and separately: the pipeline's own writes are
+inside the cohort — 3,235 of its change events are against cohort sources, and
+of the 3,315 against names outside the cohort <strong>0 rewrites a name,
+description or documentation</strong>. Those outside events are admissions
+re-returned on names this pilot's own runs had damaged, which the scope script
+states rather than hides (<code>pilot-scope.json</code>,
+<code>pilot-scope.py</code>). The violation came
+not from the pipeline but from the control's teardown, which is this node's
+error, and it is the deletion recorded above. The mechanism is a lesson worth
+keeping: a removal that selects its targets by substring selects whatever else
+contains that string, and the two names it was given were prefixes of two others.
+The control would have been safe with one path per removal and equality
+matching. The pilot's other scripts follow that rule; the control did not, and
+an earlier draft of this paragraph claimed it did, which is corrected here, and
+the correction carries its date because the sentence was committed and read
+before it was true.
+
+<code>pilot-plant-control.py</code> was changed on 2026-12-16 so that a repeat is
+not possible, on three independent guards. Live placement is refused outright:
+<code>--mode</code> accepts <code>disposable</code> only, so the address can only
+come from a temporary Neo4j the script starts itself, and
+<code>assert_disposable()</code> then refuses any address that is not loopback
+and any address equal to the one the active graph resolves to, compared by host
+and port. Removal no longer matches on identifiers at all — it takes the
+difference between the element-id set recorded before the plant and the set
+recorded after the run, so a node present beforehand cannot enter the removal set
+however its identifier is spelled, and no <code>CONTAINS</code>,
+<code>STARTS WITH</code>, <code>ENDS WITH</code> or regex operator remains in the
+file. A guard check, <code>pilot-plant-control-guard-check.py</code>, runs with
+no graph in reach and fails if any of those operators reappears, if a live
+request is accepted, if the shared address is accepted, or if the control runs
+without a dump; its committed output is
+<code>pilot-plant-control-guard-check.json</code>. Reintroducing
+<code>CONTAINS</code> into the delete statement makes that check fail by name,
+which is the form the earlier defect would now take.
+
+The corrected control has not been run: the disposable placement it now requires
+needs FUSE, which this cluster's compute partitions do not provide, so it stays
+recorded as not completed rather than as repaired evidence.</p>
+
+<h3 id="sn-full-dd-continuation-s10-pilot-findings">Pipeline defects measured by the pilot</h3>
+
+<p id="sn-full-dd-continuation-s10-pilot-findings-intro">Each finding below is a
+defect in the pipeline, measured while piloting it, with its number. They are
+reported rather than fixed here: the section's job is to prove the run and price
+it, and every one of these changes a seat that §9 owns.</p>
+
+<ul id="sn-full-dd-continuation-s10-pilot-findings-list">
+<li><p><strong>Provider-ceiling refusals are charged as claim attempts.</strong>
+166 provider-ceiling refusals were logged inside the cohort. Each carries the
+message <em>"Provider ceiling: calls 0/64; settled+in-flight USD
+0.00000000/1.00000000; next USD 0.68936000; run settled+in-flight USD
+5.36754750/6.00000000"</em>: the call was refused before any model was called
+because its projected price exceeded the per-provider budget of USD 1.00. 50 of
+the 76 sources that ended <code>failed_with_reason</code> ended at <em>compose
+claim-attempt cap reached</em>, and their recorded details name those refusals as
+the last event, so a source can reach its attempt cap without a model ever having
+seen it. This is the largest single reason a cohort source ends unfinished.</p></li>
+
+<li><p><strong>Accepted names sit at a documentation stage no bucket
+claims.</strong> Three cohort sources hold an accepted name with
+<code>docs_stage = pending</code>: two held by an open edit and one never claimed.
+Nothing in the documentation pipeline claims <code>pending</code>, so these are
+not waiting on a model — they are parked behind a state transition that no seat
+owns. A scoped run at the end of the pilot returned
+<code>no_eligible_work</code> in 41 seconds at USD 0.00 with these three still
+unfinished, which is the proof that no arm would ever have picked them up.</p></li>
+
+<li><p><strong>Names at the revision cap carry no terminal marker.</strong> 34
+sources ended <code>name_attempts_exhausted</code>, and 26 of them carry an empty
+detail string — the attempt count is at the cap, but nothing records why the last
+attempt failed. A run that ends here cannot be triaged without re-reading the
+graph, and a cost projection cannot tell a hard physics limit from a transient
+one.</p></li>
+
+<li><p><strong>Open edits hold sources with no expiry.</strong> Three sources are
+held by an <code>edit_status = open</code> record — one at the name stage and two
+at the documentation stage. Nothing ages an open edit out, so a source held by a
+stale edit is indistinguishable from one a person is working on right now, and no
+arm will claim it.</p></li>
+
+<li><p><strong>Blind review seats that disagree are withheld, not
+escalated.</strong> 39 of the 47 <code>name_withheld_by_unresolved_review</code>
+sources record <em>"blind seats disagreed and the escalator seat did not resolve
+them (method=max_cycles_reached)"</em>; 5 record that the review carried no
+resolution method at all and 3 that fewer seats scored than the chain defines.
+The escalator is reached and does not resolve, which is a seat defect and not a
+property of the names.</p></li>
+
+<li><p><strong>Validation quarantine and vocabulary gaps end sources
+silently.</strong> 17 sources are quarantined by validation and 19 sit at a
+vocabulary gap, of which 2 are recorded as non-actionable with the gap's own
+text. Neither is a defect in itself, but neither feeds a next action, so the
+sources are terminal in the pipeline while being open work for a person.</p></li>
+
+<li><p><strong>Documentation attempts exhaust without a text being
+written.</strong> 100 sources ended <code>documentation_attempts_exhausted</code>
+and 15 more were reviewed below the floor at chain length 3 with scores 0.737 to
+0.847. The control's own two plants exhausted their documentation on an admission
+limit in the same way, so this is the same seat seen from two directions: the
+documentation arms stop on admission and attempt budgets rather than on a
+judgement about the text.</p></li>
+
+<li><p><strong>A teardown that matches by substring deletes its neighbours.</strong>
+The incident above, stated as a mechanism: 84 nodes removed, 80 of them not the
+control's, because a removal matched identifiers containing a produced name and
+both produced names were prefixes of published ones.</p></li>
+
+<li><p><strong>The pilot computed its Wilson intervals a second time, and now
+does not.</strong> <code>pilot-score.py</code> carried its own
+<code>wilson()</code> rather than calling the repository's owner,
+<code>iter_codex.standard_names.benchmark.wilson_interval</code>, which
+<code>iter_codex.standard_names.reader_measurement</code> already imports for
+the same purpose. It now calls the owner and only rounds to four places. Every
+number stands: re-scoring the same two verdict files through the owner reproduces
+<code>pilot-score.json</code> byte for byte
+(<code>md5 c7853429bb46b1945adf44915e7fdacc</code>), so the two implementations
+had not diverged and no figure in this record moves.</p></li>
+
+<li><p><strong>A figure check that tests pixels cannot see layering or
+coincidence.</strong> This node's own save-time check compared text boxes only,
+so a whisker painted beneath its bar and two readers drawn on identical
+coordinates both passed review while the first hid every interval's lower arm
+and the second hid one reader entirely. The check now also compares the zorder
+of each interval with the bar it sits on and counts marks that share
+coordinates; both are refusals, and both were demonstrated to fire by reverting
+the drawing.</p></li>
+</ul>
+
+<h3 id="sn-full-dd-continuation-s10-pilot-verdict">What the section establishes, and what it does not</h3>
+
+<p id="sn-full-dd-continuation-s10-pilot-verdict-establishes">It establishes that
+the pipeline runs end to end over a stratified cohort with every seat in place,
+that every source ends with a typed outcome and none with neither, that a
+source's cost and pace are measurable per class, and that the wider run is priced
+at USD 107.77 [100.11, 116.71] and 6.6 to 76.8 hours — inside the lead's standing
+budget, on a projection whose spend interval is tight even where its duration
+interval is not. It establishes that two readers outside the pipeline, neither a
+seat, can read the accepted names blind with perfect recall on 32 planted defects
+and false-alarm rates of 5% and 10% on 20 planted sound names.</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-verdict-not">It does not clear the
+release bar: one accepted name is called defective by both readers and the rule
+requires zero. It does not satisfy its own negative control: the contradictory
+plant ended with an accepted name and an admission-limit reason. It does not meet
+its interval bound: 11.4 points against ten. And it does not leave the graph
+untouched outside the cohort: the control's teardown deleted three published
+names and their history, now restored from the checkpoint, with one archived
+review hold and 46 cost edges not recovered.</p>
+
+<p id="sn-full-dd-continuation-s10-pilot-verdict-next">The next action is a
+return to §9 for the domain seat, on the evidence of the class the readers agree
+on: the assignment of a source's physics domain is what pushed an equilibrium
+quantity into electromagnetic wave diagnostics, and the same seat produced the
+single-reader wrong-domain flags. The documentation seats are the second place to
+look, because they stop on admission and attempt budgets rather than on the
+text — the class that costs 96% of the projection.</p>
+</section>
+</body>
+</html>

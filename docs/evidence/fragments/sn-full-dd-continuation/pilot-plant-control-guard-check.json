@@ -1,0 +1,37 @@
+{
+ "control": "evidence/fragments/sn-full-dd-continuation/pilot-plant-control.py",
+ "runs_with_no_graph": true,
+ "pattern_operators_found": {
+  "CONTAINS": 0,
+  "STARTS WITH": 0,
+  "ENDS WITH": 0,
+  "regex match": 0
+ },
+ "address_cases": {
+  "loopback_accepted": true,
+  "shared_address_refused": true,
+  "remote_address_refused": true
+ },
+ "cli_cases": {
+  "live_mode": {
+   "exit": 2,
+   "output": "usage: pilot-plant-control.py [-h] [--mode {disposable}] [--dump DUMP] --out\n                              OUT [--cost-limit COST_LIMIT]\n                              [--minutes MINUTES]\npilot-plant-control.py: error: argument --mode: invalid choice: 'live' (choose from disposable)"
+  },
+  "missing_dump": {
+   "exit": 1,
+   "output": "--mode disposable needs --dump"
+  }
+ },
+ "checks": {
+  "no_CONTAINS_operator": true,
+  "no_STARTS_WITH_operator": true,
+  "no_ENDS_WITH_operator": true,
+  "no_regex_match_operator": true,
+  "loopback_accepted": true,
+  "shared_address_refused": true,
+  "remote_address_refused": true,
+  "live_mode_refused": true,
+  "missing_dump_refused": true
+ },
+ "ok": true
+}

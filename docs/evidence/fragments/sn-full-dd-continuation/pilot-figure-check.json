@@ -1,0 +1,36 @@
+{
+  "script": "pilot-figure.py",
+  "run_at": "2026-12-16T12:49Z",
+  "svg": "docs/figures/sn-full-dd-continuation/sn-full-dd-continuation-s10/pilot.svg",
+  "png_rendered_for_inspection": "/tmp/sn-full-dd-continuation-s10/pilot.png",
+  "check": {
+    "texts_checked": 101,
+    "direct_labels": 33,
+    "outside_canvas": 0,
+    "overlapping_labels": 0,
+    "intervals_below_bar": 0,
+    "coincident_marks": 0,
+    "canvas_px": "1400x720"
+  },
+  "canvas_declared": "35.56 x 18.29 cm",
+  "check_covers": "every text artist in the figure, tick labels included; comparing only the caller's annotations let two reader names run together on one axis",
+  "inspected": "the rendered PNG was read at full size after the check passed; all four panels, their labels and their legends are legible",
+  "layout_defects_found_by_inspection_and_fixed": [
+    "panel a's fifteen rows sat 15 px apart under 11 pt labels and touched; the top row now takes a larger share of the canvas height",
+    "the auto tick locator kept a tick past the last limit in panels b and d and its label fell off the canvas; ticks are placed inside the limits",
+    "panel d's 'duration interval ends' label was drawn at 11 pt in the population grey, 3.1:1 on white; it is now 14 pt in near-black (#2b2b2b, about 14.6:1), the house size for a direct label, because it is the only thing naming what the dotted lines mark"
+  ],
+  "structural_checks": {
+    "why": "two defects passed a text-only check: panel b's whiskers were drawn beneath the bars that hide them, and panel c's two readers share identical coordinates on the recall row, so the later mark covered the earlier. Both are invisible to a pixel comparison of text boxes.",
+    "interval_above_bar": "each panel b whisker is drawn at zorder 6 against the bars' 3, so its lower arm shows over the bar it lies inside",
+    "reader_marks_dodged": "each reader is offset 0.17 of a row from the row centre, so two readers with the same share show as two marks; both readers caught 32 of 32 planted defects and the caption says so",
+    "reverted_zorder_refused": "with the whiskers returned to zorder 2 the check refuses: 'intervals drawn below the bar they sit on 10'",
+    "reverted_dodge_refused": "with both readers at the row centre the check refuses: 'coincident marks 1'"
+  },
+  "render_stable": {
+    "note": "a fixed svg.hashsalt and metadata {'Date': None} make the artifact byte-stable",
+    "md5": "66a9895c3c5a4f69b6c03e68ec193e93",
+    "second_render_identical": true
+  },
+  "environment": "MPLCONFIGDIR set because the worker fence mounts ~/.config read-only, so the data-ink sheet cannot be loaded and the module falls back to its in-file rcParams block"
+}
