@@ -482,7 +482,10 @@ def _move_documentation_lifecycle(
             "SET name.docs_stage = 'pending', "
             "    name.docs_chain_length = 3, "
             "    name.docs_generated_at = null, "
-            "    name.edit_status = null",
+            "    name.edit_status = null, "
+            "    name.generate_docs_count = 4, "
+            "    name.review_docs_count = 2, "
+            "    name.refine_docs_count = 1",
             old=OLD,
         ).consume()
         session.run(
@@ -528,6 +531,12 @@ def test_reversal_keeps_documentation_lifecycle_moved_after_the_fold(
     )
     assert kept[("retired name", "edit_status")]["kept"] is None
     assert kept[("retired name", "docs_chain_length")]["kept"] == 3
+    for field, value in (
+        ("generate_docs_count", 4),
+        ("review_docs_count", 2),
+        ("refine_docs_count", 1),
+    ):
+        assert kept[("retired name", field)]["kept"] == value, field
     assert kept[("surviving name", "docs_stage")]["kept"] == "pending"
     assert "docs_stage" not in preview["mutation_plan"]["retired_name"]["set"]
     assert "edit_status" not in preview["mutation_plan"]["retired_name"]["set"]
@@ -542,6 +551,9 @@ def test_reversal_keeps_documentation_lifecycle_moved_after_the_fold(
     assert after["old"]["docs_stage"] == "pending"
     assert "edit_status" not in after["old"]
     assert after["old"]["docs_chain_length"] == 3
+    assert after["old"]["generate_docs_count"] == 4
+    assert after["old"]["review_docs_count"] == 2
+    assert after["old"]["refine_docs_count"] == 1
     assert after["target"]["docs_stage"] == "pending"
     assert _digest(after["old"]) == _digest(before["old"])
     assert _digest(after["target"]) == _digest(before["target"])
@@ -736,4 +748,4 @@ def test_reversal_refuses_a_source_no_live_name_holds(
     # so assert only that the source is named.
     assert "dd:wall/ggd/density" in result["reason"]
     assert _state(endpoint) == state_before
-    assert _state(endpoint) == state_before
+    assert _holders(endpoint) == {None}
