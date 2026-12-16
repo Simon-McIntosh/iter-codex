@@ -1,0 +1,65 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_site_count": 1,
+  "call_sites": [
+    "iter_codex/cli/sn.py:7844"
+  ],
+  "completed_at": "2026-12-16T02:17:50.909Z",
+  "control_check": "The declared control \u2014 the three new derived-fold cases run against the unchanged base implementation, edit.py being identical between 123ae6067 and e027032f8 \u2014 reddened: test_derived_fold_preview_applies_with_absent_source_paths[missing_paths0/1/2] failed with the retired and surviving text digest RuntimeError in base-extracted-graph.log.",
+  "dimension_owners": {
+    "durability": "worker",
+    "evidence": "worker",
+    "fit": "worker",
+    "goal_fidelity": "worker",
+    "reuse": "worker",
+    "scope_discipline": "worker"
+  },
+  "dispatched_at": "2026-12-16T02:04:35Z",
+  "findings": [
+    {
+      "file": "iter_codex/standard_names/edit.py",
+      "line": "3840",
+      "severity": "non-blocking",
+      "text": "non-blocking: the dry-run branch prints the pre-fold digest but never simulates the post state, so a different lossy restore would still pass the dry run and fail the apply; this repair removes the observed cause but not the class."
+    }
+  ],
+  "gate_log": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T020149556287-review-of-reverse-fold-dry-run-agrees-with-apply-902964df12f0/gate-rerun-graph.log",
+  "gate_rerun": "uv run --no-sync pytest -p no:cacheprovider -m graph /home/ITER/mcintos/Code/.reckon-worktrees/imas-codex-c994bf55fb01/8e9b786c-8f70-45d3-84a7-c3ef3b0fb3f3/review-of-reverse-fold-dry-run-agrees-with-apply-902964df12f0/tests/standard_names/test_fold_reversal.py at 902964df12f04216b58467e0cf78b7c138bd694b: passed \u2014 10 passed, 2 warnings in 30.50s, EXIT=0 (log gate-rerun-graph.log in this review's run directory).",
+  "item_verdicts": {
+    "call_sites": "verified 1 production call site",
+    "diff": "Read both commits from 123ae6067 to 902964df1; two paths changed, a 2-line 'or []' removal in edit.py and a 45-line parametrized test.",
+    "done_when": "The done_when names a regression test that fails on base and passes on head, the graph and default-marker guards, and the differing field per pair with four dry-run outputs; the manifest records all of these at manifest.md:22,23,26.",
+    "goal": "The node goal is that the dry run and the apply of 'sn reverse-fold' agree; iter_codex/standard_names/edit.py:3912 now writes the recorded source_paths value unchanged, so the postflight digest at edit.py:4213 matches and the apply no longer rolls back.",
+    "manifest": "Read manifest.md; lines 22-25 record baseline_suite 3 failed / 7 passed (EXIT=1) at e027032f8 and after_suite 10 passed (EXIT=0) at 902964df1, with the logs named.",
+    "write_paths": "The node declared no exclusive write path; the diff touches iter_codex/standard_names/edit.py and tests/standard_names/test_fold_reversal.py, both mergeable source or test files inside the repository."
+  },
+  "justifications": {
+    "durability": "tests/standard_names/test_fold_reversal.py:331 asserts the restored source_paths equals the pre-fold value read from the graph, which fails on the base arm's 'or []' write (base-extracted-graph.log).",
+    "evidence": "The manifest's baseline_suite and after_suite arms at manifest.md:22-23 name the exact command and logs, and the head dry-run outputs are recorded at manifest.md:26.",
+    "fit": "The two edits at edit.py:3912 and edit.py:3924 follow the surrounding pass-the-recorded-value idiom and introduce no plan, sprint or ticket name.",
+    "goal_fidelity": "edit.py:3912 and edit.py:3924 now restore the recorded source_paths verbatim, so the postflight at edit.py:4213 agrees with the pre-fold digest the dry run prints at edit.py:3854.",
+    "reuse": "The change extends the reverse_fold restore path in iter_codex/standard_names/edit.py and adds no new mechanism; a search of iter_codex/standard_names for a fold-restoration helper found only this owner.",
+    "scope_discipline": "The diff changes only iter_codex/standard_names/edit.py and tests/standard_names/test_fold_reversal.py, with no exclusive path and nothing the goal does not imply."
+  },
+  "project": "imas-codex",
+  "raw_text": "VERDICT goal: the node goal is that the dry run and the apply of `sn reverse-fold` agree; iter_codex/standard_names/edit.py:3912 now writes the recorded source_paths value unchanged, so the postflight digest at edit.py:4213 matches and the apply no longer rolls back.\nVERDICT done_when: the done_when names a regression test that fails on base and passes on head, the graph and default-marker guards, and the differing field per pair with four dry-run outputs; the manifest records all of these at manifest.md:22,23,26.\nVERDICT write_paths: the node declared no exclusive write path; the diff touches iter_codex/standard_names/edit.py and tests/standard_names/test_fold_reversal.py, both mergeable source or test files inside the repository.\nVERDICT manifest: read manifest.md; lines 22-25 record baseline_suite 3 failed / 7 passed (EXIT=1) at e027032f8 and after_suite 10 passed (EXIT=0) at 902964df1, with the logs named.\nVERDICT diff: read both commits from 123ae6067 to 902964df1; two paths changed, a 2-line `or []` removal in edit.py and a 45-line parametrized test.\nCALL_SITES: iter_codex/cli/sn.py:7844\nSCORE goal_fidelity: 18\nJUSTIFICATION goal_fidelity: edit.py:3912 and edit.py:3924 now restore the recorded source_paths verbatim, so the postflight at edit.py:4213 agrees with the pre-fold digest the dry run prints at edit.py:3854.\nOWNER goal_fidelity: worker\nSCORE evidence: 19\nJUSTIFICATION evidence: the manifest's baseline_suite and after_suite arms at manifest.md:22-23 name the exact command and logs, and the head dry-run outputs are recorded at manifest.md:26.\nOWNER evidence: worker\nSCORE scope_discipline: 20\nJUSTIFICATION scope_discipline: the diff changes only iter_codex/standard_names/edit.py and tests/standard_names/test_fold_reversal.py, with no exclusive path and nothing the goal does not imply.\nOWNER scope_discipline: worker\nSCORE durability: 18\nJUSTIFICATION durability: tests/standard_names/test_fold_reversal.py:331 asserts the restored source_paths equals the pre-fold value read from the graph, which fails on the base arm's `or []` write (base-extracted-graph.log).\nOWNER durability: worker\nSCORE fit: 19\nJUSTIFICATION fit: the two edits at edit.py:3912 and edit.py:3924 follow the surrounding pass-the-recorded-value idiom and introduce no plan, sprint or ticket name.\nOWNER fit: worker\nSCORE reuse: 20\nJUSTIFICATION reuse: the change extends the reverse_fold restore path in iter_codex/standard_names/edit.py and adds no new mechanism; a search of iter_codex/standard_names for a fold-restoration helper found only this owner.\nOWNER reuse: worker\nFINDING iter_codex/standard_names/edit.py:3840 non-blocking: the dry-run branch prints the pre-fold digest but never simulates the post state, so a different lossy restore would still pass the dry run and fail the apply; this repair removes the observed cause but not the class.\nREDERIVED: The manifest claims baseline_suite.failure_count 3 and after_suite.failure_count 0; re-derived from the reviewed run's own logs as 3 failed / 7 passed (EXIT=1) in base-extracted-graph.log and 10 passed (EXIT=0) in head-graph.log.\nGATE_RERUN: uv run --no-sync pytest -p no:cacheprovider -m graph tests/standard_names/test_fold_reversal.py at 902964df12f04216b58467e0cf78b7c138bd694b: passed \u2014 10 passed, 2 warnings in 30.50s, EXIT=0.\nCONTROL_CHECK: the declared control, the three new derived-fold cases run against the unchanged base implementation: reddened \u2014 missing_paths0/1/2 failed with the retired and surviving text digest RuntimeError in base-extracted-graph.log.",
+  "rederived_number": "The manifest claims baseline_suite.failure_count 3 and after_suite.failure_count 0; re-derived from the reviewed run's own logs as 3 failed / 7 passed (EXIT=1) in base-extracted-graph.log and 10 passed (EXIT=0) in head-graph.log.",
+  "review_run_id": "r-20261216T020149556287-review-of-reverse-fold-dry-run-agrees-with-apply-902964df12f0",
+  "reviewed_base_sha": "123ae60672abad30293deec09d223f28ffe8a176",
+  "reviewed_head_sha": "902964df12f04216b58467e0cf78b7c138bd694b",
+  "reviewed_run_id": "r-20261216T014230108888-reverse-fold-dry-run-agrees-with-apply",
+  "rubric": "landed",
+  "scores": {
+    "durability": 18,
+    "evidence": 19,
+    "fit": 19,
+    "goal_fidelity": 18,
+    "reuse": 20,
+    "scope_discipline": 20
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T02:18:01.755699+00:00",
+  "total": 114
+}
