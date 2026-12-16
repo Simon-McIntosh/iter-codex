@@ -1289,6 +1289,12 @@ def write_html(payload: dict, path: Path) -> None:
         for reader in ("chat", "whole"):
             reread = measured[arm]["paired_reread_to_after"][reader]
             recorded = measured[arm]["paired_recorded_to_after"][reader]
+            against_recorded = (
+                f"against the recorded before, paired {recorded['difference']} "
+                f"{recorded['bootstrap_95']}"
+                if recorded.get("pairs")
+                else "this arm has no earlier recorded reading to pair against"
+            )
             lines.append(
                 f"<li>{arm} / {reader}: reread "
                 f"{measured[arm]['before_reread'][reader]['flagged']} of "
@@ -1296,9 +1302,7 @@ def write_html(payload: dict, path: Path) -> None:
                 f"{measured[arm]['after'][reader]['flagged']} of "
                 f"{measured[arm]['after'][reader]['names']}; "
                 f"paired over both readings {reread.get('difference')} "
-                f"{reread.get('bootstrap_95')}; against the recorded before, "
-                f"paired {recorded.get('difference')} "
-                f"{recorded.get('bootstrap_95')}</li>"
+                f"{reread.get('bootstrap_95')}; {against_recorded}</li>"
             )
     control_rows = []
     for entry in payload["control_cleared"]:
