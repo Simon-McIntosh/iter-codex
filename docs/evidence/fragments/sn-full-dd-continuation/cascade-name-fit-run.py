@@ -3,7 +3,7 @@
 The name route decides with the calibrated name score (``score_kind:
 logistic``): an item is accepted when no check failed and the score is at or
 above the route's cutoff. This runner produces that score for every labelled
-name by calling the production judging path (``cascade._name_judgment``), so
+name by calling the production judging and scoring functions, so
 the quantity measured is the quantity the route applies, at the check taxonomy
 and naming rules the tree holds.
 
@@ -232,6 +232,36 @@ def _append(path: Path, row: dict) -> None:
         stream.flush()
 
 
+async def observe(item: Mapping, model: str) -> tuple[float, list[str], float]:
+    """Collect scores for fitting without deciding on an unmeasured bar.
+
+    Production routing refuses a stale calibration. Fitting needs the raw
+    observations that precede that decision, using the same semantic reader
+    and logistic as production. The check failures are diagnostic only; the
+    whole-rule reader's veto is the name route's independent refusal.
+    """
+    from iter_codex.standard_names.review.jev_review import review_names
+
+    result = await review_names([item], model=model)
+    if not result.items or not result.items[0].get("answered"):
+        raise ValueError("no usable judgment for name review")
+    judgment = result.items[0]
+    cost = float(result.cost)
+    failed = []
+    if cascade.name_semantic_reader() != "incumbent":
+        probability, reader_cost, stamp = await asyncio.to_thread(
+            cascade.whole_rule_semantic, item
+        )
+        cost += reader_cost
+        judgment = cascade.apply_semantic_break_probability(judgment, probability)
+        if cascade.reader_refuses(probability, stamp["threshold"]):
+            failed.append(cascade.READER_REFUSAL_CHECK)
+    score = cascade.score_name_review(judgment)
+    if score is None:
+        raise ValueError("no complete name score to fit")
+    return score, failed, cost
+
+
 async def _judge(
     entries: list[dict], model: str, receipts: Path, concurrency: int
 ) -> None:
@@ -249,15 +279,11 @@ async def _judge(
         async with semaphore:
             start = time.monotonic()
             try:
-                route, _answers, cost = await cascade._name_judgment(
-                    entry["item"], model
-                )
+                score, failed, cost = await observe(entry["item"], model)
                 return {
                     "key": entry["key"],
-                    "probability": route.probability,
-                    "selected_score": route.selected_score,
-                    "failed_checks": list(route.failed_checks),
-                    "route": route.route,
+                    "selected_score": score,
+                    "failed_checks": failed,
                     "cost_usd": float(cost),
                     "latency_s": round(time.monotonic() - start, 3),
                 }
