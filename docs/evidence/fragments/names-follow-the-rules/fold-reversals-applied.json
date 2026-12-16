@@ -1,13 +1,20 @@
 {
   "record": "live-fold-reversal-attempts",
-  "status": "blocked_pending_ruling_scope_clarification",
-  "reason": "The live plan and input record say all pairs lack individual lead rulings and pairs without a recorded ruling stay folded; the dispatch authorizes reversing all 16. No graph writes were made while this conflicts.",
+  "status": "in_progress",
+  "reason": "The lead's recorded answer authorizes reversing all sixteen pairs before individual quantity rulings.",
+  "scope_ruling": {
+    "date": "2026-12-15",
+    "text": "Revert the 16 now, then you rule",
+    "clarified_by": "coordinator",
+    "application_order": "reverse all sixteen first; decide one quantity or two on each reverted pair afterwards"
+  },
   "counts": {
     "pairs": 16,
     "dry_run_reversible": 11,
     "dry_run_refused": 5,
-    "applied": 0,
-    "awaiting_scope_clarification": 11
+    "applied": 1,
+    "refused": 5,
+    "pending": 10
   },
   "pairs": [
     {
@@ -18,8 +25,29 @@
         "exit_code": 0,
         "output": "would restore electron_diffusion_coefficient at name_stage=accepted (fold change sn-change:267e15c3-081b-49f8-b4a6-d43d1331bf13)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set source_paths\n  source dd:edge_transport/model/ggd/electrons/particles/d/values: drop effective_electron_diffusivity, bind electron_diffusion_coefficient\n  source dd:plasma_transport/model/ggd/electrons/particles/d/values: drop effective_electron_diffusivity, bind electron_diffusion_coefficient\n  backing edge_transport/model/ggd/electrons/particles/d/values: drop projections to effective_electron_diffusivity, bind electron_diffusion_coefficient\n  backing plasma_transport/model/ggd/electrons/particles/d/values: drop projections to effective_electron_diffusivity, bind electron_diffusion_coefficient\n  close lineage effective_electron_diffusivity -[:REFINED_FROM]-> electron_diffusion_coefficient\n  record change unfold_identity effective_electron_diffusivity -> electron_diffusion_coefficient\n  pre-fold text digest: retired 28ace54cc800, surviving c9e576076ea5"
       },
-      "application": "not_run_pending_scope_clarification",
-      "read_back": "not_performed_pending_scope_clarification"
+      "application": {
+        "exit_code": 0,
+        "output": "restored electron_diffusion_coefficient at name_stage=accepted (fold change sn-change:267e15c3-081b-49f8-b4a6-d43d1331bf13)\n  retired name: set name_stage, source_paths\n  retired name: remove superseded_from_stage\n  surviving name: set source_paths\n  source dd:edge_transport/model/ggd/electrons/particles/d/values: drop effective_electron_diffusivity, bind electron_diffusion_coefficient\n  source dd:plasma_transport/model/ggd/electrons/particles/d/values: drop effective_electron_diffusivity, bind electron_diffusion_coefficient\n  backing edge_transport/model/ggd/electrons/particles/d/values: drop projections to effective_electron_diffusivity, bind electron_diffusion_coefficient\n  backing plasma_transport/model/ggd/electrons/particles/d/values: drop projections to effective_electron_diffusivity, bind electron_diffusion_coefficient\n  close lineage effective_electron_diffusivity -[:REFINED_FROM]-> electron_diffusion_coefficient\n  record change unfold_identity effective_electron_diffusivity -> electron_diffusion_coefficient\n  pre-fold text digest: retired 28ace54cc800, surviving c9e576076ea5\n  reversal change: sn-change:831d3eca-7453-44fa-b143-689dfd6c9855",
+        "change_id": "sn-change:831d3eca-7453-44fa-b143-689dfd6c9855",
+        "reason": "An independent third reader separated this pair and the lead ruled on 2026-12-15 that it be reverted and put to the lead"
+      },
+      "read_back": {
+        "old_name_stage": "accepted",
+        "old_superseded_from_stage": null,
+        "old_sources": [
+          "dd:edge_transport/model/ggd/electrons/particles/d/values",
+          "dd:plasma_transport/model/ggd/electrons/particles/d/values"
+        ],
+        "survivor_name_stage": "accepted",
+        "survivor_sources": [
+          "dd:core_transport/model/profiles_1d/electrons/particles/d",
+          "derived:effective_electron_diffusivity"
+        ],
+        "lineage_edges": 0,
+        "reversal_change_count": 1,
+        "reversal_change_id": "sn-change:831d3eca-7453-44fa-b143-689dfd6c9855",
+        "recorded_reason": "An independent third reader separated this pair and the lead ruled on 2026-12-15 that it be reverted and put to the lead"
+      }
     },
     {
       "series": 2,
