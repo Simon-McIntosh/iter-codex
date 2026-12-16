@@ -207,3 +207,23 @@ async def test_a_refit_observes_scores_while_a_stale_route_refuses(monkeypatch):
     assert score == 0.8
     assert failed == [cascade.READER_REFUSAL_CHECK]
     assert cost == 0.375
+
+
+def test_fitting_spend_counts_every_receipt_for_a_repeated_identity(
+    tmp_path, monkeypatch
+):
+    path = MEASUREMENT.with_name("cascade-name-fit-run.py")
+    spec = importlib.util.spec_from_file_location("name_spend_fitter", path)
+    module = importlib.util.module_from_spec(spec)
+    monkeypatch.setitem(sys.modules, spec.name, module)
+    spec.loader.exec_module(module)
+    receipts = tmp_path / "readings.jsonl"
+    receipts.write_text(
+        "\n".join(
+            json.dumps({"key": "base:electron_temperature", "cost_usd": cost})
+            for cost in (0.25, 0.5)
+        )
+        + "\n"
+    )
+    assert len(module._load(receipts)) == 1
+    assert module._spend(receipts) == pytest.approx(0.75)

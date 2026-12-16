@@ -232,6 +232,13 @@ def _append(path: Path, row: dict) -> None:
         stream.flush()
 
 
+def _spend(path: Path) -> float:
+    """Count every paid observation, including repeated identity keys."""
+    if not path.exists():
+        return 0.0
+    return sum(json.loads(line)["cost_usd"] for line in path.read_text().splitlines())
+
+
 async def observe(item: Mapping, model: str) -> tuple[float, list[str], float]:
     """Collect scores for fitting without deciding on an unmeasured bar.
 
@@ -267,7 +274,7 @@ async def _judge(
 ) -> None:
     existing = _load(receipts)
     pending = [entry for entry in entries if entry["key"] not in existing]
-    booked = sum(row["cost_usd"] for row in existing.values())
+    booked = _spend(receipts)
     print(f"{len(pending)} pending, booked USD {booked:.6f}", flush=True)
     if not pending:
         return
@@ -460,7 +467,17 @@ def main() -> None:
     parser.add_argument("--out", type=Path, default=RESULTS)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--max-exclusions", type=int, default=5)
+    parser.add_argument("--refresh-spend", action="store_true")
     args = parser.parse_args()
+
+    if args.refresh_spend:
+        result = json.loads(args.out.read_text())
+        result["cost_usd"] = round(
+            _spend(args.receipts) + _spend(args.planted_receipts), 9
+        )
+        args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False))
+        print(json.dumps({"cost_usd": result["cost_usd"]}))
+        return
 
     from iter_codex.standard_names.name_reading import whole_rule_question
     from iter_codex.standard_names.seat_fitting import isolate_population
@@ -531,7 +548,7 @@ def main() -> None:
             "cutoff maximising balanced accuracy of the production accept "
             "predicate on the calibration split; ties break to the higher cutoff"
         ),
-        "cost_usd": round(sum(row["cost_usd"] for row in receipts.values()), 9),
+        "cost_usd": round(_spend(args.receipts), 9),
         "errors": sorted(key for key, row in receipts.items() if row.get("error"))[:40],
     }
 
@@ -588,7 +605,7 @@ def main() -> None:
             "defect_arm_interval": wilson(defect_accepts, units) if units else None,
         }
         result["cost_usd"] = round(
-            sum(row["cost_usd"] for row in {**receipts, **planted_receipts}.values()), 9
+            _spend(args.receipts) + _spend(args.planted_receipts), 9
         )
 
     args.out.write_text(json.dumps(result, indent=1, ensure_ascii=False))
