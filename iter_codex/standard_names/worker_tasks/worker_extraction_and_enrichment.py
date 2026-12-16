@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import re as _re
 from collections.abc import Callable, Sequence
@@ -17,120 +16,6 @@ logger = logging.getLogger(__name__)
 if TYPE_CHECKING:
     from iter_codex.standard_names.budget import BudgetLease, BudgetManager
     from iter_codex.standard_names.state import StandardNameBuildState
-
-
-#: The skip reason a source gets when its own text is read as contradictory.
-CONTRADICTION_SKIP_REASON = "source_text_contradicts_itself"
-
-
-async def _refuse_contradicted_sources(
-    batches: list,
-    *,
-    write_side_effects: bool,
-    wlog: Any,
-) -> list:
-    """Drop DD sources whose own text contradicts itself, before composition.
-
-    The seat reads one source's declared unit against the units and quantities
-    its description and documentation state. A source at or above the fitted
-    bar is removed from its batch and recorded with a typed reason, so no name
-    is composed, reviewed or accepted from it.
-
-    Texts are read once per (IDS, description, documentation, unit), because
-    one Data Dictionary phrase carries many nodes: the seat judges the text,
-    and the same text at the same IDS is the same question. The screen bounds
-    the cost at the point where the text stops existing — a source with no
-    description and no documentation has nothing to contradict — so every
-    contradiction the seat can read is one it is shown.
-    """
-    from iter_codex.standard_names import source_contradiction as sc
-
-    unique: dict[tuple[str, str, str, str], list[dict]] = {}
-    for batch in batches:
-        for item in batch.items:
-            description = str(item.get("description") or "")
-            documentation = str(item.get("documentation") or "")
-            if not sc.screen(description, documentation, item.get("unit")):
-                continue
-            path = str(item.get("path") or "")
-            ids = path.split("/", 1)[0] if path else ""
-            unit = str(item.get("unit") or "")
-            unique.setdefault((ids, description, documentation, unit), []).append(item)
-
-    if not unique:
-        return batches
-
-    states = [
-        {
-            "path": items[0].get("path") or "",
-            "description": key[1],
-            "documentation": key[2],
-            "unit": key[3],
-        }
-        for key, items in unique.items()
-    ]
-    decisions, cost = await sc.decide_source_texts(states)
-    refused_by_key = {
-        key: decision
-        for key, decision in zip(unique, decisions, strict=True)
-        if decision.contradictory
-    }
-    if not refused_by_key:
-        wlog.info(
-            "Source-text seat read %d distinct texts (%.4f USD): none refused",
-            len(states),
-            cost,
-        )
-        return batches
-
-    skip_records: list[dict] = []
-    kept: list = []
-    for batch in batches:
-        remaining = []
-        for item in batch.items:
-            path = str(item.get("path") or "")
-            description = str(item.get("description") or "")
-            documentation = str(item.get("documentation") or "")
-            ids = path.split("/", 1)[0] if path else ""
-            key = (ids, description, documentation, str(item.get("unit") or ""))
-            decision = refused_by_key.get(key)
-            if decision is None:
-                remaining.append(item)
-                continue
-            skip_records.append(
-                {
-                    "source_type": "dd",
-                    "source_id": path,
-                    "skip_reason": CONTRADICTION_SKIP_REASON,
-                    "skip_reason_detail": (
-                        f"the source's own text contradicts itself "
-                        f"(probability {decision.probability:.3f} at the fitted bar)"
-                    ),
-                    "description": description,
-                    "status": "skipped",
-                }
-            )
-        if remaining:
-            batch.items = remaining
-            kept.append(batch)
-    if write_side_effects and skip_records:
-        from iter_codex.standard_names.graph_store.graph_foundation import (
-            get_services,
-        )
-        from iter_codex.standard_names.graph_store.graph_source_bindings import (
-            write_skipped_sources,
-        )
-
-        written = await asyncio.to_thread(
-            write_skipped_sources, skip_records, services=get_services()
-        )
-        wlog.info("Refused %d contradicted DD sources", written)
-    else:
-        wlog.info(
-            "Refused %d contradicted DD sources (not written: dry run)",
-            len(skip_records),
-        )
-    return kept
 
 
 async def extract_worker(
@@ -249,10 +134,6 @@ async def extract_worker(
         return batches
 
     batches = await _worker_dependency("asyncio").to_thread(_run)
-    if state.source == "dd" and batches:
-        batches = await _refuse_contradicted_sources(
-            batches, write_side_effects=not state.dry_run, wlog=wlog
-        )
     if state.force:
         use_rich = False
 

@@ -21,9 +21,7 @@ import pytest
 from iter_codex import settings
 from iter_codex.standard_names import source_contradiction as sc
 from iter_codex.standard_names.name_reading import SeatCalibrationMismatch
-from iter_codex.standard_names.worker_tasks import (
-    worker_extraction_and_enrichment as we,
-)
+from iter_codex.standard_names.worker_tasks import worker_compose_batches
 
 _REPO = Path(__file__).resolve().parents[2]
 _FIT = (
@@ -145,25 +143,29 @@ def test_a_text_that_names_no_unit_is_still_sent_to_the_seat():
     )
 
 
-class _Batch:
-    def __init__(self, items):
-        self.items = list(items)
+def _dd_text(path, description, documentation, unit):
+    return {
+        "path": path,
+        "description": description,
+        "documentation": documentation,
+        "unit": unit,
+    }
 
 
-class _Log:
-    def __init__(self):
-        self.lines = []
-
-    def info(self, message, *args):
-        self.lines.append(message % args if args else message)
-
-
-def _item(path, description, unit):
-    return {"path": path, "description": description, "unit": unit}
+def _claim(path, description, source_type="dd", claim_token="tok"):
+    return {
+        "id": f"{source_type}:{path}",
+        "source_id": path,
+        "source_type": source_type,
+        "description": description,
+        "claim_token": claim_token,
+    }
 
 
-def _fake_read(contradictory_descriptions: set[str]):
+def _fake_read(contradictory_descriptions: set[str], calls: list | None = None):
     async def read(states):
+        if calls is not None:
+            calls.extend(states)
         decisions = [
             sc.SourceTextDecision(
                 source_id=state["path"],
@@ -181,49 +183,113 @@ def _fake_read(contradictory_descriptions: set[str]):
     return read
 
 
-def test_a_contradicted_source_leaves_its_batch_with_a_typed_reason(monkeypatch):
-    bad = "Time of the sample in milliseconds."
-    good = "Time of the sample in seconds."
-    monkeypatch.setattr(sc, "decide_source_texts", _fake_read({bad}))
-    batches = [
-        _Batch(
-            [
-                _item("test/position/time", bad, "s"),
-                _item("test/position/time_ok", good, "s"),
-            ]
-        )
-    ]
-    kept = asyncio.run(
-        we._refuse_contradicted_sources(batches, write_side_effects=False, wlog=_Log())
+def _generate_name_spec():
+    """The spec the pool orchestrator builds for generate_name, unmodified."""
+    from iter_codex.standard_names import loop
+
+    specs = loop._build_pool_specs(object(), asyncio.Event())
+    return next(spec for spec in specs if spec.name == "generate_name")
+
+
+@pytest.fixture
+def _gate_boundaries(monkeypatch):
+    """Stand in for the three things outside this process: graph, seat, composer."""
+    from iter_codex.standard_names.graph_store import (
+        graph_foundation,
+        graph_source_bindings,
     )
-    assert [item["path"] for batch in kept for item in batch.items] == [
-        "test/position/time_ok"
-    ]
+    from iter_codex.standard_names.worker_tasks import worker_compose_batches
 
-
-def test_the_refusal_is_reported_before_anything_is_written(monkeypatch):
-    """A dry run keeps the typed reason in the log and writes no skip record."""
+    record = {"texts": {}, "skipped": [], "composed": None, "read": []}
     bad = "Time of the sample in milliseconds."
-    monkeypatch.setattr(sc, "decide_source_texts", _fake_read({bad}))
-    calls = []
 
-    def refuse_to_write(records, services=None):
-        calls.append(records)
+    monkeypatch.setattr(graph_foundation, "get_services", lambda **_: object())
+    monkeypatch.setattr(
+        graph_source_bindings,
+        "read_dd_source_texts",
+        lambda paths, *, services: {
+            path: record["texts"][path] for path in paths if path in record["texts"]
+        },
+    )
+
+    def _write_skipped(records, *, services):
+        record["skipped"].extend(records)
         return len(records)
 
-    monkeypatch.setattr(
-        "iter_codex.standard_names.worker_tasks.worker_extraction_and_enrichment.write_skipped_sources",
-        refuse_to_write,
-        raising=False,
-    )
-    log = _Log()
-    asyncio.run(
-        we._refuse_contradicted_sources(
-            [_Batch([_item("test/position/time", bad, "s")])],
-            write_side_effects=False,
-            wlog=log,
+    monkeypatch.setattr(graph_source_bindings, "write_skipped_sources", _write_skipped)
+    monkeypatch.setattr(sc, "decide_source_texts", _fake_read({bad}, record["read"]))
+
+    async def _compose(items, *args, **kwargs):
+        record["composed"] = [item["source_id"] for item in items]
+        return len(items)
+
+    monkeypatch.setattr(worker_compose_batches, "compose_batch", _compose)
+    return record
+
+
+def test_the_generate_name_pool_refuses_a_contradicted_source_before_composing(
+    monkeypatch, _gate_boundaries
+):
+    """Driven through the pool's own processor, as the orchestrator drives it.
+
+    Without the gate the contradicted source reaches the composer, so this
+    fails on the composer's input rather than on a helper's return value.
+    """
+    record = _gate_boundaries
+    bad = "Time of the sample in milliseconds."
+    good = "Time of the sample in seconds."
+    record["texts"] = {
+        "test/position/time": _dd_text(
+            "test/position/time", bad, "Entered by the operator.", "s"
+        ),
+        "test/position/time_ok": _dd_text(
+            "test/position/time_ok", good, "Entered by the operator.", "s"
+        ),
+    }
+
+    spec = _generate_name_spec()
+    count = asyncio.run(
+        spec.process(
+            {
+                "items": [
+                    _claim("test/position/time", bad),
+                    _claim("test/position/time_ok", good),
+                ]
+            }
         )
     )
-    assert calls == []
-    assert any("not written: dry run" in line for line in log.lines)
-    assert we.CONTRADICTION_SKIP_REASON == "source_text_contradicts_itself"
+
+    assert record["composed"] == ["test/position/time_ok"]
+    assert count == 1
+    assert [r["source_id"] for r in record["skipped"]] == ["test/position/time"]
+    skipped = record["skipped"][0]
+    assert skipped["skip_reason"] == worker_compose_batches.CONTRADICTION_SKIP_REASON
+    assert skipped["status"] == "skipped"
+    assert "contradicts itself" in skipped["skip_reason_detail"]
+
+
+def test_a_claim_with_nothing_to_read_reaches_the_composer_without_a_seat_call(
+    monkeypatch, _gate_boundaries
+):
+    """The cost bound: no prose and no DD source-type never reaches the seat."""
+    record = _gate_boundaries
+    record["texts"] = {
+        "test/position/blank": _dd_text("test/position/blank", "", "  ", "")
+    }
+
+    spec = _generate_name_spec()
+    count = asyncio.run(
+        spec.process(
+            {
+                "items": [
+                    _claim("test/position/blank", ""),
+                    _claim("some/signal", "A stated quantity.", source_type="signals"),
+                ]
+            }
+        )
+    )
+
+    assert record["read"] == []
+    assert record["composed"] == ["test/position/blank", "some/signal"]
+    assert record["skipped"] == []
+    assert count == 2

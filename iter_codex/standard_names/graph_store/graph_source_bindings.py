@@ -2857,6 +2857,54 @@ def mark_sources_stale(source_ids: list[str], *, services: Any) -> int:
         return result[0]["affected"]
 
 
+def read_dd_source_texts(paths: list[str], *, services: Any) -> dict[str, dict]:
+    """Read each DD path's own text: its declared unit, description and docs.
+
+    A composition claim carries the source's stored description only. The text
+    a source is judged on is the one the Data Dictionary node holds — the
+    description, the documentation and the authoritative unit edge — so it is
+    read here rather than reconstructed from the claim row, which has no
+    documentation and no unit.
+
+    A path whose node is absent comes back with empty strings, which the
+    source-text screen then reads as carrying nothing to contradict.
+    """
+    if not paths:
+        return {}
+    with services.GraphClient() as gc:
+        rows = gc.query(
+            """
+            UNWIND $paths AS path
+            OPTIONAL MATCH (n:IMASNode {id: path})
+            OPTIONAL MATCH (n)-[:HAS_UNIT]->(u:Unit)
+            WITH path, n, u ORDER BY u.id
+            WITH path, n, collect(DISTINCT u.id) AS units
+            RETURN path,
+                   coalesce(n.description, '') AS description,
+                   coalesce(n.documentation, '') AS documentation,
+                   coalesce(
+                       n.unit,
+                       CASE WHEN size(units) = 1 THEN head(units) ELSE null END,
+                       ''
+                   ) AS unit
+            """,
+            paths=list(paths),
+        )
+    texts: dict[str, dict] = {}
+    for row in rows:
+        path = str(row["path"])
+        texts.setdefault(
+            path,
+            {
+                "path": path,
+                "description": str(row["description"] or ""),
+                "documentation": str(row["documentation"] or ""),
+                "unit": str(row["unit"] or ""),
+            },
+        )
+    return texts
+
+
 def write_skipped_sources(records: list[dict], *, services: Any) -> int:
     """Record DD paths that cannot be resolved to a standard name source.
 
