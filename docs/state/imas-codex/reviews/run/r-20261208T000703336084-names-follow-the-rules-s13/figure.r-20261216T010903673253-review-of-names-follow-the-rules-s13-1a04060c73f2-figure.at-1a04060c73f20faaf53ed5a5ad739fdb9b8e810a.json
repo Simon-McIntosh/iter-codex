@@ -1,0 +1,52 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-16T01:21:35.696Z",
+  "dispatched_at": "2026-12-16T01:13:36Z",
+  "figure": "docs/figures/names-follow-the-rules/names-follow-the-rules-s13/flag-causes.svg",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/flag-causes-figure.py",
+      "line": 127,
+      "severity": "non-blocking",
+      "summary": "The kept-names panel is titled \"kept names (110)\" while every percentage in it divides by 104, and the figure gives the reader no way to see the six names it drops. The section's measure is stated on the 110 names the rules kept; the evidence reads 104 live names and records six superseded names with no reading, and the panel's denominators are the 104. So the panel prints \"52  50%\" under a title naming 110, where 52 of 110 is 47%: the panel's own numbers do not reconcile, and a reader comparing the figure with the section's 110-name measure cannot tell that six names were excluded. Derive the count from the arm, or title the panel by the 104 names read and say why six are not."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/flag-causes-figure.py",
+      "line": 95,
+      "severity": "non-blocking",
+      "summary": "The left x-limit of -0.95 leaves about 0.8 data units to the left of the chat before-marker, less than the 10 pt offset the annotation is placed by, so the label runs through the y-axis spine. In the rendered PNG the axis line bisects the leading '5' of \"52\" in the kept-names panel and passes through the stem of the '1' of \"17\" in the control panel. The numbers remain readable, but no label is clear of the axis. Widen the left limit or reduce the offset."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/flag-causes-figure.py",
+      "line": 113,
+      "severity": "non-blocking",
+      "summary": "The paired difference and its bootstrap interval are drawn in style.REFERENCE, #929292, measured from the rendered PNG at 3.11:1 against white; the green whole-rule annotations measure 4.25:1. These are the numbers the figure exists to state, and at this size they fall below the 4.5:1 that text needs, so they read fainter than the data they qualify. A darker neutral for text would keep them secondary without dropping contrast."
+    },
+    {
+      "file": "docs/evidence/fragments/names-follow-the-rules/flag-causes-figure.py",
+      "line": 173,
+      "severity": "non-blocking",
+      "summary": "The cause panel's x-limit is set to the largest count plus 62 to make room for the inline labels, but the ticks stop at 75 while the largest bar reaches 87 and the axis runs to 149. The longest bar ends in a stretch of axis with no scale marks, so a reader measuring the bar against the axis has to extrapolate past the last tick. Extend the ticks to 100, or place the labels inside the axis."
+    }
+  ],
+  "project": "imas-codex",
+  "rendered_image_judged": "/home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T010903673253-review-of-names-follow-the-rules-s13-1a04060c73f2-figure/image-0.png",
+  "review_run_id": "r-20261216T010903673253-review-of-names-follow-the-rules-s13-1a04060c73f2-figure",
+  "reviewed_base_sha": "c08fe05cc5cb2aa631a9ab5dd5c521e16f7a5e44",
+  "reviewed_head_sha": "1a04060c73f20faaf53ed5a5ad739fdb9b8e810a",
+  "reviewed_run_id": "r-20261208T000703336084-names-follow-the-rules-s13",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Defect: the paired difference and its interval, which are the figure's quantitative claim, are drawn in the reference grey #929292 at 3.11:1 against white, and the whole-rule annotations in #2e8b57 at 4.25:1. Both sit under the 4.5:1 body-size text needs, so these numbers recede further than a reference should. The chat annotations in #2878a5 measure 4.86:1 and pass.",
+    "data_ink": "Pass with one exception: bars, markers and their direct labels are all that is drawn, and the top and right spines are removed. The cause panel's axis is padded to 149 to hold the inline labels while its ticks stop at 75, so the bar that reaches 87 ends in a stretch of axis carrying no scale marks.",
+    "decoration": "Pass: no gradient, background fill, gridline or frame. The only non-data line is the thin neutral leader joining each before/after pair, which marks the change rather than decorating it.",
+    "label_collision": "Defect: no label is clipped and no two labels overlap, but in both shift panels the leftmost before-annotation is drawn across the y-axis spine, so the axis line bisects the leading '5' of '52' and runs through the '1' of '17'. The values stay legible; the labels are not clear of the axis.",
+    "legibility": "Pass for the marks and their labels: each of the four before/after marks carries its count and percentage, the paired difference and its interval sit under each panel title, and both readers are named on the axis, so the fall reads at a glance. One reading hazard: the kept-names title states 110 names while every printed share divides by 104, so a reader who checks 52 against 110 gets 47% rather than the printed 50%.",
+    "table_form": "Pass: the image compares a before with an after beside a held-out control, and ranks four counts. The numbers are compact enough to tabulate, but the message is the size of the fall against the control, which a table would not carry."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T01:21:47.945463+00:00",
+  "total": null
+}
