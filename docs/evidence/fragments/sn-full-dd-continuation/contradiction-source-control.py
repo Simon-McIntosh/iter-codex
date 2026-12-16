@@ -313,6 +313,19 @@ def main() -> None:
             if row["probability"] is not None
         }
         fit_bar = load(FIT)["bar"]
+        labels_by_id = {source["id"]: source for source in labels}
+        measured_refusals = [
+            source
+            for source in labels
+            if source["id"] in fit_rows
+            and fit_rows[source["id"]]["probability"] >= fit_bar
+        ]
+        fit_contradictory_refused = sum(
+            1 for source in measured_refusals if source["label"] == "contradictory"
+        )
+        fit_sound_refused = sum(
+            1 for source in measured_refusals if source["label"] == "sound"
+        )
         disagreements = [
             source["id"]
             for source in labels
@@ -344,16 +357,55 @@ def main() -> None:
             "agrees_with_the_measured_seat": {
                 "bar": fit_bar,
                 "sources_compared": len(labels),
-                "disagreements": disagreements,
+                "measured_contradictory_refused": fit_contradictory_refused,
+                "measured_sound_refused": fit_sound_refused,
+                "per_source_disagreements": [
+                    {
+                        "id": source_id,
+                        "path": labels_by_id[source_id]["path"],
+                        "label": labels_by_id[source_id]["label"],
+                        "refused_here": labels_by_id[source_id]["path"] in skipped,
+                        "measured_probability": fit_rows[source_id]["probability"],
+                    }
+                    for source_id in disagreements
+                ],
             },
             "by_label": by_label,
         }
         sound_sent = len(by_label["sound"])
-        record["population_arm"]["ok"] = (
+        contradictory_sent = len(by_label["contradictory"])
+        record["population_arm"]["contradictory_recall"] = {
+            "refused": len(refused_contradictory),
+            "of": contradictory_sent,
+            "rate": round(len(refused_contradictory) / contradictory_sent, 4),
+            "measured_at_the_same_bar": fit_contradictory_refused,
+        }
+        record["population_arm"]["false_alarm_bound"] = {
+            "bound": 0.05,
+            "refused": len(sound_refused),
+            "of": sound_sent,
+            "rate": round(len(sound_refused) / sound_sent, 4),
+            "met": len(sound_refused) * 20 <= sound_sent,
+            "measured_at_the_same_bar": fit_sound_refused,
+        }
+        controls = [
+            source for source in labels if "negative control" in str(source["kind"])
+        ]
+        record["population_arm"]["negative_controls"] = {
+            "of": len(controls),
+            "refused": [
+                {
+                    "id": source["id"],
+                    "detail": skipped[source["path"]]["detail"],
+                    "measured_probability": fit_rows[source["id"]]["probability"],
+                }
+                for source in controls
+                if source["path"] in skipped
+            ],
+        }
+        record["population_arm"]["wiring_ok"] = (
             record["population_arm"]["reasons"] == ["source_text_contradicts_itself"]
             and record["population_arm"]["refused_absent_from_batch"]
-            and len(sound_refused) * 20 <= sound_sent
-            and not disagreements
         )
 
         # Arm two: three paths through the whole pipeline.
@@ -461,16 +513,23 @@ def main() -> None:
         print(
             json.dumps(
                 {
-                    "population_ok": record.get("population_arm", {}).get("ok"),
+                    "population_wiring_ok": record.get("population_arm", {}).get(
+                        "wiring_ok"
+                    ),
                     "contradictory_refused": record.get("population_arm", {}).get(
                         "contradictory_refused"
                     ),
                     "sound_refused": record.get("population_arm", {}).get(
                         "sound_refused"
                     ),
-                    "disagreements": record.get("population_arm", {})
-                    .get("agrees_with_the_measured_seat", {})
-                    .get("disagreements"),
+                    "false_alarm_bound_met": record.get("population_arm", {})
+                    .get("false_alarm_bound", {})
+                    .get("met"),
+                    "negative_controls_refused": len(
+                        record.get("population_arm", {})
+                        .get("negative_controls", {})
+                        .get("refused", [])
+                    ),
                     "end_to_end_ok": record.get("end_to_end_arm", {}).get("ok"),
                     "removed_to_pre_plant_state": record.get(
                         "removed_to_pre_plant_state"
