@@ -1,9 +1,11 @@
 """Draw the 32 recorded source paths by whether they read back on their name.
 
-Each pair is one row. A path counts as correct when every live name bound to it
-is the name the fold split requires; a blocked path is one still bound to an
-optical-element identity, or, for the single soft-X-ray detector width, to an
-exhausted name. The counts come from the record's live read-back.
+Each folded pair is one row, named in the vocabulary the names themselves use
+(first and second local tangential). A path counts as correct when every live
+name bound to it is the name the fold split requires. A blocked path is split
+by cause: one still bound to the optical-element survivor, whose reversal was
+refused, and one held by an exhausted name, which no live name claims. The
+counts come from the record's live read-back.
 
     uv run python docs/figures/names-follow-the-rules/\
 names-follow-the-rules-s16/readback_outcome.py --out <svg>
@@ -31,68 +33,76 @@ from iter_codex.plotting.style import (  # noqa: E402
 RECORD = (
     REPO_ROOT / "docs/evidence/fragments/names-follow-the-rules/locus-folds-split.json"
 )
-BLOCKED = "#c0392b"
-# The pair label carries both folded names' measured quantity; the row is the
-# pair, not the fold change, so this names what the paths measure.
+ON_SURVIVOR = "#c0392b"
+ON_EXHAUSTED = "#7b4fa0"
+TEXT = "#1a1a1a"
 PAIR_LABELS = {
-    2: "outline X1 coordinate",
-    10: "second tangential width",
+    2: "first local tangential coordinate\nreversal applied",
+    10: "second local tangential width\nreversal refused",
 }
-PAIR_OUTCOME = {
-    2: "reversal applied",
-    10: "reversal refused",
-}
+EXHAUSTED_HOLDER = "height_of_soft_xray_detector"
+
+
+def _blocked_cause(row: dict) -> str:
+    """Which of the two causes left a path off its required live name."""
+    if EXHAUSTED_HOLDER in (row.get("bound_names") or []):
+        return "exhausted"
+    return "survivor"
 
 
 def draw(rows: list[dict]):
     use_style()
     figure, axes = plt.subplots(figsize=(14, 5.4))
-    figure.subplots_adjust(left=0.20, right=0.97, top=0.80, bottom=0.18)
+    figure.subplots_adjust(left=0.24, right=0.97, top=0.78, bottom=0.18)
     pairs = sorted({row["pair"] for row in rows})
     positions = list(range(len(pairs)))
+    colours = {
+        "correct": REFERENCE,
+        "survivor": ON_SURVIVOR,
+        "exhausted": ON_EXHAUSTED,
+    }
     for position, pair in zip(positions, pairs, strict=True):
-        pair_rows = [row for row in rows if row["pair"] == pair]
-        correct = sum(1 for row in pair_rows if row["correct"])
-        blocked = len(pair_rows) - correct
-        axes.barh(position, correct, color=REFERENCE, height=0.5)
-        axes.barh(position, blocked, left=correct, color=BLOCKED, height=0.5)
-        axes.text(
-            correct / 2,
-            position,
-            str(correct),
-            ha="center",
-            va="center",
-            fontsize=14,
-            color="white",
-        )
-        label = f"{blocked} blocked" if blocked else "all bound"
-        axes.text(
-            correct + blocked + 0.35,
-            position,
-            label,
-            va="center",
-            fontsize=14,
-            color=BLOCKED if blocked else REFERENCE,
-        )
-    axes.set_yticks(
-        positions,
-        [f"{PAIR_LABELS[pair]}\n{PAIR_OUTCOME[pair]}" for pair in pairs],
-    )
+        counts = {"correct": 0, "survivor": 0, "exhausted": 0}
+        for row in rows:
+            if row["pair"] != pair:
+                continue
+            counts["correct" if row["correct"] else _blocked_cause(row)] += 1
+        left = 0
+        for segment in ("correct", "survivor", "exhausted"):
+            width = counts[segment]
+            if not width:
+                continue
+            axes.barh(position, width, left=left, color=colours[segment], height=0.46)
+            axes.text(
+                left + width / 2,
+                position - 0.34,
+                str(width),
+                ha="center",
+                va="bottom",
+                fontsize=14,
+                color=TEXT,
+            )
+            left += width
+    axes.set_yticks(positions, [PAIR_LABELS[pair] for pair in pairs])
     axes.invert_yaxis()
-    axes.set_xlim(0, 20)
-    axes.set_xticks(range(0, 21, 4))
+    axes.set_xlim(0, 19)
+    axes.set_xticks(range(0, 20, 4))
     axes.set_xlabel("recorded source paths [count]")
     figure.legend(
         handles=[
-            plt.Rectangle((0, 0), 1, 1, color=REFERENCE),
-            plt.Rectangle((0, 0), 1, 1, color=BLOCKED),
+            plt.Rectangle((0, 0), 1, 1, color=colours[key])
+            for key in ("correct", "survivor", "exhausted")
         ],
-        labels=["on its required live name", "not on its required live name"],
+        labels=[
+            "on its required live name",
+            "still on the optical-element survivor (reversal refused)",
+            "held by an exhausted name (no live holder)",
+        ],
         loc="upper center",
-        ncol=2,
+        ncol=3,
         bbox_to_anchor=(0.5, 1.0),
         frameon=False,
-        fontsize=14,
+        fontsize=13,
     )
     return figure
 
