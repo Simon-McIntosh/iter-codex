@@ -1,0 +1,3805 @@
+{
+ "domains": [
+  "auxiliary_heating",
+  "current_drive",
+  "data_management",
+  "divertor_physics",
+  "edge_plasma_physics",
+  "electromagnetic_wave_diagnostics",
+  "equilibrium",
+  "fast_particles",
+  "fueling",
+  "general",
+  "gyrokinetics",
+  "machine_operations",
+  "magnetic_field_diagnostics",
+  "magnetic_field_systems",
+  "magnetohydrodynamics",
+  "mechanical_measurement_diagnostics",
+  "neutronics",
+  "particle_measurement_diagnostics",
+  "plant_systems",
+  "plasma_control",
+  "plasma_initiation",
+  "plasma_state",
+  "plasma_wall_interactions",
+  "radiation_measurement_diagnostics",
+  "runaway_electrons",
+  "spectroscopy",
+  "structural_components",
+  "transport",
+  "turbulence",
+  "waves"
+ ],
+ "items": [
+  {
+   "description": "Dimensionless toroidal-flux surface label evaluated on the last closed magnetic surface, serving as the outer reference for the normalized flux coordinate.",
+   "documentation": "",
+   "id": "item-001",
+   "name": "flux_surface_averaged_normalized_toroidal_flux_coordinate_at_plasma_boundary",
+   "source_paths": [
+    {
+     "ids": "summary",
+     "path": "summary/local/separatrix_average/position/rho_tor_norm"
+    }
+   ],
+   "unit": "1"
+  },
+  {
+   "description": "Normalized poloidal flux coordinate labels nested magnetic surfaces by the square root of the poloidal-flux fraction between the magnetic axis and the last closed flux surface. It ranges from zero at the magnetic axis to one at that surface.",
+   "documentation": "Normalized poloidal flux coordinate. The associated linear normalized poloidal-flux fraction is\n\n$$\n\\psi_{\\mathrm{N}} = \\frac{\\psi - \\psi_{\\mathrm{axis}}}{\\psi_{\\mathrm{b}} - \\psi_{\\mathrm{axis}}}\n$$\n\nwhere $\\psi_{\\mathrm{N}}$ is the linear normalized poloidal-flux fraction, $\\psi$ is the [poloidal magnetic flux at the flux surface](name:poloidal_magnetic_flux_at_flux_surface) being labeled, $\\psi_{\\mathrm{axis}}$ is the [poloidal magnetic flux at the magnetic axis](name:poloidal_magnetic_flux_at_magnetic_axis), and $\\psi_{\\mathrm{b}}$ is the [poloidal magnetic flux at the plasma boundary](name:poloidal_magnetic_flux_at_plasma_boundary), with the reference boundary being the last closed flux surface. The axis and boundary reference fluxes must differ. The coordinate is the square-root form, $\\rho_{\\mathrm{pol,norm}} = \\sqrt{\\psi_{\\mathrm{N}}}$, where $\\rho_{\\mathrm{pol,norm}}$ denotes this normalized poloidal flux coordinate.\n\nWithin nested closed magnetic surfaces from the magnetic axis to the last closed flux surface, the coordinate increases from zero to one and is constant on each surface. At a local point it labels the surface passing through that point; for a line-of-sight locus, the assigned coordinate is the minimum along the line, not a path average, endpoint value, or integral. It is a flux-surface label, not a geometric minor-radius fraction, physical distance, flux-surface average, or volume average.\n\nLocus-specific forms retain this coordinate while selecting a particular location: [normalized poloidal flux coordinate at measurement position](name:normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position) gives the local value or, for a line-of-sight locus, the minimum along the line; [normalized poloidal flux coordinate at reflectometer cutoff position](name:normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position) evaluates it at the cutoff; [normalized poloidal flux coordinate of plasma boundary](name:normalized_poloidal_flux_coordinate_of_plasma_boundary) evaluates it at the specified boundary; and [normalized poloidal flux coordinate at minimum absolute safety factor](name:normalized_poloidal_flux_coordinate_at_minimum_absolute_safety_factor) locates the surface where the magnitude of the [safety factor](name:safety_factor) is smallest, rather than giving that minimum value. The [normalized poloidal flux coordinate of pedestal](name:normalized_poloidal_flux_coordinate_of_pedestal) uses the linear flux fraction, not this square-root parameterization. The linear and square-root values share surface ordering but are not numerically interchangeable. This poloidal-flux label is distinct from the [normalized toroidal flux coordinate](name:normalized_toroidal_flux_coordinate), which is based on toroidal rather than poloidal flux.\n\n$$\\psi_{\\mathrm{N}} = (\\psi - \\psi_{\\mathrm{axis}})/(\\psi_{\\mathrm{b}} - \\psi_{\\mathrm{axis}})$$",
+   "id": "item-002",
+   "name": "normalized_poloidal_flux_coordinate",
+   "source_paths": [
+    {
+     "ids": "core_profiles",
+     "path": "core_profiles/profiles_1d/grid/rho_pol_norm"
+    },
+    {
+     "ids": "core_sources",
+     "path": "core_sources/source/profiles_1d/grid/rho_pol_norm"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_d/rho_pol_norm"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_flux/rho_pol_norm"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_v/rho_pol_norm"
+    },
+    {
+     "ids": "disruption",
+     "path": "disruption/profiles_1d/grid/rho_pol_norm"
+    },
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/source/profiles_1d/grid/rho_pol_norm"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/distribution/profiles_1d/grid/rho_pol_norm"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/profiles_1d/electrons/density_fit/rho_pol_norm"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/profiles_1d/electrons/temperature_fit/rho_pol_norm"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/profiles_1d/grid/rho_pol_norm"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/profiles_1d/ion/density_fit/rho_pol_norm"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/profiles_1d/ion/temperature_fit/rho_pol_norm"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/profiles_1d/t_i_average_fit/rho_pol_norm"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/profiles_1d/zeff_fit/rho_pol_norm"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/reconstructed_emissivity/psi_norm"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_1d/electrons/density_fit/rho_pol_norm"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_1d/electrons/temperature_fit/rho_pol_norm"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_1d/grid/rho_pol_norm"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_1d/ion/density_fit/rho_pol_norm"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_1d/ion/temperature_fit/rho_pol_norm"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_1d/t_i_average_fit/rho_pol_norm"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_1d/zeff_fit/rho_pol_norm"
+    },
+    {
+     "ids": "plasma_sources",
+     "path": "plasma_sources/source/profiles_1d/grid/rho_pol_norm"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_d/rho_pol_norm"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_flux/rho_pol_norm"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_v/rho_pol_norm"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/position/rho_pol_norm"
+    },
+    {
+     "ids": "runaway_electrons",
+     "path": "runaway_electrons/profiles_1d/grid/rho_pol_norm"
+    },
+    {
+     "ids": "sawteeth",
+     "path": "sawteeth/profiles_1d/grid/rho_pol_norm"
+    },
+    {
+     "ids": "transport_solver_numerics",
+     "path": "transport_solver_numerics/solver_1d/grid/rho_pol_norm"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/profiles_1d/grid/rho_pol_norm"
+    }
+   ],
+   "unit": "1"
+  },
+  {
+   "description": "Normalized poloidal flux coordinate at the reflectometer cutoff position is the square root of the poloidal-flux fraction from the magnetic axis to the last closed flux surface.",
+   "documentation": "Normalized poloidal flux coordinate. The associated linear normalized poloidal-flux fraction is\n\n$$\n\\psi_{\\mathrm{N}} = \\frac{\\psi - \\psi_{\\mathrm{axis}}}{\\psi_{\\mathrm{b}} - \\psi_{\\mathrm{axis}}}\n$$\n\nwhere $\\psi_{\\mathrm{N}}$ is the linear normalized poloidal-flux fraction, $\\psi$ is the poloidal magnetic flux evaluated at the reflectometer cutoff position, $\\psi_{\\mathrm{axis}}$ is its value at the magnetic axis, and $\\psi_{\\mathrm{b}}$ is its value at the reference plasma boundary, taken to be the last closed flux surface. The coordinate is $\\rho_{\\mathrm{pol,norm}} = \\sqrt{\\psi_{\\mathrm{N}}}$, where $\\rho_{\\mathrm{pol,norm}}$ denotes this normalized poloidal flux coordinate and the nonnegative square root is used. The axis and boundary reference fluxes must differ.\n\nThis is the [normalized poloidal flux coordinate](name:normalized_poloidal_flux_coordinate) evaluated locally at the reflectometer cutoff position for density, fluctuation-level, and Doppler reflectometry measurements. Between the magnetic axis and the last closed flux surface, it increases from zero to one and is constant on each magnetic surface. It is not the linear normalized flux fraction, a geometric minor-radius fraction, a physical distance, a path integral, or an average along a path, over a flux surface, or over a volume.\n\n$$\\psi_{\\mathrm{N}} = (\\psi - \\psi_{\\mathrm{axis}})/(\\psi_{\\mathrm{b}} - \\psi_{\\mathrm{axis}})$$",
+   "id": "item-003",
+   "name": "normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position",
+   "source_paths": [
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/doppler/position/rho_pol_norm"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/fluctuations_level/position/rho_pol_norm"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/channel/position/rho_pol_norm"
+    }
+   ],
+   "unit": "1"
+  },
+  {
+   "description": "Normalized toroidal flux coordinate labels magnetic surfaces by the square root of their axis-to-boundary toroidal-flux fraction, spanning zero at the magnetic axis to one at the equilibrium boundary.",
+   "documentation": "Normalized toroidal flux coordinate\n\nThe coordinate is defined by\n\n$$\n\\rho_{\\mathrm{tor,norm}} = \\rho_{\\mathrm{tor}}/\\rho_{\\mathrm{tor,b}}\n$$\n\nwhere $\\rho_{\\mathrm{tor,norm}}$ is the normalized toroidal flux coordinate, $\\rho_{\\mathrm{tor}}$ is the toroidal flux coordinate of the selected surface, and $\\rho_{\\mathrm{tor,b}}$ is the [toroidal flux coordinate at the plasma boundary](name:toroidal_flux_coordinate_at_plasma_boundary). Both unnormalized coordinates use the same magnetic-axis origin and flux reference.\n\nEquivalently, $\\rho_{\\mathrm{tor,norm}}^2 = (\\Phi_{\\mathrm{tor}}-\\Phi_{\\mathrm{tor,axis}})/(\\Phi_{\\mathrm{tor,b}}-\\Phi_{\\mathrm{tor,axis}})$, where $\\Phi_{\\mathrm{tor}}$ is the toroidal magnetic flux enclosed by the selected surface, and $\\Phi_{\\mathrm{tor,axis}}$ and $\\Phi_{\\mathrm{tor,b}}$ are its magnetic-axis and equilibrium-boundary values.\n\nOn nested closed magnetic surfaces, the nonnegative coordinate is constant on each surface, zero at the magnetic axis, and one at the last closed flux surface used as the boundary. It is a surface label, not a surface average, volume integral, geometric distance, toroidal angle, or vector component. The boundary normalization must be nonzero; the definition does not itself specify a continuation outside the last closed flux surface. Signed line-of-sight variants attach an additional geometric branch sign, while their absolute value retains this normalization.\n\nLocus-specific quantities, such as the [coordinate at a constraint position](name:normalized_toroidal_flux_coordinate_at_constraint_position), evaluate this same label on the magnetic surface containing the specified position. The coordinate at the separatrix equals one when the separatrix defines the equilibrium boundary.",
+   "id": "item-004",
+   "name": "normalized_toroidal_flux_coordinate",
+   "source_paths": [
+    {
+     "ids": "core_profiles",
+     "path": "core_profiles/profiles_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "core_sources",
+     "path": "core_sources/source/profiles_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_d/rho_tor_norm"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_flux/rho_tor_norm"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_v/rho_tor_norm"
+    },
+    {
+     "ids": "disruption",
+     "path": "disruption/profiles_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/source/profiles_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/distribution/profiles_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/distribution/profiles_2d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/profiles_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/profiles_1d/rho_tor_norm"
+    },
+    {
+     "ids": "hard_x_rays",
+     "path": "hard_x_rays/emissivity_profile_1d/rho_tor_norm"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/reconstructed_emissivity/rho_tor_norm"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "plasma_sources",
+     "path": "plasma_sources/source/profiles_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_d/rho_tor_norm"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_flux/rho_tor_norm"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_v/rho_tor_norm"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/position/rho_tor_norm"
+    },
+    {
+     "ids": "runaway_electrons",
+     "path": "runaway_electrons/profiles_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "sawteeth",
+     "path": "sawteeth/profiles_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "transport_solver_numerics",
+     "path": "transport_solver_numerics/solver_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/profiles_1d/grid/rho_tor_norm"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/profiles_2d/grid/rho_tor_norm"
+    }
+   ],
+   "unit": "1"
+  },
+  {
+   "description": "Normalized toroidal flux coordinate at the beam-tracing point labels its magnetic surface by the square root of the toroidal-flux fraction from the magnetic axis to the equilibrium boundary.",
+   "documentation": "Normalized toroidal flux coordinate\n\nThe coordinate is defined by\n\n$$\n\\rho_{\\mathrm{tor,norm}} = \\rho_{\\mathrm{tor}}/\\rho_{\\mathrm{tor,b}}\n$$\n\nwhere $\\rho_{\\mathrm{tor,norm}}$ is the normalized toroidal flux coordinate at the beam-tracing point, $\\rho_{\\mathrm{tor}}$ is the [toroidal flux coordinate](name:toroidal_flux_coordinate) evaluated there, and $\\rho_{\\mathrm{tor,b}}$ is its value at the plasma boundary. The unnormalized coordinate is proportional to the square root of enclosed toroidal flux measured relative to the magnetic axis, so this ratio is the square root of the corresponding normalized flux.\n\nFor nested closed magnetic surfaces, the coordinate is zero at the magnetic axis and one at the last closed flux surface, taken as the equilibrium boundary. It is constant on each flux surface, so its flux-surface average equals its local value. It is neither a path average nor an average over the enclosed plasma volume. Extension outside the last closed flux surface requires a separately defined continuation of the flux label.\n\nThis quantity evaluates the parent [normalized toroidal flux coordinate](name:normalized_toroidal_flux_coordinate) at the beam-tracing point without changing its normalization. Unlike the [normalized toroidal flux coordinate at the electron-cyclotron emission position](name:normalized_toroidal_flux_coordinate_at_ece_channel_emission_position), it is not restricted to an emission location.",
+   "id": "item-005",
+   "name": "normalized_toroidal_flux_coordinate_at_beam_tracing_point",
+   "source_paths": [
+    {
+     "ids": "ece",
+     "path": "ece/channel/beam_tracing/beam/position/rho_tor_norm"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/beam_tracing/beam/position/rho_tor_norm"
+    }
+   ],
+   "unit": "1"
+  },
+  {
+   "description": "Normalized toroidal flux coordinate at the constraint position labels its magnetic surface by the square root of the axis-to-boundary toroidal-flux fraction.",
+   "documentation": "Normalized toroidal flux coordinate\n\nThe coordinate is defined by\n\n$$\n\\rho_{\\mathrm{tor,norm}} = \\rho_{\\mathrm{tor}}/\\rho_{\\mathrm{tor,b}}\n$$\n\nwhere $\\rho_{\\mathrm{tor,norm}}$ is the normalized toroidal flux coordinate at the constraint position, $\\rho_{\\mathrm{tor}}$ is the toroidal flux coordinate of the magnetic surface containing that position, and $\\rho_{\\mathrm{tor,b}}$ is the [toroidal flux coordinate at the plasma boundary](name:toroidal_flux_coordinate_at_plasma_boundary).\n\nWithin the nested closed-flux-surface region, the label ranges from zero at the magnetic axis to one at the equilibrium boundary, identified with the last closed flux surface. It is evaluated at one specified constraint position, not averaged over constraint positions. It is neither a geometric distance nor the value of the constrained physical quantity.\n\nThis quantity is the locus-specific evaluation of the parent [normalized toroidal flux coordinate](name:normalized_toroidal_flux_coordinate). When the equilibrium boundary is a separatrix, its boundary value equals the normalized toroidal flux coordinate at the separatrix.",
+   "id": "item-006",
+   "name": "normalized_toroidal_flux_coordinate_at_constraint_position",
+   "source_paths": [
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/j_parallel/position/rho_tor_norm"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/j_phi/position/rho_tor_norm"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/n_e/position/rho_tor_norm"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/pressure/position/rho_tor_norm"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/pressure_rotational/position/rho_tor_norm"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/q/position/rho_tor_norm"
+    }
+   ],
+   "unit": "1"
+  },
+  {
+   "description": "Dimensionless magnetic-surface coordinate locating the internal transport barrier between the magnetic axis and the last closed flux surface.",
+   "documentation": "The normalized toroidal flux coordinate at the internal transport barrier is the dimensionless magnetic-surface label assigned to the flux surface containing the barrier. It locates that surface within the nested closed-flux region rather than giving a cylindrical distance or vector component.\n\nThe coordinate is defined by\n\n$$\n\\rho_{\\mathrm{tor,norm}}(\\mathrm{ITB}) = \\left[\\frac{\\Phi_{\\mathrm{tor}}(\\mathrm{ITB}) - \\Phi_{\\mathrm{tor,axis}}}{\\Phi_{\\mathrm{tor,LCFS}} - \\Phi_{\\mathrm{tor,axis}}}\\right]^{1/2}\n$$\n\nwhere $\\rho_{\\mathrm{tor,norm}}(\\mathrm{ITB})$ is the normalized toroidal flux coordinate at the internal transport barrier, $\\Phi_{\\mathrm{tor}}(\\mathrm{ITB})$ is the toroidal magnetic flux enclosed by the flux surface containing the barrier, $\\Phi_{\\mathrm{tor,axis}}$ is its value at the magnetic axis, and $\\Phi_{\\mathrm{tor,LCFS}}$ is its value at the last closed flux surface. The nonnegative square-root branch is used.\n\nThe value applies specifically to the flux surface assigned to the internal transport barrier and is bounded from zero at the magnetic axis to unity at the last closed flux surface for nested surfaces with monotonic toroidal flux. It has no species, charge-state, or spatial averaging; it is a scalar surface label.\n\nThis quantity is the internal-transport-barrier specialization of the [normalized toroidal flux coordinate](name:normalized_toroidal_flux_coordinate). Unlike the [toroidal flux coordinate at the internal transport barrier](name:toroidal_flux_coordinate_at_internal_transport_barrier), it uses axis-to-last-closed-flux-surface normalization and is therefore dimensionless.",
+   "id": "item-007",
+   "name": "normalized_toroidal_flux_coordinate_at_internal_transport_barrier",
+   "source_paths": [
+    {
+     "ids": "summary",
+     "path": "summary/local/itb/position/rho_tor_norm"
+    }
+   ],
+   "unit": "1"
+  },
+  {
+   "description": "Normalized toroidal flux coordinate at a measurement position, labeling its magnetic surface by the square root of the toroidal-flux fraction between the magnetic axis and equilibrium boundary.",
+   "documentation": "Normalized toroidal flux coordinate\n\nThe coordinate is defined by\n\n$$\n\\rho_{\\mathrm{tor,norm}} = \\rho_{\\mathrm{tor}}/\\rho_{\\mathrm{tor,b}}\n$$\n\nwhere $\\rho_{\\mathrm{tor,norm}}$ is the normalized toroidal flux coordinate evaluated at the measurement position, $\\rho_{\\mathrm{tor}}$ is the [toroidal flux coordinate](name:toroidal_flux_coordinate) of the corresponding magnetic surface, and $\\rho_{\\mathrm{tor,b}}$ is its value at the equilibrium plasma boundary.\n\nFor nested magnetic surfaces, this coordinate equals the square root of the toroidal-flux fraction measured from the magnetic axis to the equilibrium boundary. It is zero at the axis and one at the boundary. The quantity is a surface label evaluated at the measurement position, not a geometric distance, a vector projection, or an average over positions or surfaces.\n\nThis quantity is the [normalized toroidal flux coordinate](name:normalized_toroidal_flux_coordinate) evaluated at the specified locus, with no change to the parent normalization. The [normalized toroidal flux coordinate at a beam-tracing point](name:normalized_toroidal_flux_coordinate_at_beam_tracing_point) uses the same coordinate definition at a different evaluation locus.",
+   "id": "item-008",
+   "name": "normalized_toroidal_flux_coordinate_at_measurement_position",
+   "source_paths": [
+    {
+     "ids": "ece",
+     "path": "ece/channel/position/rho_tor_norm"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/t_radiation_central_o/rho_tor_norm"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/t_radiation_central_x/rho_tor_norm"
+    },
+    {
+     "ids": "hard_x_rays",
+     "path": "hard_x_rays/emissivity_profile_1d/peak_position"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/fluctuations_level/position/rho_tor_norm"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/channel/position/rho_tor_norm"
+    }
+   ],
+   "unit": "1"
+  },
+  {
+   "description": "Dimensionless toroidal-flux label locating the top of the H-mode edge pedestal on a nested magnetic surface relative to the magnetic axis and last closed flux surface.",
+   "documentation": "The normalized toroidal flux coordinate evaluated at the pedestal top is the dimensionless magnetic-surface label assigned to the top of the H-mode edge pedestal. It locates that position within the nested closed-flux-surface family, rather than representing a cylindrical distance or a local vector component.\n\nFor a nested equilibrium, the coordinate is defined by\n\n$$\n\\rho_{\\mathrm{tor,norm}}(\\mathrm{ped}) = \\left[\\frac{\\Phi_{\\mathrm{tor}}(\\mathrm{ped}) - \\Phi_{\\mathrm{tor}}(\\mathrm{axis})}{\\Phi_{\\mathrm{tor}}(\\mathrm{LCFS}) - \\Phi_{\\mathrm{tor}}(\\mathrm{axis})}\\right]^{1/2}\n$$\n\nwhere $\\rho_{\\mathrm{tor,norm}}(\\mathrm{ped})$ is the normalized toroidal flux coordinate at the pedestal top, $\\Phi_{\\mathrm{tor}}$ is the toroidal magnetic flux enclosed by a magnetic surface, $\\mathrm{ped}$ denotes the pedestal-top position, $\\mathrm{axis}$ denotes the magnetic axis, and $\\mathrm{LCFS}$ denotes the last closed flux surface.\n\nThe value applies specifically at the top of the H-mode edge pedestal, the inner shoulder of the edge transport barrier. Its position is defined by the [normalized poloidal flux coordinate of the pedestal](name:normalized_poloidal_flux_coordinate_of_pedestal). This is a single coordinate evaluation: no species, charge-state, or population aggregation applies, and no surface averaging is implied. It is distinct from a cylindrical radial distance and from the unnormalized [toroidal flux coordinate at the pedestal top](name:toroidal_flux_coordinate_at_pedestal_top).\n\nThis entry is the pedestal-top specialization of the [normalized toroidal flux coordinate](name:normalized_toroidal_flux_coordinate), with the same axis-to-boundary normalization. It should not be interpreted as the corresponding [normalized poloidal flux coordinate](name:normalized_poloidal_flux_coordinate), which labels surfaces using poloidal rather than toroidal magnetic flux.",
+   "id": "item-009",
+   "name": "normalized_toroidal_flux_coordinate_at_pedestal_top",
+   "source_paths": [
+    {
+     "ids": "summary",
+     "path": "summary/local/pedestal/position/rho_tor_norm"
+    }
+   ],
+   "unit": "1"
+  },
+  {
+   "description": "Dimensionless toroidal-flux surface label at the magnetic separatrix, identifying the outermost closed magnetic surface and its outer normalization value.",
+   "documentation": "This quantity is the normalized toroidal-flux surface label evaluated at the magnetic separatrix, which is the outermost closed magnetic surface. It identifies the flux-coordinate location of separatrix quantities rather than a cylindrical distance or a local vector component.\n\nThe normalized toroidal-flux coordinate at the separatrix is defined by\n\n$$\n\\left.\\rho_{\\mathrm{tor,norm}}\\right|_{\\mathrm{sep}} = \\left(\\frac{\\Phi_{\\mathrm{tor,sep}}-\\Phi_{\\mathrm{tor,axis}}}{\\Phi_{\\mathrm{tor,LCFS}}-\\Phi_{\\mathrm{tor,axis}}}\\right)^{1/2}\n$$\n\nwhere $\\rho_{\\mathrm{tor,norm}}$ is the normalized toroidal-flux coordinate, $\\Phi_{\\mathrm{tor,sep}}$ is the toroidal magnetic flux at the separatrix, $\\Phi_{\\mathrm{tor,axis}}$ is the toroidal magnetic flux at the magnetic axis, and $\\Phi_{\\mathrm{tor,LCFS}}$ is the toroidal magnetic flux at the last closed flux surface. The separatrix is the last closed flux surface for this evaluation, so the value is the outer normalization value, equal to one when the separatrix and last-closed-surface loci are identified.\n\nThis is a point evaluation of a scalar magnetic-surface label for the separatrix locus; it is not a spatial average, volume integral, flux integral, cylindrical radius, or vector component. The [normalized toroidal flux coordinate](name:normalized_toroidal_flux_coordinate) represents the same coordinate on general nested magnetic surfaces, while this quantity fixes its evaluation at the separatrix.\n\nThe normalized toroidal flux coordinate at the plasma boundary uses the plasma-boundary locus instead. Those loci may coincide when the plasma boundary is defined as the last closed flux surface, but the two quantities retain distinct locus semantics.",
+   "id": "item-010",
+   "name": "normalized_toroidal_flux_coordinate_at_plasma_boundary",
+   "source_paths": [
+    {
+     "ids": "summary",
+     "path": "summary/local/separatrix/position/rho_tor_norm"
+    }
+   ],
+   "unit": "1"
+  },
+  {
+   "description": "Dimensionless magnetic-surface label assigning the Doppler reflectometer measurement location to a normalized toroidal-flux surface between the magnetic axis and boundary.",
+   "documentation": "This quantity is the normalized toroidal-flux coordinate of the physical position at which the Doppler reflectometer measurement is associated. It maps that measurement location to a nested magnetic surface rather than describing a cylindrical distance or a local vector component.\n\nThe coordinate is defined by\n\n$$\n\\rho_{\\mathrm{tor,norm}}(\\mathbf{x}_{\\mathrm{m}}) = \\left[\\frac{\\Phi_{\\mathrm{tor}}(\\mathbf{x}_{\\mathrm{m}})-\\Phi_{\\mathrm{axis}}}{\\Phi_{\\mathrm{boundary}}-\\Phi_{\\mathrm{axis}}}\\right]^{1/2}\n$$\n\nwhere $\\rho_{\\mathrm{tor,norm}}(\\mathbf{x}_{\\mathrm{m}})$ is the normalized toroidal-flux coordinate at the measurement position, $\\mathbf{x}_{\\mathrm{m}}$ is that physical measurement position, $\\Phi_{\\mathrm{tor}}(\\mathbf{x}_{\\mathrm{m}})$ is the toroidal magnetic flux enclosed by the magnetic surface passing through the position, $\\Phi_{\\mathrm{axis}}$ is its value at the magnetic axis, and $\\Phi_{\\mathrm{boundary}}$ is its value at the last closed flux surface.\n\nThe scope is one local magnetic-surface label evaluated at the Doppler reflectometer measurement position; it is not an average, integral, or aggregate over a propagation path, channel set, or plasma region. Within the region between the magnetic axis and the last closed flux surface, the value is zero at the axis and one at the boundary. It excludes the toroidal angle of the position and any signed displacement from a reference location.\n\nThis is the measurement-position specialization of the [normalized toroidal flux coordinate](name:normalized_toroidal_flux_coordinate); the parent defines the same surface label independently of the measurement locus.",
+   "id": "item-011",
+   "name": "normalized_toroidal_flux_coordinate_of_reflectometer_cutoff_position",
+   "source_paths": [
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/doppler/position/rho_tor_norm"
+    }
+   ],
+   "unit": "1"
+  },
+  {
+   "description": "Poloidal angle of a beam-tracing beam point is its angular position about the magnetic axis in the poloidal cross-section of the right-handed cylindrical (R, \u03c6, Z) frame, measured clockwise from the outward +R direction.",
+   "documentation": "Poloidal angle of a beam-tracing beam point is the angular coordinate of that point about the magnetic axis in a poloidal cross-section of the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height. It is measured from the outward $+R$ direction and uses the clockwise poloidal-angle sense in the $(R,Z)$ plane.\n\nThe clockwise branch of the angle is defined by the displacement of the beam point relative to the magnetic axis:\n\n$$\n\\theta = \\operatorname{atan2}\\!\\left[-(Z - Z_\\mathrm{axis}),\\, R - R_\\mathrm{axis}\\right]\n$$\n\nwhere $\\theta$ is the poloidal angle of the beam-tracing beam point, $R$ and $Z$ are the beam point major radius and vertical height, and $R_\\mathrm{axis}$ and $Z_\\mathrm{axis}$ are the major radius and vertical height of the magnetic axis. The function $\\operatorname{atan2}(y,x)$ is the quadrant-resolving arctangent; the negative first argument makes increasing $\\theta$ clockwise when the cross-section is viewed with $R$ increasing to the right and $Z$ increasing upward.\n\nThe scope is the position of beam-tracing beam trajectory points in the wave-propagation geometry. The value is pointwise for each trajectory point; no averaging over beam cross-section, path segment, or multiple beams is implied.\n\nThis quantity is not the beam launch angle, propagation-direction angle, wave-vector pitch, toroidal angle $\\phi$, or a flux-surface label. It is the beam-point locus counterpart of the [poloidal angle of a measurement position](name:poloidal_angle_of_measurement_position) and uses the same angular sense as the [poloidal angle of a flux surface](name:poloidal_angle_of_flux_surface); the distinction is the locus, not the angular convention.\n\nSign convention: Positive when the displacement from the magnetic axis to the beam point is clockwise from the outward $+R$ direction in a poloidal cross-section of the right-handed cylindrical $(R, \\phi, Z)$ frame viewed with $R$ increasing to the right and $Z$ increasing upward.",
+   "id": "item-012",
+   "name": "poloidal_angle_of_beam_tracing_beam",
+   "source_paths": [
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/beam_tracing/beam/position/theta"
+    }
+   ],
+   "unit": "rad"
+  },
+  {
+   "description": "Poloidal angle at the measurement position, measured about the magnetic axis from the outward horizontal direction and increasing clockwise when viewed with major radius rightward and height upward.",
+   "documentation": "Poloidal angle of measurement position\n\nIn the right-handed cylindrical $(R, \\phi, Z)$ frame, it is defined by:\n\n$$\n\\theta = \\operatorname{atan2}(Z_{\\mathrm{axis}} - Z,\\; R - R_{\\mathrm{axis}})\n$$\n\nwhere $\\theta$ is the poloidal angle at the measurement position, $R$ and $Z$ are that position's major radius and vertical coordinate, $\\phi$ is the toroidal angle, and $R_{\\mathrm{axis}}$ and $Z_{\\mathrm{axis}}$ are the corresponding magnetic-axis coordinates.\n\nThe zero reference is on the outboard side of the horizontal plane through the magnetic axis. It coincides with the outboard midplane only for up-down-symmetric equilibria. The angle is undefined at the magnetic axis.\n\nThis is a pointwise geometric coordinate, not a straight-field-line angle or a flux-surface average. The [poloidal angle of a flux surface](name:poloidal_angle_of_flux_surface) is the related angular coordinate associated with a specified flux surface; here the evaluation locus is the measurement position. In contrast, the [toroidal angle of the measurement position](name:toroidal_angle_of_measurement_position) locates that position around the machine symmetry axis.\n\nSign convention: Positive when angular displacement from the outboard horizontal reference is clockwise in the poloidal cross-section viewed with $R$ increasing to the right and $Z$ increasing upward.",
+   "id": "item-013",
+   "name": "poloidal_angle_of_measurement_position",
+   "source_paths": [
+    {
+     "ids": "ece",
+     "path": "ece/channel/beam_tracing/beam/position/theta"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/position/theta"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/doppler/position/theta"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/fluctuations_level/position/theta"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/channel/position/theta"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/position/theta"
+    }
+   ],
+   "unit": "rad"
+  },
+  {
+   "description": "Signed poloidal magnetic flux function evaluated at a beam-tracing point, serving as the magnetic-surface label at that location.",
+   "documentation": "Poloidal magnetic flux at a beam-tracing point is the value of the equilibrium flux function at the point where the ray or beam path intersects the plasma. In an axisymmetric equilibrium, it labels the nested magnetic surface passing through that point and is distinct from the normalized coordinate derived from axis and boundary values.\n\nIn the right-handed cylindrical $(R, \\phi, Z)$ frame, the flux function is defined by\n\n$$\n\\psi(R,Z) = \\int_0^R B_Z(R',Z)\\,2\\pi R'\\,dR'\n$$\n\nwhere $R$ is major radius, $Z$ is vertical height, $R'$ is the integration radius, and $B_Z$ is the vertical magnetic-field component. The beam-tracing point supplies the coordinates at which $\\psi$ is evaluated. Its value is related to [poloidal magnetic flux at a flux surface](name:poloidal_magnetic_flux_at_flux_surface), while [normalized poloidal flux coordinate](name:normalized_poloidal_flux_coordinate) uses the magnetic-axis and plasma-boundary flux values for normalization.\n\nSign convention: Positive when $B_Z$ on the integration disk points in the $+Z$ direction.",
+   "id": "item-014",
+   "name": "poloidal_magnetic_flux_at_beam_tracing_point",
+   "source_paths": [
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/beam_tracing/beam/position/psi"
+    }
+   ],
+   "unit": "Wb"
+  },
+  {
+   "description": "Poloidal magnetic flux at the constraint position is the signed equilibrium flux through a horizontal disk bounded by the toroidal circle passing through that position.",
+   "documentation": "Poloidal magnetic flux at the constraint position is the signed flux through a horizontal disk centered on the toroidal symmetry axis and bounded by the toroidal circle through that position. It is a location-specific poloidal specialization of [magnetic flux](name:magnetic_flux), labeling the magnetic surface through that position in axisymmetric equilibrium.\n\nIn the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle increasing counterclockwise when viewed from above, and $Z$ is vertical height increasing upward, the defining relation is evaluated at the constraint position:\n\n$$\n\\Phi_{\\mathrm{p}}(R,Z) = 2\\pi \\int_0^R B_Z(R',Z)\\,R'\\,dR'\n$$\n\nwhere $\\Phi_{\\mathrm{p}}$ is the [poloidal magnetic flux](name:poloidal_magnetic_flux), $B_Z$ is the vertical magnetic-field component, and $R'$ is the integration variable for major radius.\n\nThis value includes both externally generated and plasma-generated magnetic-field contributions; it is neither a spatial average nor an external-source-only flux. It differs from [toroidal magnetic flux](name:toroidal_magnetic_flux), which threads a poloidal cross-section rather than a horizontal disk.\n\nEvaluating the same flux function on the plasma boundary gives the [poloidal magnetic flux at the plasma boundary](name:poloidal_magnetic_flux_at_plasma_boundary). For nested magnetic surfaces with toroidal plasma current flowing toward increasing $\\phi$, the poloidal flux decreases from the magnetic axis to the plasma boundary.\n\nSign convention: Positive when the net vertical magnetic field threading the horizontal integration disk is directed toward increasing $Z$.",
+   "id": "item-015",
+   "name": "poloidal_magnetic_flux_at_constraint_position",
+   "source_paths": [
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/j_parallel/position/psi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/j_phi/position/psi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/n_e/position/psi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/pressure/position/psi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/pressure_rotational/position/psi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/q/position/psi"
+    }
+   ],
+   "unit": "Wb"
+  },
+  {
+   "description": "Poloidal magnetic flux at a flux surface is the signed value of the poloidal magnetic-flux function assigned to that surface, serving as the label of that surface. It is the full flux, not a normalized coordinate and not a surface average.",
+   "documentation": "Poloidal magnetic flux at a flux surface is the signed value of the [poloidal magnetic flux](name:poloidal_magnetic_flux) function assigned to a specified flux surface. It specializes [magnetic flux](name:magnetic_flux) by selecting the poloidal component and evaluating it at a flux surface, where it serves as the label of that surface.\n\nIn the right-handed cylindrical $(R, \\phi, Z)$ frame, with basis $(\\hat{R}, \\hat{\\phi}, \\hat{Z})$ satisfying $\\hat{R} \\times \\hat{\\phi} = \\hat{Z}$, the poloidal flux at a point $(R, Z)$ is the flux through a horizontal disk centered on the toroidal symmetry axis:\n\n$$\n\\Phi_{\\mathrm{p}}(R,Z) \\equiv \\psi(R,Z) = 2\\pi \\int_0^R B_Z(R',Z)\\,R'\\,dR'\n$$\n\nwhere $\\Phi_{\\mathrm{p}}$, also written $\\psi$, is the poloidal magnetic flux, $R$ is the major radius of the disk edge, $R'$ is the integration variable measuring distance from the symmetry axis, $Z$ is the vertical height of the disk, and $B_Z$ is the component of the magnetic field along $\\hat{Z}$. The value assigned to a flux surface is the value of this function at any point of that surface, which is the same at every point.\n\nThe quantity is a single absolute flux value for the specified surface. It is not a surface average, not a normalized flux coordinate, and not a flux difference relative to a reference surface. It is also distinct from [toroidal magnetic flux](name:toroidal_magnetic_flux), the flux of the toroidal field through a poloidal cross-section.\n\nThe [normalized poloidal flux coordinate](name:normalized_poloidal_flux_coordinate) is obtained from this quantity by subtracting the [poloidal magnetic flux at the magnetic axis](name:poloidal_magnetic_flux_at_magnetic_axis) and dividing by the interval between the axis value and the boundary value; the present quantity keeps the absolute value.\n\nSign convention: Positive when the net magnetic flux through the horizontal disk is directed along $+\\hat{Z}$.\n\nA surface formed by points sharing the same magnetic-flux label in a nested-flux-surface configuration. Where $\\psi(R, Z) = \\mathrm{const}$, $\\psi$ is poloidal magnetic flux.",
+   "id": "item-016",
+   "name": "poloidal_magnetic_flux_at_flux_surface",
+   "source_paths": [
+    {
+     "ids": "core_profiles",
+     "path": "core_profiles/profiles_1d/grid/psi"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_flux/psi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/contour_tree/node/psi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/profiles_1d/psi"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/channel/position/psi"
+    },
+    {
+     "ids": "sawteeth",
+     "path": "sawteeth/profiles_1d/grid/psi"
+    }
+   ],
+   "unit": "Wb"
+  },
+  {
+   "description": "Poloidal magnetic flux at the internal transport barrier is the \u03c8 value on the nested magnetic flux surface that marks the barrier location between the magnetic axis and plasma boundary.",
+   "documentation": "Poloidal magnetic flux at the internal transport barrier is the poloidal-flux-function value $\\psi_{\\mathrm{ITB}}$ on the nested magnetic flux surface identified with the internal transport barrier. An internal transport barrier is a core or mid-radius region of reduced turbulent transport; this quantity gives the barrier location as a poloidal-flux label, not the magnitude of the transport reduction.\n\nThe surface-value definition is\n\n$$\n\\psi_{\\mathrm{ITB}} = \\psi(\\mathcal{S}_{\\mathrm{ITB}})\n$$\n\nwhere $\\mathcal{S}_{\\mathrm{ITB}}$ is the magnetic flux surface identified with the internal transport barrier and $\\psi(\\mathcal{S})$ is the [poloidal magnetic flux at a flux surface](name:poloidal_magnetic_flux_at_flux_surface) for surface $\\mathcal{S}$.\n\nRelative to the axis and boundary references, the normalized poloidal-flux label is $\\psi_{N,\\mathrm{ITB}} = (\\psi_{\\mathrm{ITB}} - \\psi_{\\mathrm{axis}})/(\\psi_{\\mathrm{boundary}} - \\psi_{\\mathrm{axis}})$, where $\\psi_{\\mathrm{axis}}$ is the [poloidal magnetic flux at the magnetic axis](name:poloidal_magnetic_flux_at_magnetic_axis) and $\\psi_{\\mathrm{boundary}}$ is the [poloidal magnetic flux at the plasma boundary](name:poloidal_magnetic_flux_at_plasma_boundary). Absolute $\\psi$ values include an additive reference; direct comparison of $\\psi_{\\mathrm{ITB}}$ values requires the same additive reference and sign convention, whereas flux differences and normalized labels are unchanged by a common additive offset. This poloidal-flux location is distinct from the [toroidal flux radius at the internal transport barrier](name:toroidal_flux_coordinate_at_internal_transport_barrier) and from edge pedestal loci such as the [poloidal magnetic flux at the pedestal top](name:poloidal_magnetic_flux_at_pedestal_top).\n\nSign convention: Positive when a flux surface outward from the magnetic axis toward the plasma boundary has $\\psi - \\psi_{\\mathrm{axis}} > 0$.",
+   "id": "item-017",
+   "name": "poloidal_magnetic_flux_at_internal_transport_barrier",
+   "source_paths": [
+    {
+     "ids": "summary",
+     "path": "summary/local/itb/position/psi"
+    }
+   ],
+   "unit": "Wb"
+  },
+  {
+   "description": "Poloidal magnetic flux at the magnetic axis is the signed equilibrium flux through a horizontal disk centered on the toroidal symmetry axis and bounded by the toroidal circle at that location.",
+   "documentation": "Poloidal magnetic flux at the magnetic axis is the signed [magnetic flux](name:magnetic_flux) through a horizontal disk centered on the toroidal symmetry axis and bounded by the toroidal circle at that location. It is the magnetic-axis value of the equilibrium [poloidal magnetic flux](name:poloidal_magnetic_flux) function.\n\nIn the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height, its defining relation is\n\n$$\n\\Phi_{\\mathrm{p},a} = \\Phi_{\\mathrm{p}}(R_a,Z_a) = 2\\pi \\int_0^{R_a} B_Z(R',Z_a)\\,R'\\,dR'\n$$\n\nwhere $\\Phi_{\\mathrm{p},a}$ is the magnetic-axis poloidal flux, $\\Phi_{\\mathrm{p}}$ is the equilibrium poloidal magnetic-flux function, $R_a$ and $Z_a$ are the magnetic-axis coordinates, $R'$ is the major-radius integration variable, and $B_Z$ is the vertical magnetic-field component.\n\nThis value includes both externally generated and plasma-current-generated flux; it is not an external-source-only contribution. It is an unnormalized flux value and need not vanish at the magnetic axis.\n\nTogether with the [poloidal magnetic flux at the plasma boundary](name:poloidal_magnetic_flux_at_plasma_boundary), denoted by $\\Phi_{\\mathrm{p},b}$, it defines the normalized poloidal-flux coordinate $\\Phi_{\\mathrm{p},N} = (\\Phi_{\\mathrm{p}}-\\Phi_{\\mathrm{p},a})/(\\Phi_{\\mathrm{p},b}-\\Phi_{\\mathrm{p},a})$. This coordinate is zero at the magnetic axis and one at the plasma boundary, provided the two reference flux values differ. These physical reference endpoints apply even when the flux-coordinate interval under consideration does not extend to the axis or boundary.\n\nSign convention: Positive when the net vertical magnetic field threading the integration disk is directed toward increasing $Z$.\n\nThe closed magnetic-field line about which nested toroidal magnetic flux surfaces are arranged. Where $\\mathbf{B}_{\\mathrm{p}}(R_{\\mathrm{axis}}, Z_{\\mathrm{axis}}) = 0$, $\\mathbf{B}_{\\mathrm{p}}$ is poloidal magnetic field; $R_{\\mathrm{axis}}, Z_{\\mathrm{axis}}$ is the O-point inside the nested closed flux surfaces.",
+   "id": "item-018",
+   "name": "poloidal_magnetic_flux_at_magnetic_axis",
+   "source_paths": [
+    {
+     "ids": "core_profiles",
+     "path": "core_profiles/profiles_1d/grid/psi_magnetic_axis"
+    },
+    {
+     "ids": "core_sources",
+     "path": "core_sources/source/profiles_1d/grid/psi_magnetic_axis"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_d/psi_magnetic_axis"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_flux/psi_magnetic_axis"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_v/psi_magnetic_axis"
+    },
+    {
+     "ids": "disruption",
+     "path": "disruption/profiles_1d/grid/psi_magnetic_axis"
+    },
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/source/profiles_1d/grid/psi_magnetic_axis"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/distribution/profiles_1d/grid/psi_magnetic_axis"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/psi_normalization/psi_magnetic_axis"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/profiles_1d/grid/psi_magnetic_axis"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/global_quantities/psi_axis"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/global_quantities/psi_magnetic_axis"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_1d/grid/psi_magnetic_axis"
+    },
+    {
+     "ids": "plasma_sources",
+     "path": "plasma_sources/source/profiles_1d/grid/psi_magnetic_axis"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_d/psi_magnetic_axis"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_flux/psi_magnetic_axis"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_v/psi_magnetic_axis"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/psi_normalization/psi_magnetic_axis"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/psi_normalization/psi_magnetic_axis"
+    },
+    {
+     "ids": "runaway_electrons",
+     "path": "runaway_electrons/profiles_1d/grid/psi_magnetic_axis"
+    },
+    {
+     "ids": "sawteeth",
+     "path": "sawteeth/profiles_1d/grid/psi_magnetic_axis"
+    },
+    {
+     "ids": "summary",
+     "path": "summary/local/magnetic_axis/position/psi"
+    },
+    {
+     "ids": "transport_solver_numerics",
+     "path": "transport_solver_numerics/solver_1d/grid/psi_magnetic_axis"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/profiles_1d/grid/psi_magnetic_axis"
+    }
+   ],
+   "unit": "Wb"
+  },
+  {
+   "description": "Poloidal magnetic flux at the measurement position is the signed flux through a horizontal disk centered on the toroidal symmetry axis and bounded by the toroidal circle through that position.",
+   "documentation": "Poloidal magnetic flux at a measurement position is the signed value of the [poloidal magnetic flux](name:poloidal_magnetic_flux) associated with that position. It provides the flux value used to map the position to a magnetic flux surface.\n\nThe flux through the horizontal disk is defined by\n\n$$\n\\Phi_{\\mathrm p}(\\mathbf{x}_{\\mathrm m}) = \\int_{S_{\\mathrm m}} \\mathbf{B}(\\mathbf{x}) \\cdot \\hat{\\mathbf Z}\\,dA\n$$\n\nwhere $\\Phi_{\\mathrm p}$ is poloidal magnetic flux, $\\mathbf{x}_{\\mathrm m}$ is the measurement position, $S_{\\mathrm m}$ is the horizontal disk centered on the toroidal symmetry axis and bounded by the toroidal circle through $\\mathbf{x}_{\\mathrm m}$, $\\mathbf{B}$ is the magnetic field, $\\mathbf{x}$ is an integration position on the disk, $\\hat{\\mathbf Z}$ is the vertical unit vector, and $dA$ is the disk area element. The orientation is specified in the right-handed cylindrical $(R,\\phi,Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle increasing counterclockwise when viewed from above, and $Z$ is vertical height.\n\nThe flux is a pointwise value associated with each measurement position, not a sum or average over multiple positions. It is the magnetic flux itself, not a normalized flux coordinate. The corresponding surface-locus quantity is [poloidal magnetic flux at a flux surface](name:poloidal_magnetic_flux_at_flux_surface).\n\nSign convention: Positive when the net magnetic field through the disk points in the $+Z$ direction.",
+   "id": "item-019",
+   "name": "poloidal_magnetic_flux_at_measurement_position",
+   "source_paths": [
+    {
+     "ids": "ece",
+     "path": "ece/channel/beam_tracing/beam/position/psi"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/position/psi"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/doppler/position/psi"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/fluctuations_level/position/psi"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/position/psi"
+    }
+   ],
+   "unit": "Wb"
+  },
+  {
+   "description": "Poloidal magnetic flux at the pedestal top is the signed value of the poloidal magnetic flux function on the H-mode pedestal-top flux surface.",
+   "documentation": "Poloidal magnetic flux at the pedestal top is the signed value of the poloidal magnetic flux function on the H-mode pedestal-top flux surface. The pedestal top is the core-side top of the steep edge pedestal and may be identified by the [normalized poloidal flux coordinate of the pedestal](name:normalized_poloidal_flux_coordinate_of_pedestal).\n\nIn the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height, the value can be represented as the flux through a horizontal disk bounded by a point on that flux surface:\n\n$$\n\\psi_\\mathrm{ped} = \\int_0^{R_\\mathrm{ped}} B_Z(R', Z_\\mathrm{ped})\\,2\\pi R'\\,dR'\n$$\n\nwhere $\\psi_\\mathrm{ped}$ denotes this quantity, $(R_\\mathrm{ped}, Z_\\mathrm{ped})$ is any point on the pedestal-top flux surface with $R_\\mathrm{ped}$ and $Z_\\mathrm{ped}$ in meters, $R'$ is the disk-integration radius in meters, and $B_Z$ is the vertical magnetic-field component in tesla. The integral fixes the additive reference to the zero-radius disk on the toroidal symmetry axis; only differences in $\\psi$ are invariant under an added constant.\n\nThis dimensional flux value is related to normalized poloidal magnetic flux at the pedestal top through the normalization $(\\psi_\\mathrm{ped}-\\psi_0)/(\\psi_b-\\psi_0)$, where $\\psi_0$ is the [poloidal magnetic flux at the magnetic axis](name:poloidal_magnetic_flux_at_magnetic_axis) and $\\psi_b$ is the [poloidal magnetic flux at the plasma boundary](name:poloidal_magnetic_flux_at_plasma_boundary). It is not a radius-like coordinate such as [toroidal flux radius at the pedestal top](name:toroidal_flux_coordinate_at_pedestal_top), and it is distinct from values at the pedestal center or maximum-gradient surface unless those loci are defined to coincide with the pedestal top.\n\nSign convention: Positive when $B_Z$ on the horizontal integration disk points in the $+\\hat{Z}$ direction of the right-handed cylindrical $(R, \\phi, Z)$ frame.",
+   "id": "item-020",
+   "name": "poloidal_magnetic_flux_at_pedestal_top",
+   "source_paths": [
+    {
+     "ids": "summary",
+     "path": "summary/local/pedestal/position/psi"
+    }
+   ],
+   "unit": "Wb"
+  },
+  {
+   "description": "Poloidal magnetic flux at the plasma boundary is the signed flux through a horizontal disk centered on the symmetry axis and bounded by a toroidal circle through a boundary point.",
+   "documentation": "Poloidal magnetic flux at the plasma boundary is the signed equilibrium flux through a horizontal disk centered on the toroidal symmetry axis and bounded by a toroidal circle through a boundary point. It is a locus-specific poloidal specialization of [magnetic flux](name:magnetic_flux).\n\nIn the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height, the boundary poloidal flux is defined by\n\n$$\n\\Phi_{\\mathrm{p},b} = \\int_0^{R_b} B_Z(R',Z_b)\\,2\\pi R'\\,dR'\n$$\n\nwhere $\\Phi_{\\mathrm{p},b}$ is the boundary poloidal magnetic flux, $R_b$ and $Z_b$ are the coordinates of a boundary point, $R'$ is the integration major radius, and $B_Z$ is the vertical magnetic-field component. The disk is oriented along the positive vertical unit vector $\\hat{Z}$.\n\nThis definition applies to an axisymmetric equilibrium and includes contributions from both external sources and plasma current, rather than only [external magnetic flux](name:external_magnetic_flux). It differs from [toroidal magnetic flux at the plasma boundary](name:toroidal_magnetic_flux_at_plasma_boundary), which threads the boundary-enclosed poloidal cross-section rather than a horizontal disk.\n\nThis is the boundary flux-function value, not the axis-to-boundary flux difference. Together with the magnetic-axis flux, it supplies the outer reference for poloidal-flux normalization; the [normalized poloidal flux coordinate of the plasma boundary](name:normalized_poloidal_flux_coordinate_of_plasma_boundary) equals unity when those values define the normalization endpoints.\n\nSign convention: Positive when the net vertical magnetic flux through the defining disk is directed along $+\\hat{Z}$.\n\nThe last closed magnetic flux surface: the outermost flux surface on which field lines close on themselves, bounding the confined plasma. Where $\\psi = \\psi_{\\mathrm{LCFS}}$, $\\psi$ is poloidal magnetic flux; $\\psi_{\\mathrm{LCFS}}$ is its value on the last closed flux surface.",
+   "id": "item-021",
+   "name": "poloidal_magnetic_flux_at_plasma_boundary",
+   "source_paths": [
+    {
+     "ids": "core_profiles",
+     "path": "core_profiles/profiles_1d/grid/psi_boundary"
+    },
+    {
+     "ids": "core_sources",
+     "path": "core_sources/source/profiles_1d/grid/psi_boundary"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_d/psi_boundary"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_flux/psi_boundary"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/grid_v/psi_boundary"
+    },
+    {
+     "ids": "disruption",
+     "path": "disruption/profiles_1d/grid/psi_boundary"
+    },
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/source/profiles_1d/grid/psi_boundary"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/distribution/profiles_1d/grid/psi_boundary"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/psi_normalization/psi_boundary"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/profiles_1d/grid/psi_boundary"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/boundary/psi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/global_quantities/psi_boundary"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_1d/grid/psi_boundary"
+    },
+    {
+     "ids": "plasma_sources",
+     "path": "plasma_sources/source/profiles_1d/grid/psi_boundary"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_d/psi_boundary"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_flux/psi_boundary"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/grid_v/psi_boundary"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/psi_normalization/psi_boundary"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/psi_normalization/psi_boundary"
+    },
+    {
+     "ids": "runaway_electrons",
+     "path": "runaway_electrons/profiles_1d/grid/psi_boundary"
+    },
+    {
+     "ids": "sawteeth",
+     "path": "sawteeth/profiles_1d/grid/psi_boundary"
+    },
+    {
+     "ids": "summary",
+     "path": "summary/local/separatrix/position/psi"
+    },
+    {
+     "ids": "summary",
+     "path": "summary/local/separatrix_average/position/psi"
+    },
+    {
+     "ids": "transport_solver_numerics",
+     "path": "transport_solver_numerics/solver_1d/grid/psi_boundary"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/profiles_1d/grid/psi_boundary"
+    }
+   ],
+   "unit": "Wb"
+  },
+  {
+   "description": "Major-radius coordinate of each geometric point defining a flux-loop position, measured as perpendicular distance from the toroidal symmetry axis in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The quantity is the non-negative major-radius coordinate $R$ of each geometric point defining a flux-loop position. In the right-handed cylindrical $(R,\\phi,Z)$ frame, $R$ is the distance from the toroidal symmetry axis, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nFor horizontal Cartesian coordinates $X$ and $Y$ in a right-handed Cartesian $(\\hat{x},\\hat{y},\\hat{z})$ basis whose vertical direction coincides with cylindrical $\\hat{Z}$, the coordinate is defined by:\n\n$$\nR = \\sqrt{X^2 + Y^2}\n$$\n\nwhere $X$ and $Y$ are the point's Cartesian coordinates along $\\hat{x}$ and $\\hat{y}$, and $R$ is its major-radius coordinate.\n\nThe quantity applies separately to every geometric point defining one flux-loop position, including a partial loop; it is not a loop-wide average, centroid, or other aggregation of those points. It is a geometric coordinate only and does not represent the loop's other position coordinates, linked magnetic flux, induced voltage, or [effective flux-loop area](name:area_of_flux_loop).\n\nThis quantity is the flux-loop-specific specialization of the general [radial coordinate](name:radial_coordinate): it retains the same major-radius definition while identifying the point as part of flux-loop geometry. The complete point position requires its corresponding toroidal and vertical coordinates.",
+   "id": "item-022",
+   "name": "radial_coordinate_of_flux_loop",
+   "source_paths": [
+    {
+     "ids": "magnetics",
+     "path": "magnetics/flux_loop/position/r"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Major-radius coordinate of a pressure measurement position on an ion cyclotron heating antenna module, measured perpendicularly from the toroidal symmetry axis.",
+   "documentation": "Major-radius coordinate of ion cyclotron heating antenna\n\nThe [major-radius coordinate](name:radial_coordinate) evaluated at this measurement position is defined by:\n\n$$\nR = \\sqrt{x^2 + y^2}\n$$\n\nwhere $R$ is the measurement point's major radius, and $x$ and $y$ are its horizontal coordinates in a right-handed Cartesian $(x, y, z)$ frame. Here $z$ is the vertical coordinate, and the $z$ axis coincides with the toroidal symmetry axis.\n\nThis nonnegative coordinate applies to the individual pressure measurement position, not to the antenna or module center. It is an absolute major-radius location, not a displacement from the magnetic axis.",
+   "id": "item-023",
+   "name": "radial_coordinate_of_ion_cyclotron_heating_antenna",
+   "source_paths": [
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/pressure/position/r"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Major-radius coordinate of the magnetic axis, measured perpendicular to the toroidal symmetry axis in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Major-radius coordinate of magnetic axis. In the right-handed cylindrical $(R,\\phi,Z)$ frame, the coordinate is defined by\n\n$$\nR = \\sqrt{x^2 + y^2}\n$$\n\nwhere $R$ is the magnetic-axis major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height. Here $x$ and $y$ are the horizontal coordinates of the same magnetic-axis position in a right-handed Cartesian $(x,y,z)$ frame whose origin lies on the toroidal symmetry axis and whose vertical coordinate $z$ equals $Z$.\n\nThis is the [radial coordinate](name:radial_coordinate) evaluated at the magnetic axis, not a plasma-wide average, a minor radius, or a flux-surface label. It is distinct from the [radial coordinate of current center](name:radial_coordinate_of_current_center), which locates the plasma-current centroid and need not equal the magnetic-axis major radius.\n\nThe closed magnetic-field line about which nested toroidal magnetic flux surfaces are arranged. Where $\\mathbf{B}_{\\mathrm{p}}(R_{\\mathrm{axis}}, Z_{\\mathrm{axis}}) = 0$, $\\mathbf{B}_{\\mathrm{p}}$ is poloidal magnetic field; $R_{\\mathrm{axis}}, Z_{\\mathrm{axis}}$ is the O-point inside the nested closed flux surfaces.",
+   "id": "item-024",
+   "name": "radial_coordinate_of_magnetic_axis",
+   "source_paths": [
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/magnetic_axis/r"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/magnetic_axis/r"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/contour_tree/node/r"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/global_quantities/magnetic_axis/r"
+    },
+    {
+     "ids": "summary",
+     "path": "summary/boundary/magnetic_axis_r/value"
+    },
+    {
+     "ids": "summary",
+     "path": "summary/local/magnetic_axis/position/r"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/magnetic_axis/r"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Major-radius coordinate of a measurement position, equal to its perpendicular distance from the toroidal symmetry axis.",
+   "documentation": "Major-radius coordinate of measurement position\n\nThe coordinate is defined by\n\n$$\nR = \\sqrt{x^2 + y^2}\n$$\n\nwhere $x$ and $y$ are the horizontal coordinates of the same position in the right-handed Cartesian $(x, y, z)$ frame, whose origin lies on the toroidal symmetry axis and whose vertical coordinate $z$ is aligned with $Z$.\n\nThis quantity evaluates the parent coordinate at the specified measurement position; no summation, averaging, or weighting is implied. It is nonnegative and vanishes on the toroidal symmetry axis. It is distinct from a minor-radius distance measured from the magnetic axis and from a magnetic flux label.\n\nThe [radial coordinate of a line of sight](name:radial_coordinate_of_line_of_sight) specifically locates that line's second reference point; this quantity does not impose that reference-point convention.",
+   "id": "item-025",
+   "name": "radial_coordinate_of_measurement_position",
+   "source_paths": [
+    {
+     "ids": "barometry",
+     "path": "barometry/gauge/position/r"
+    },
+    {
+     "ids": "bolometer",
+     "path": "bolometer/camera/channel/aperture/centre/r"
+    },
+    {
+     "ids": "bolometer",
+     "path": "bolometer/camera/channel/detector/centre/r"
+    },
+    {
+     "ids": "camera_ir",
+     "path": "camera_ir/optical_element/geometry/centre/r"
+    },
+    {
+     "ids": "camera_visible",
+     "path": "camera_visible/channel/fibre_bundle/geometry/centre/r"
+    },
+    {
+     "ids": "camera_x_rays",
+     "path": "camera_x_rays/aperture/centre/r"
+    },
+    {
+     "ids": "disruption",
+     "path": "disruption/halo_currents/area/end_point/r"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/beam_tracing/beam/position/r"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/position/r"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/j_phi/position/r"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/n_e/position/r"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/pressure/position/r"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/pressure_rotational/position/r"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/q/position/r"
+    },
+    {
+     "ids": "hard_x_rays",
+     "path": "hard_x_rays/channel/aperture/centre/r"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/current/position/r"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/voltage/position/r"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/reference_point/r"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/embedded/position/r"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/reciprocating/plunge/collector/position/r"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/reciprocating/plunge/position_average/r"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/row/position/r"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/reference_point/r"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/b_field_phi_probe/position/r"
+    },
+    {
+     "ids": "mse",
+     "path": "mse/channel/detector/centre/r"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/aperture/centre/r"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/beamlets_group/position/r"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/source/centre/r"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/aperture/centre/r"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/geometry/centre/r"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/doppler/position/r"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/fluctuations_level/position/r"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/position/r"
+    },
+    {
+     "ids": "soft_x_rays",
+     "path": "soft_x_rays/channel/aperture/centre/r"
+    },
+    {
+     "ids": "soft_x_rays",
+     "path": "soft_x_rays/channel/detector/centre/r"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/detector/centre/r"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/grating/centre/r"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/grating/image_field/centre/r"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/aperture/centre/r"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/detector/centre/r"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/fibre_bundle/geometry/centre/r"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/polarizer/centre/r"
+    },
+    {
+     "ids": "spectrometer_x_ray_crystal",
+     "path": "spectrometer_x_ray_crystal/channel/camera/centre/r"
+    },
+    {
+     "ids": "spi",
+     "path": "spi/injector/fragment/position/r"
+    },
+    {
+     "ids": "spi",
+     "path": "spi/injector/optical_pellet_diagnostic/position/r"
+    },
+    {
+     "ids": "spi",
+     "path": "spi/injector/pellet/position/r"
+    },
+    {
+     "ids": "thomson_scattering",
+     "path": "thomson_scattering/channel/position_per_laser/r"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/beam_tracing/beam/position/r"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Major-radius coordinate of the neutral beam injector center, measured from the toroidal symmetry axis in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The radial coordinate of a neutral beam injector is the major-radius location of the injector unit center relative to the toroidal symmetry axis. It is a nonnegative geometric coordinate in the right-handed cylindrical $(R,\\\\phi,Z)$ frame, where $R$ is major radius, $\\\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nFor the injector center, the radial coordinate is related to its Cartesian coordinates by\n\n$$\nR = \\\\sqrt{x^2+y^2}\n$$\n\nwhere $x$ and $y$ are the horizontal Cartesian coordinates of the same injector center in the right-handed Cartesian $(\\\\hat{x},\\\\hat{y},\\\\hat{z})$ basis.\n\nThis quantity applies to one selected neutral beam injector unit and represents the unit-center position only. It is not an aggregate over multiple injectors and does not represent a beam trajectory, launch point, deposition location, or plasma response.\n\nIt is the neutral-beam-injector specialization of the general [radial coordinate](name:radial_coordinate), with the geometric point fixed to the injector unit center.",
+   "id": "item-026",
+   "name": "radial_coordinate_of_neutral_beam_injector",
+   "source_paths": [
+    {
+     "ids": "summary",
+     "path": "summary/heating_current_drive/nbi/position/r/value"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Major-radius coordinate at a pellet path point, equal to its perpendicular distance from the toroidal symmetry axis.",
+   "documentation": "Major-radius coordinate of pellet path point. In the right-handed cylindrical $(R,\\phi,Z)$ frame, the coordinate is defined by\n\n$$\nR = \\sqrt{x^2 + y^2}\n$$\n\nwhere $R$ is the major-radius coordinate, $\\phi$ is toroidal angle, and $Z$ is vertical height. The quantities $x$ and $y$ are the horizontal position coordinates in the right-handed Cartesian $(x,y,z)$ frame, whose vertical coordinate is $z=Z$.\n\nThis pointwise specialization of [radial coordinate](name:radial_coordinate) includes evaluation at the shattering position and involves no path averaging or integration. The [radial coordinate of pellet path](name:radial_coordinate_of_pellet_path) uses the same major-radius definition along the path. In contrast, [distance at pellet path](name:distance_at_pellet_path) is accumulated along the path rather than measured perpendicular to the toroidal symmetry axis.",
+   "id": "item-027",
+   "name": "radial_coordinate_of_pellet_path_point",
+   "source_paths": [
+    {
+     "ids": "pellets",
+     "path": "pellets/time_slice/pellet/path_profiles/position/r"
+    },
+    {
+     "ids": "spi",
+     "path": "spi/injector/shattering_position/r"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Major-radius coordinate locating the center of a poloidal magnetic-field probe in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The radial coordinate of a poloidal magnetic-field probe is the major-radius location of the probe center relative to the toroidal symmetry axis, expressed in the right-handed cylindrical $(R, c6, Z)$ frame.\n\nThe coordinate is defined by the magnitude of the displacement perpendicular to the toroidal symmetry axis:\n\n$$\nR = \\left|\\mathbf{r}_{\\perp}\\right|\n$$\n\nwhere $R$ is the major-radius coordinate and $\\mathbf{r}_{\\perp}$ is the displacement from the toroidal symmetry axis within the plane perpendicular to that axis.\n\nThis quantity applies specifically to the geometric center of one poloidal magnetic-field probe and is not an aggregate over multiple probes or a coordinate of the measured magnetic field. It identifies the radial location only; the corresponding vertical location is given by the [vertical coordinate of the poloidal magnetic-field probe](name:vertical_coordinate_of_poloidal_magnetic_field_probe).\n\nIt is the probe-specific specialization of the general [radial coordinate](name:radial_coordinate), obtained by evaluating that coordinate at the probe center.",
+   "id": "item-028",
+   "name": "radial_coordinate_of_poloidal_magnetic_field_probe",
+   "source_paths": [
+    {
+     "ids": "magnetics",
+     "path": "magnetics/b_field_pol_probe/position/r"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Radial coordinate of a Rogowski coil position, equal to the major-radius coordinate of the coil's designated geometric point in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The radial coordinate of a Rogowski coil position is the major-radius coordinate of the designated geometric point representing the coil position. It is the non-negative perpendicular distance of that point from the toroidal symmetry axis in the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nUsing any point on the toroidal symmetry axis as reference, the coordinate is defined by the transverse projection of the coil-position vector relative to that axis:\n\n$$\nR_{\\mathrm{coil}} = \\left\\| (\\mathbf{r}_{\\mathrm{coil}} - \\mathbf{o}_{\\mathcal{A}}) - \\left[(\\mathbf{r}_{\\mathrm{coil}} - \\mathbf{o}_{\\mathcal{A}}) \\cdot \\hat{Z}\\right]\\hat{Z} \\right\\|\n$$\n\nwhere $R_{\\mathrm{coil}}$ is the radial coordinate of the Rogowski coil position, $\\mathbf{r}_{\\mathrm{coil}}$ is the position vector of the designated geometric point, $\\mathbf{o}_{\\mathcal{A}}$ is any position vector on the toroidal symmetry axis $\\mathcal{A}$, $\\hat{Z}$ is the vertical unit vector along that axis, and $\\|\\cdot\\|$ denotes the Euclidean norm.\n\nThis quantity applies to the single designated geometric point used to locate the Rogowski coil. It is not an average, integral, or other aggregation over the winding path, aperture, conductor cross-section, or physical extent of the coil.\n\nThis coordinate is the radial member of the Rogowski-coil position coordinates and is distinct from the [vertical coordinate of the Rogowski coil](name:vertical_coordinate_of_rogowski_coil) and any toroidal angular coordinate of the same point. It is also distinct from the [area of the Rogowski coil](name:area_of_rogowski_coil), the [current of the Rogowski coil](name:current_of_rogowski_coil), coil orientation, and winding geometry; those quantities do not change the definition of $R_{\\mathrm{coil}}$. As a named instance of [radial coordinate](name:radial_coordinate), it is invariant under changes of toroidal angle at fixed major radius.",
+   "id": "item-029",
+   "name": "radial_coordinate_of_rogowski_coil",
+   "source_paths": [
+    {
+     "ids": "magnetics",
+     "path": "magnetics/rogowski_coil/position/r"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Major-radius coordinate of a designated shunt reference position, equal to its perpendicular distance from the toroidal symmetry axis.",
+   "documentation": "Major-radius coordinate of shunt. In the right-handed cylindrical $(R, \\phi, Z)$ frame, $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height. The coordinate is defined by\n\n$$\nR = \\sqrt{x^2 + y^2}\n$$\n\nwhere $x$ and $y$ are the two orthogonal horizontal position coordinates measured from the toroidal symmetry axis.\n\nThe reference position can be the first or second shunt terminal point or, for annular geometry, the annulus center. Each designated position has its own coordinate; no averaging over positions is implied. This is the [radial coordinate](name:radial_coordinate) evaluated at that position, not a terminal-to-terminal separation or an annulus minor radius.",
+   "id": "item-030",
+   "name": "radial_coordinate_of_shunt",
+   "source_paths": [
+    {
+     "ids": "magnetics",
+     "path": "magnetics/shunt/position/first_point/r"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/shunt/position/second_point/r"
+    },
+    {
+     "ids": "pf_plasma",
+     "path": "pf_plasma/element/geometry/annulus/r"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Temporal coordinate that assigns an ordered instant to an event or physical state relative to a chosen time origin.",
+   "documentation": "Time is the temporal coordinate $t$ that assigns an ordered instant to an event or physical state relative to a chosen temporal origin. It locates an instant; it is not itself an elapsed interval or a characteristic process duration.\n\nThe elapsed interval between two ordered instants is the difference of their time coordinates:\n\n$$\n\\Delta t = t_2 - t_1\n$$\n\nwhere $t_1$ and $t_2$ are the time coordinates of the earlier and later instants, respectively, and $\\Delta t$ is the elapsed interval between them.\n\nThe coordinate provides a shared temporal reference for associated physical quantities; it is not specific to a species, spatial region, or process, and it is neither averaged nor aggregated over a population. An event-specific timestamp, such as [breakdown initial time](name:breakdown_initial_time), selects an instant, whereas [energy confinement time](name:energy_confinement_time) and [plasma decay time due to disruption](name:plasma_decay_time_due_to_disruption) denote characteristic durations.\n\nA normalized temporal coordinate is formed by dividing a physical time coordinate by a reference duration; [normalized gyrokinetic time](name:normalized_gyrokinetic_time) is one such dimensionless coordinate.\n\nSign convention: Positive when the instant lies after the chosen temporal origin.",
+   "id": "item-031",
+   "name": "time",
+   "source_paths": [
+    {
+     "ids": "balance_of_plant",
+     "path": "balance_of_plant/time"
+    },
+    {
+     "ids": "barometry",
+     "path": "barometry/gauge/pressure/time"
+    },
+    {
+     "ids": "barometry",
+     "path": "barometry/time"
+    },
+    {
+     "ids": "b_field_non_axisymmetric",
+     "path": "b_field_non_axisymmetric/time_slice/time"
+    },
+    {
+     "ids": "b_field_non_axisymmetric",
+     "path": "b_field_non_axisymmetric/time"
+    },
+    {
+     "ids": "bolometer",
+     "path": "bolometer/camera/channel/power/time"
+    },
+    {
+     "ids": "bolometer",
+     "path": "bolometer/camera/channel/validity_timed/time"
+    },
+    {
+     "ids": "bolometer",
+     "path": "bolometer/power_density/time"
+    },
+    {
+     "ids": "bolometer",
+     "path": "bolometer/time"
+    },
+    {
+     "ids": "breeding_blanket",
+     "path": "breeding_blanket/module/layer/time_slice/time"
+    },
+    {
+     "ids": "breeding_blanket",
+     "path": "breeding_blanket/module/cooling/time_slice/time"
+    },
+    {
+     "ids": "breeding_blanket",
+     "path": "breeding_blanket/module/time_slice/time"
+    },
+    {
+     "ids": "breeding_blanket",
+     "path": "breeding_blanket/time_slice/time"
+    },
+    {
+     "ids": "breeding_blanket",
+     "path": "breeding_blanket/time"
+    },
+    {
+     "ids": "bremsstrahlung_visible",
+     "path": "bremsstrahlung_visible/channel/intensity/time"
+    },
+    {
+     "ids": "bremsstrahlung_visible",
+     "path": "bremsstrahlung_visible/channel/radiance_spectral/time"
+    },
+    {
+     "ids": "bremsstrahlung_visible",
+     "path": "bremsstrahlung_visible/channel/zeff_line_average/time"
+    },
+    {
+     "ids": "bremsstrahlung_visible",
+     "path": "bremsstrahlung_visible/time"
+    },
+    {
+     "ids": "calorimetry",
+     "path": "calorimetry/group/component/power/time"
+    },
+    {
+     "ids": "calorimetry",
+     "path": "calorimetry/group/component/energy_cumulated/time"
+    },
+    {
+     "ids": "calorimetry",
+     "path": "calorimetry/group/component/temperature_in/time"
+    },
+    {
+     "ids": "calorimetry",
+     "path": "calorimetry/group/component/temperature_out/time"
+    },
+    {
+     "ids": "calorimetry",
+     "path": "calorimetry/group/component/mass_flow/time"
+    },
+    {
+     "ids": "calorimetry",
+     "path": "calorimetry/group/component/transit_time/time"
+    },
+    {
+     "ids": "calorimetry",
+     "path": "calorimetry/cooling_loop/temperature_in/time"
+    },
+    {
+     "ids": "calorimetry",
+     "path": "calorimetry/cooling_loop/temperature_out/time"
+    },
+    {
+     "ids": "calorimetry",
+     "path": "calorimetry/cooling_loop/mass_flow/time"
+    },
+    {
+     "ids": "calorimetry",
+     "path": "calorimetry/time"
+    },
+    {
+     "ids": "camera_ir",
+     "path": "camera_ir/channel/camera/frame/time"
+    },
+    {
+     "ids": "camera_ir",
+     "path": "camera_ir/frame_analysis/time"
+    },
+    {
+     "ids": "camera_ir",
+     "path": "camera_ir/time"
+    },
+    {
+     "ids": "camera_visible",
+     "path": "camera_visible/channel/detector/frame/time"
+    },
+    {
+     "ids": "camera_visible",
+     "path": "camera_visible/time"
+    },
+    {
+     "ids": "camera_x_rays",
+     "path": "camera_x_rays/frame/time"
+    },
+    {
+     "ids": "camera_x_rays",
+     "path": "camera_x_rays/t_e_magnetic_axis/time"
+    },
+    {
+     "ids": "camera_x_rays",
+     "path": "camera_x_rays/detector_humidity/time"
+    },
+    {
+     "ids": "camera_x_rays",
+     "path": "camera_x_rays/detector_temperature/time"
+    },
+    {
+     "ids": "camera_x_rays",
+     "path": "camera_x_rays/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/position/r/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/position/phi/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/position/z/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/t_i_average/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/zeff/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/zeff_line_average/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/momentum_phi/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/ion/t_i/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/ion/velocity_phi/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/ion/velocity_pol/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/ion/n_i_over_n_e/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/bes/doppler_shift/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/bes/lorentz_shift/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/bes/radiances/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/ion_fast/radiance/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/spectrum/intensity_spectrum/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/spectrum/radiance_spectral/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/spectrum/processed_line/radiance/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/spectrum/processed_line/intensity/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/spectrum/processed_line/width/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/spectrum/processed_line/shift/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/channel/spectrum/radiance_continuum/time"
+    },
+    {
+     "ids": "charge_exchange",
+     "path": "charge_exchange/time"
+    },
+    {
+     "ids": "coils_non_axisymmetric",
+     "path": "coils_non_axisymmetric/coil/conductor/voltage/time"
+    },
+    {
+     "ids": "coils_non_axisymmetric",
+     "path": "coils_non_axisymmetric/coil/current/time"
+    },
+    {
+     "ids": "coils_non_axisymmetric",
+     "path": "coils_non_axisymmetric/coil/voltage/time"
+    },
+    {
+     "ids": "coils_non_axisymmetric",
+     "path": "coils_non_axisymmetric/coil/neutron_fast_flux_inboard/time"
+    },
+    {
+     "ids": "coils_non_axisymmetric",
+     "path": "coils_non_axisymmetric/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/linear_controller/statespace/a/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/linear_controller/statespace/b/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/linear_controller/statespace/c/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/linear_controller/statespace/d/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/linear_controller/statespace/deltat/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/linear_controller/pid/p/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/linear_controller/pid/i/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/linear_controller/pid/d/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/linear_controller/pid/tau/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/linear_controller/inputs/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/linear_controller/outputs/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/nonlinear_controller/inputs/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/nonlinear_controller/outputs/time"
+    },
+    {
+     "ids": "controllers",
+     "path": "controllers/time"
+    },
+    {
+     "ids": "core_profiles",
+     "path": "core_profiles/profiles_1d/time"
+    },
+    {
+     "ids": "core_profiles",
+     "path": "core_profiles/profiles_2d/time"
+    },
+    {
+     "ids": "core_profiles",
+     "path": "core_profiles/statistics/time"
+    },
+    {
+     "ids": "core_profiles",
+     "path": "core_profiles/time"
+    },
+    {
+     "ids": "core_sources",
+     "path": "core_sources/source/global_quantities/time"
+    },
+    {
+     "ids": "core_sources",
+     "path": "core_sources/source/profiles_1d/time"
+    },
+    {
+     "ids": "core_sources",
+     "path": "core_sources/source/code/output_flag/time"
+    },
+    {
+     "ids": "core_sources",
+     "path": "core_sources/time"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/profiles_1d/time"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/model/code/output_flag/time"
+    },
+    {
+     "ids": "core_transport",
+     "path": "core_transport/time"
+    },
+    {
+     "ids": "cryostat",
+     "path": "cryostat/description_2d/cryostat/unit/element/j_phi/time"
+    },
+    {
+     "ids": "cryostat",
+     "path": "cryostat/description_2d/thermal_shield/unit/element/j_phi/time"
+    },
+    {
+     "ids": "cryostat",
+     "path": "cryostat/time"
+    },
+    {
+     "ids": "disruption",
+     "path": "disruption/halo_currents/time"
+    },
+    {
+     "ids": "disruption",
+     "path": "disruption/profiles_1d/time"
+    },
+    {
+     "ids": "disruption",
+     "path": "disruption/time"
+    },
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/source/global_quantities/time"
+    },
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/source/profiles_1d/time"
+    },
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/source/ggd/time"
+    },
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/source/markers/time"
+    },
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/time"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/distribution/global_quantities/time"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/distribution/profiles_1d/time"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/distribution/profiles_2d/time"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/distribution/ggd/time"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/distribution/markers/time"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/power_flux_peak/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/flux_expansion/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/two_point_model/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/tilt_angle_pol/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/wetted_area/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/power_incident_fraction/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/power_incident/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/power_conducted/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/power_convected/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/power_radiated/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/power_black_body/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/power_neutrals/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/power_recombination_plasma/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/power_recombination_neutrals/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/power_currents/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/current_incident/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/target/tile/current_incident/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/wetted_area/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/power_incident/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/power_conducted/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/power_convected/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/power_radiated/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/power_black_body/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/power_neutrals/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/power_recombination_plasma/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/power_recombination_neutrals/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/power_currents/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/power_nuclear/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/particle_flux_recycled_total/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/divertor/current_incident/time"
+    },
+    {
+     "ids": "divertors",
+     "path": "divertors/time"
+    },
+    {
+     "ids": "ec_launchers",
+     "path": "ec_launchers/mirror/movement/time"
+    },
+    {
+     "ids": "ec_launchers",
+     "path": "ec_launchers/beam/frequency/time"
+    },
+    {
+     "ids": "ec_launchers",
+     "path": "ec_launchers/beam/power_launched/time"
+    },
+    {
+     "ids": "ec_launchers",
+     "path": "ec_launchers/beam/polarization/time"
+    },
+    {
+     "ids": "ec_launchers",
+     "path": "ec_launchers/beam/time"
+    },
+    {
+     "ids": "ec_launchers",
+     "path": "ec_launchers/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/t_radiation_central/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/t_radiation_central_x/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/t_radiation_central_o/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/voltage_t_radiation/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/calibration_offset/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/beam/spot/size/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/beam/spot/angle/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/beam/phase/curvature/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/beam/phase/angle/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/beam_tracing/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/psi_normalization/time"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/time"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/profiles_1d/time"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/grid_ggd/time"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/ggd/time"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/ggd_fast/time"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/statistics/time"
+    },
+    {
+     "ids": "edge_profiles",
+     "path": "edge_profiles/time"
+    },
+    {
+     "ids": "edge_sources",
+     "path": "edge_sources/grid_ggd/time"
+    },
+    {
+     "ids": "edge_sources",
+     "path": "edge_sources/source/ggd/time"
+    },
+    {
+     "ids": "edge_sources",
+     "path": "edge_sources/source/ggd_fast/time"
+    },
+    {
+     "ids": "edge_sources",
+     "path": "edge_sources/time"
+    },
+    {
+     "ids": "edge_transport",
+     "path": "edge_transport/grid_ggd/time"
+    },
+    {
+     "ids": "edge_transport",
+     "path": "edge_transport/model/ggd/time"
+    },
+    {
+     "ids": "edge_transport",
+     "path": "edge_transport/model/ggd_fast/time"
+    },
+    {
+     "ids": "edge_transport",
+     "path": "edge_transport/model/code/output_flag/time"
+    },
+    {
+     "ids": "edge_transport",
+     "path": "edge_transport/time"
+    },
+    {
+     "ids": "em_coupling",
+     "path": "em_coupling/time"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/grids_ggd/time"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/time"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time"
+    },
+    {
+     "ids": "ferritic",
+     "path": "ferritic/object/time_slice/time"
+    },
+    {
+     "ids": "ferritic",
+     "path": "ferritic/time"
+    },
+    {
+     "ids": "focs",
+     "path": "focs/b_field_z/time"
+    },
+    {
+     "ids": "focs",
+     "path": "focs/stokes_output/time"
+    },
+    {
+     "ids": "focs",
+     "path": "focs/current/time"
+    },
+    {
+     "ids": "focs",
+     "path": "focs/time"
+    },
+    {
+     "ids": "gas_injection",
+     "path": "gas_injection/pipe/flow_rate/time"
+    },
+    {
+     "ids": "gas_injection",
+     "path": "gas_injection/valve/flow_rate/time"
+    },
+    {
+     "ids": "gas_injection",
+     "path": "gas_injection/valve/electron_rate/time"
+    },
+    {
+     "ids": "gas_injection",
+     "path": "gas_injection/valve/voltage/time"
+    },
+    {
+     "ids": "gas_injection",
+     "path": "gas_injection/time"
+    },
+    {
+     "ids": "gas_pumping",
+     "path": "gas_pumping/duct/species/flow_rate/time"
+    },
+    {
+     "ids": "gas_pumping",
+     "path": "gas_pumping/duct/flow_rate/time"
+    },
+    {
+     "ids": "gas_pumping",
+     "path": "gas_pumping/time"
+    },
+    {
+     "ids": "hard_x_rays",
+     "path": "hard_x_rays/channel/radiance/time"
+    },
+    {
+     "ids": "hard_x_rays",
+     "path": "hard_x_rays/emissivity_profile_1d/time"
+    },
+    {
+     "ids": "hard_x_rays",
+     "path": "hard_x_rays/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/frequency/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/power_launched/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/power_forward/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/power_reflected/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/frequency/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/power_launched/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/power_forward/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/power_reflected/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/coupling_resistance/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/phase_forward/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/phase_reflected/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/voltage/amplitude/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/voltage/phase/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/current/amplitude/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/current/phase/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/pressure/amplitude/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/pressure/phase/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/matching_element/capacitance/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/matching_element/phase/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/strap/current/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/strap/phase/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/surface_current/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/power_launched/time"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/time"
+    },
+    {
+     "ids": "interferometer",
+     "path": "interferometer/channel/wavelength/phase_corrected/time"
+    },
+    {
+     "ids": "interferometer",
+     "path": "interferometer/channel/path_length_variation/time"
+    },
+    {
+     "ids": "interferometer",
+     "path": "interferometer/channel/n_e_line/time"
+    },
+    {
+     "ids": "interferometer",
+     "path": "interferometer/channel/n_e_line_average/time"
+    },
+    {
+     "ids": "interferometer",
+     "path": "interferometer/channel/n_e/time"
+    },
+    {
+     "ids": "interferometer",
+     "path": "interferometer/n_e_volume_average/time"
+    },
+    {
+     "ids": "interferometer",
+     "path": "interferometer/electrons_n/time"
+    },
+    {
+     "ids": "interferometer",
+     "path": "interferometer/time"
+    },
+    {
+     "ids": "iron_core",
+     "path": "iron_core/segment/magnetization_r/time"
+    },
+    {
+     "ids": "iron_core",
+     "path": "iron_core/segment/magnetization_z/time"
+    },
+    {
+     "ids": "iron_core",
+     "path": "iron_core/time"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/embedded/multi_temperature_fits/time"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/embedded/time"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/power_launched/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/power_forward/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/power_reflected/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/reflection_coefficient/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/phase_average/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/n_parallel_peak/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/position/r/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/position/phi/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/position/z/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/pressure_tank/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/n_e/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/module/power_launched/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/module/power_forward/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/module/power_reflected/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/module/reflection_coefficient/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/module/phase/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/row/position/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/row/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/power_launched/time"
+    },
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/time"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/flux_loop/flux/time"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/flux_loop/voltage/time"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/b_field_pol_probe/field/time"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/b_field_pol_probe/voltage/time"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/b_field_phi_probe/field/time"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/b_field_phi_probe/voltage/time"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/rogowski_coil/current/time"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/shunt/voltage/time"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/ip/time"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/diamagnetic_flux/time"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/time"
+    },
+    {
+     "ids": "operational_instrumentation",
+     "path": "operational_instrumentation/sensor/length/time"
+    },
+    {
+     "ids": "operational_instrumentation",
+     "path": "operational_instrumentation/sensor/acceleration/time"
+    },
+    {
+     "ids": "operational_instrumentation",
+     "path": "operational_instrumentation/sensor/strain/time"
+    },
+    {
+     "ids": "operational_instrumentation",
+     "path": "operational_instrumentation/sensor/strain_rosette/time"
+    },
+    {
+     "ids": "operational_instrumentation",
+     "path": "operational_instrumentation/sensor/temperature/time"
+    },
+    {
+     "ids": "operational_instrumentation",
+     "path": "operational_instrumentation/time"
+    },
+    {
+     "ids": "mhd",
+     "path": "mhd/grid_ggd/time"
+    },
+    {
+     "ids": "mhd",
+     "path": "mhd/ggd/time"
+    },
+    {
+     "ids": "mhd",
+     "path": "mhd/time"
+    },
+    {
+     "ids": "mhd_linear",
+     "path": "mhd_linear/time_slice/time"
+    },
+    {
+     "ids": "mhd_linear",
+     "path": "mhd_linear/time"
+    },
+    {
+     "ids": "mse",
+     "path": "mse/channel/active_spatial_resolution/time"
+    },
+    {
+     "ids": "mse",
+     "path": "mse/channel/polarization_angle/time"
+    },
+    {
+     "ids": "mse",
+     "path": "mse/time"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/power_launched/time"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/energy/time"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/beam_current_fraction/time"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/beam_power_fraction/time"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/beamlets_group/tilting/time"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/mode/counting/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/mode/spectrum/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/supply_high_voltage/voltage_set/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/supply_high_voltage/voltage_out/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/supply_low_voltage/voltage_set/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/supply_low_voltage/voltage_out/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/test_generator/frequency/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/test_generator/amplitude/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/b_field_sensor/frequency/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/b_field_sensor/amplitude/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/temperature_sensor/frequency/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/detector/temperature_sensor/amplitude/time"
+    },
+    {
+     "ids": "neutron_diagnostic",
+     "path": "neutron_diagnostic/time"
+    },
+    {
+     "ids": "ntms",
+     "path": "ntms/time_slice/time"
+    },
+    {
+     "ids": "ntms",
+     "path": "ntms/time"
+    },
+    {
+     "ids": "pellets",
+     "path": "pellets/time_slice/time"
+    },
+    {
+     "ids": "pellets",
+     "path": "pellets/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/coil/resistance_additional/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/coil/b_field_max_timed/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/coil/current/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/coil/voltage/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/coil/force_radial/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/coil/force_vertical/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/coil/force_radial_crushing/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/coil/force_vertical_crushing/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/force_limits/force/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/circuit/voltage/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/circuit/current/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/supply/voltage/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/supply/current/time"
+    },
+    {
+     "ids": "pf_active",
+     "path": "pf_active/time"
+    },
+    {
+     "ids": "pf_passive",
+     "path": "pf_passive/loop/time"
+    },
+    {
+     "ids": "pf_passive",
+     "path": "pf_passive/time"
+    },
+    {
+     "ids": "pf_plasma",
+     "path": "pf_plasma/element/time"
+    },
+    {
+     "ids": "pf_plasma",
+     "path": "pf_plasma/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/b_field_stray/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/b_field_perpendicular/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/connection_length/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/coulomb_logarithm/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/ip/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/t_e_volume_average/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/n_e_volume_average/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/ion/z_ion/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/ion/t_i_volume_average/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/ion/n_i_volume_average/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/neutral/temperature_volume_average/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/global_quantities/neutral/density_volume_average/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/b_field_lines/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/profiles_2d/time"
+    },
+    {
+     "ids": "plasma_initiation",
+     "path": "plasma_initiation/time"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_1d/time"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/profiles_2d/time"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/grid_ggd/time"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/ggd/time"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/ggd_fast/time"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/statistics/time"
+    },
+    {
+     "ids": "plasma_profiles",
+     "path": "plasma_profiles/time"
+    },
+    {
+     "ids": "plasma_sources",
+     "path": "plasma_sources/grid_ggd/time"
+    },
+    {
+     "ids": "plasma_sources",
+     "path": "plasma_sources/source/global_quantities/time"
+    },
+    {
+     "ids": "plasma_sources",
+     "path": "plasma_sources/source/profiles_1d/time"
+    },
+    {
+     "ids": "plasma_sources",
+     "path": "plasma_sources/source/ggd/time"
+    },
+    {
+     "ids": "plasma_sources",
+     "path": "plasma_sources/source/ggd_fast/time"
+    },
+    {
+     "ids": "plasma_sources",
+     "path": "plasma_sources/source/code/output_flag/time"
+    },
+    {
+     "ids": "plasma_sources",
+     "path": "plasma_sources/time"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/grid_ggd/time"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/profiles_1d/time"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/ggd/time"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/ggd_fast/time"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/model/code/output_flag/time"
+    },
+    {
+     "ids": "plasma_transport",
+     "path": "plasma_transport/time"
+    },
+    {
+     "ids": "polarimeter",
+     "path": "polarimeter/channel/faraday_angle/time"
+    },
+    {
+     "ids": "polarimeter",
+     "path": "polarimeter/channel/ellipticity/time"
+    },
+    {
+     "ids": "polarimeter",
+     "path": "polarimeter/time"
+    },
+    {
+     "ids": "pulse_schedule",
+     "path": "pulse_schedule/ic/time"
+    },
+    {
+     "ids": "pulse_schedule",
+     "path": "pulse_schedule/ec/time"
+    },
+    {
+     "ids": "pulse_schedule",
+     "path": "pulse_schedule/lh/time"
+    },
+    {
+     "ids": "pulse_schedule",
+     "path": "pulse_schedule/nbi/time"
+    },
+    {
+     "ids": "pulse_schedule",
+     "path": "pulse_schedule/density_control/time"
+    },
+    {
+     "ids": "pulse_schedule",
+     "path": "pulse_schedule/flux_control/time"
+    },
+    {
+     "ids": "pulse_schedule",
+     "path": "pulse_schedule/pf_active/time"
+    },
+    {
+     "ids": "pulse_schedule",
+     "path": "pulse_schedule/position_control/time"
+    },
+    {
+     "ids": "pulse_schedule",
+     "path": "pulse_schedule/tf/time"
+    },
+    {
+     "ids": "pulse_schedule",
+     "path": "pulse_schedule/time"
+    },
+    {
+     "ids": "radiation",
+     "path": "radiation/grid_ggd/time"
+    },
+    {
+     "ids": "radiation",
+     "path": "radiation/process/global_quantities/time"
+    },
+    {
+     "ids": "radiation",
+     "path": "radiation/process/profiles_1d/time"
+    },
+    {
+     "ids": "radiation",
+     "path": "radiation/process/ggd/time"
+    },
+    {
+     "ids": "radiation",
+     "path": "radiation/time"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/channel/phase/time"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/channel/amplitude/time"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/channel/n_e/time"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/n_e/time"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/psi_normalization/time"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/time"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/antennas_orientation/time"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/frequencies/time"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/raw_signal/time"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/phase/time"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/amplitude/time"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/fluctuations_level/time"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/fluctuations_spectrum/time"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/doppler/time"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/psi_normalization/time"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/time"
+    },
+    {
+     "ids": "refractometer",
+     "path": "refractometer/channel/bandwidth/n_e_line/time"
+    },
+    {
+     "ids": "refractometer",
+     "path": "refractometer/channel/bandwidth/phase_quadrature/time"
+    },
+    {
+     "ids": "refractometer",
+     "path": "refractometer/channel/bandwidth/time"
+    },
+    {
+     "ids": "refractometer",
+     "path": "refractometer/channel/n_e_line/time"
+    },
+    {
+     "ids": "refractometer",
+     "path": "refractometer/time"
+    },
+    {
+     "ids": "runaway_electrons",
+     "path": "runaway_electrons/profiles_1d/time"
+    },
+    {
+     "ids": "runaway_electrons",
+     "path": "runaway_electrons/grid_ggd/time"
+    },
+    {
+     "ids": "runaway_electrons",
+     "path": "runaway_electrons/ggd_fluid/time"
+    },
+    {
+     "ids": "runaway_electrons",
+     "path": "runaway_electrons/distribution/ggd/time"
+    },
+    {
+     "ids": "runaway_electrons",
+     "path": "runaway_electrons/distribution/markers/time"
+    },
+    {
+     "ids": "runaway_electrons",
+     "path": "runaway_electrons/time"
+    },
+    {
+     "ids": "sawteeth",
+     "path": "sawteeth/profiles_1d/time"
+    },
+    {
+     "ids": "sawteeth",
+     "path": "sawteeth/time"
+    },
+    {
+     "ids": "soft_x_rays",
+     "path": "soft_x_rays/channel/brightness/time"
+    },
+    {
+     "ids": "soft_x_rays",
+     "path": "soft_x_rays/channel/power/time"
+    },
+    {
+     "ids": "soft_x_rays",
+     "path": "soft_x_rays/channel/validity_timed/time"
+    },
+    {
+     "ids": "soft_x_rays",
+     "path": "soft_x_rays/time"
+    },
+    {
+     "ids": "spectrometer_mass",
+     "path": "spectrometer_mass/channel/time"
+    },
+    {
+     "ids": "spectrometer_mass",
+     "path": "spectrometer_mass/residual_spectrum/time"
+    },
+    {
+     "ids": "spectrometer_mass",
+     "path": "spectrometer_mass/time"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/detector_position_parameter/time"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/line_of_sight/second_point/time"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/line_of_sight/position_parameter/time"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/supply_high_voltage/voltage_set/time"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/radiance_spectral/time"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/intensity_spectrum/time"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/processed_line/radiance/time"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/processed_line/intensity/time"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/channel/validity_timed/time"
+    },
+    {
+     "ids": "spectrometer_uv",
+     "path": "spectrometer_uv/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/active_spatial_resolution/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/grating_spectrometer/radiance_spectral/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/grating_spectrometer/intensity_spectrum/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/grating_spectrometer/processed_line/radiance/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/grating_spectrometer/processed_line/intensity/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/filter_spectrometer/output_voltage/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/filter_spectrometer/photoelectric_voltage/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/filter_spectrometer/photon_count/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/validity_timed/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/isotope_ratios/isotope/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/isotope_ratios/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/polarization_spectroscopy/time"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/time"
+    },
+    {
+     "ids": "spectrometer_x_ray_crystal",
+     "path": "spectrometer_x_ray_crystal/channel/frame/time"
+    },
+    {
+     "ids": "spectrometer_x_ray_crystal",
+     "path": "spectrometer_x_ray_crystal/channel/profiles_line_integrated/time"
+    },
+    {
+     "ids": "spectrometer_x_ray_crystal",
+     "path": "spectrometer_x_ray_crystal/time"
+    },
+    {
+     "ids": "spi",
+     "path": "spi/time"
+    },
+    {
+     "ids": "summary",
+     "path": "summary/time"
+    },
+    {
+     "ids": "temporary",
+     "path": "temporary/dynamic_float1d/value/time"
+    },
+    {
+     "ids": "temporary",
+     "path": "temporary/dynamic_integer1d/value/time"
+    },
+    {
+     "ids": "temporary",
+     "path": "temporary/dynamic_float2d/value/time"
+    },
+    {
+     "ids": "temporary",
+     "path": "temporary/dynamic_integer2d/value/time"
+    },
+    {
+     "ids": "temporary",
+     "path": "temporary/dynamic_float3d/value/time"
+    },
+    {
+     "ids": "temporary",
+     "path": "temporary/dynamic_integer3d/value/time"
+    },
+    {
+     "ids": "temporary",
+     "path": "temporary/dynamic_float4d/value/time"
+    },
+    {
+     "ids": "temporary",
+     "path": "temporary/dynamic_float5d/value/time"
+    },
+    {
+     "ids": "temporary",
+     "path": "temporary/dynamic_float6d/value/time"
+    },
+    {
+     "ids": "temporary",
+     "path": "temporary/time"
+    },
+    {
+     "ids": "thomson_scattering",
+     "path": "thomson_scattering/channel/delta_position/time"
+    },
+    {
+     "ids": "thomson_scattering",
+     "path": "thomson_scattering/channel/distance_separatrix_midplane/time"
+    },
+    {
+     "ids": "thomson_scattering",
+     "path": "thomson_scattering/channel/t_e/time"
+    },
+    {
+     "ids": "thomson_scattering",
+     "path": "thomson_scattering/channel/n_e/time"
+    },
+    {
+     "ids": "thomson_scattering",
+     "path": "thomson_scattering/laser/energy_in/time"
+    },
+    {
+     "ids": "thomson_scattering",
+     "path": "thomson_scattering/laser/energy_out/time"
+    },
+    {
+     "ids": "thomson_scattering",
+     "path": "thomson_scattering/time"
+    },
+    {
+     "ids": "tf",
+     "path": "tf/coil/conductor/voltage/time"
+    },
+    {
+     "ids": "tf",
+     "path": "tf/coil/current/time"
+    },
+    {
+     "ids": "tf",
+     "path": "tf/coil/voltage/time"
+    },
+    {
+     "ids": "tf",
+     "path": "tf/coil/neutron_fast_flux_inboard/time"
+    },
+    {
+     "ids": "tf",
+     "path": "tf/field_map/time"
+    },
+    {
+     "ids": "tf",
+     "path": "tf/b_field_phi_vacuum_r/time"
+    },
+    {
+     "ids": "tf",
+     "path": "tf/delta_b_field_phi_vacuum_r/time"
+    },
+    {
+     "ids": "tf",
+     "path": "tf/time"
+    },
+    {
+     "ids": "transport_solver_numerics",
+     "path": "transport_solver_numerics/time_step/time"
+    },
+    {
+     "ids": "transport_solver_numerics",
+     "path": "transport_solver_numerics/time_step_average/time"
+    },
+    {
+     "ids": "transport_solver_numerics",
+     "path": "transport_solver_numerics/time_step_min/time"
+    },
+    {
+     "ids": "transport_solver_numerics",
+     "path": "transport_solver_numerics/solver_1d/time"
+    },
+    {
+     "ids": "transport_solver_numerics",
+     "path": "transport_solver_numerics/boundary_conditions_ggd/time"
+    },
+    {
+     "ids": "transport_solver_numerics",
+     "path": "transport_solver_numerics/restart_files/time"
+    },
+    {
+     "ids": "transport_solver_numerics",
+     "path": "transport_solver_numerics/time"
+    },
+    {
+     "ids": "turbulence",
+     "path": "turbulence/grid_2d/time"
+    },
+    {
+     "ids": "turbulence",
+     "path": "turbulence/profiles_2d/time"
+    },
+    {
+     "ids": "turbulence",
+     "path": "turbulence/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/first_wall_power_flux_peak/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/first_wall_power_flux_peak_outside_divertors/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/description_2d/limiter/unit/midplane_power_density_nuclear/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/description_2d/limiter/unit/power_nuclear/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/description_2d/mobile/unit/outline/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/description_2d/vessel/unit/element/j_phi/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/description_ggd/grid_ggd/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/description_ggd/material/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/description_ggd/component/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/description_ggd/thickness/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/description_ggd/brdf/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/description_ggd/ggd/time"
+    },
+    {
+     "ids": "wall",
+     "path": "wall/time"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/global_quantities/time"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/profiles_1d/time"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/profiles_2d/time"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/beam_tracing/time"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/full_wave/time"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/time"
+    },
+    {
+     "ids": "workflow",
+     "path": "workflow/time_loop/workflow_cycle/time"
+    },
+    {
+     "ids": "workflow",
+     "path": "workflow/time"
+    },
+    {
+     "ids": "core_instant_changes",
+     "path": "core_instant_changes/change/profiles_1d/time"
+    },
+    {
+     "ids": "core_instant_changes",
+     "path": "core_instant_changes/time"
+    },
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/source/markers/orbit_integrals_instant/time_orbit"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/distribution/markers/orbit_integrals_instant/time_orbit"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/reciprocating/plunge/time_within_plunge"
+    },
+    {
+     "ids": "ntms",
+     "path": "ntms/time_slice/mode/detailed_evolution/time_detailed"
+    },
+    {
+     "ids": "real_time_data",
+     "path": "real_time_data/topic/time_stamp"
+    },
+    {
+     "ids": "refractometer",
+     "path": "refractometer/channel/bandwidth/time_detector"
+    },
+    {
+     "ids": "runaway_electrons",
+     "path": "runaway_electrons/distribution/markers/orbit_integrals_instant/time_orbit"
+    }
+   ],
+   "unit": "s"
+  },
+  {
+   "description": "Toroidal angle of a point is its azimuth about the symmetry axis, measured from a fixed reference direction in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Toroidal angle of a point is its azimuth about the toroidal symmetry axis in the right-handed cylindrical $(R, \\phi, Z)$ frame. Here $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nUsing a right-handed Cartesian $(x, y, z)$ frame with its origin on the symmetry axis, vertical coordinate $z$ aligned with $Z$, and the positive $x$ direction defining the fixed zero-angle reference, the coordinate is\n\n$$\n\\phi = \\operatorname{atan2}(y, x)\n$$\n\nwhere $x$ and $y$ are the horizontal Cartesian coordinates of the point, and $\\operatorname{atan2}$ returns the quadrant-resolved azimuth.\n\nThis coordinate applies pointwise to any position away from the symmetry axis, where the azimuth is defined; it is not restricted to a particular object or trajectory. It specifies position, not propagation direction or viewing direction. Angles differing by full revolutions identify the same toroidal location.\n\nThe [toroidal angle of a control surface](name:toroidal_angle_of_control_surface) and the [toroidal angle of launching position](name:toroidal_angle_of_launching_position) evaluate this same geometric coordinate at their respective loci.\n\nSign convention: Positive when angular displacement from the positive $x$ direction is counterclockwise as viewed from the positive vertical side looking toward decreasing $Z$.",
+   "id": "item-032",
+   "name": "toroidal_angle",
+   "source_paths": [
+    {
+     "ids": "b_field_non_axisymmetric",
+     "path": "b_field_non_axisymmetric/time_slice/field_map/grid/phi"
+    },
+    {
+     "ids": "gas_injection",
+     "path": "gas_injection/pipe/second_point/phi"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/beamlets_group/beamlets/positions/phi"
+    },
+    {
+     "ids": "pellets",
+     "path": "pellets/time_slice/pellet/path_profiles/position/phi"
+    }
+   ],
+   "unit": "rad"
+  },
+  {
+   "description": "Toroidal angular coordinate of a beamlet-group center around the machine symmetry axis, using the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The quantity is the toroidal angular coordinate of the representative center position of a beamlet group about the machine symmetry axis. It locates the group in the toroidal direction and is distinct from the position of any individual beamlet.\n\nIn the right-handed cylindrical $(R,\\phi,Z)$ frame, the group-center position is represented by\n\n$$\n\\mathbf{r}_c = R_c\\hat{\\mathbf{R}}(\\phi_c) + Z_c\\hat{\\mathbf{Z}}\n$$\n\nwhere $\\mathbf{r}_c$ is the beamlet-group center position, $R_c$ is its major-radius coordinate, $Z_c$ is its vertical coordinate, $\\phi_c$ is its toroidal angle, $\\hat{\\mathbf{R}}(\\phi_c)$ is the radial unit vector at that angle, and $\\hat{\\mathbf{Z}}$ is the vertical unit vector. The basis is $(\\hat{R},\\hat{\\phi},\\hat{Z})$, with $\\hat{R}\\times\\hat{\\phi}=\\hat{Z}$.\n\nThe scope is the defined center position of the beamlet group as a whole. No aggregation over the toroidal angles of individual beamlets is implied; the quantity does not represent an individual beamlet's location, direction, trajectory, radial coordinate, or vertical coordinate. Together with the center's radial and vertical coordinates, it specifies the group's cylindrical position. Its angular convention is the same as that used for the [toroidal angle of an antenna strap](name:toroidal_angle_of_antenna_strap), while the owning object is different.\n\nSign convention: Positive when the center's angular displacement is in the $+\\hat{\\phi}$ direction, toward increasing toroidal angle $\\phi$ in the right-handed cylindrical $(R,\\phi,Z)$ frame.",
+   "id": "item-033",
+   "name": "toroidal_angle_of_beamlet_group",
+   "source_paths": [
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/beamlets_group/position/phi"
+    }
+   ],
+   "unit": "rad"
+  },
+  {
+   "description": "Toroidal angle of the measurement position is its azimuth about the symmetry axis, measured from a fixed reference direction in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Toroidal angle of measurement position. Using a right-handed Cartesian $(x, y, z)$ frame with its origin on the symmetry axis, vertical coordinate $z$ aligned with $Z$, and the positive $x$ direction defining the fixed zero-angle reference, the coordinate is\n\n$$\n\\phi = \\operatorname{atan2}(y, x)\n$$\n\nwhere $x$ and $y$ are the horizontal Cartesian coordinates of the measurement position, and $\\operatorname{atan2}$ returns the quadrant-resolved azimuth.\n\nThe coordinate applies pointwise at each measurement position away from the symmetry axis, where azimuth is defined. It specifies position, not viewing or propagation direction, and is not an average over positions. Angles differing by full revolutions identify the same toroidal location.\n\nThis is the [toroidal angle](name:toroidal_angle) evaluated at the measurement position; [toroidal angle of control surface](name:toroidal_angle_of_control_surface) evaluates the same geometric coordinate on a control surface.\n\nSign convention: Positive when angular displacement from the positive $x$ direction is counterclockwise as viewed from the positive vertical side looking toward decreasing $Z$.",
+   "id": "item-034",
+   "name": "toroidal_angle_of_measurement_position",
+   "source_paths": [
+    {
+     "ids": "barometry",
+     "path": "barometry/gauge/position/phi"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/position/phi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/j_parallel/position/phi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/j_phi/position/phi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/n_e/position/phi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/pressure/position/phi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/pressure_rotational/position/phi"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/q/position/phi"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/current/position/phi"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/pressure/position/phi"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/voltage/position/phi"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/embedded/position/phi"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/reciprocating/plunge/collector/position/phi"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/b_field_phi_probe/position/phi"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/b_field_pol_probe/position/phi"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/flux_loop/position/phi"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/rogowski_coil/position/phi"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/doppler/position/phi"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/fluctuations_level/position/phi"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/position/phi"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/light_collection_efficiencies/positions/phi"
+    },
+    {
+     "ids": "spectrometer_x_ray_crystal",
+     "path": "spectrometer_x_ray_crystal/channel/reflector/centre/phi"
+    },
+    {
+     "ids": "spi",
+     "path": "spi/injector/optical_pellet_diagnostic/position/phi"
+    },
+    {
+     "ids": "summary",
+     "path": "summary/heating_current_drive/nbi/position/phi/value"
+    },
+    {
+     "ids": "thomson_scattering",
+     "path": "thomson_scattering/channel/position/phi"
+    }
+   ],
+   "unit": "rad"
+  },
+  {
+   "description": "Toroidal angle coordinate of a wave beam position along its propagation path",
+   "documentation": "",
+   "id": "item-035",
+   "name": "toroidal_coordinate",
+   "source_paths": [
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/beam_tracing/beam/position/phi"
+    }
+   ],
+   "unit": "rad"
+  },
+  {
+   "description": "Azimuthal location of a beam-tracing point around the machine symmetry axis, expressed by the toroidal angle in the right-handed (R, \u03c6, Z) frame.",
+   "documentation": "The toroidal coordinate $\\phi$ identifies the azimuthal location of a beam-tracing point about the machine symmetry axis. It is the angular coordinate of that geometric point, rather than a beam direction or a field value sampled at the point.\n\nThe coordinate is defined from the point's horizontal Cartesian position by:\n\n$$\n\\phi = \\operatorname{atan2}(Y,X)\n$$\n\nwhere $X$ and $Y$ are the horizontal position coordinates in the right-handed Cartesian $(\\hat{x},\\hat{y},\\hat{z})$ basis, with $\\hat{z}=\\hat{Z}$. In the right-handed cylindrical $(R,\\phi,Z)$ frame, $R$ is major radius and $Z$ is vertical height; the $\\phi=0$ reference follows the facility coordinate convention. This is the beam-tracing-point instance of the general [toroidal coordinate](name:toroidal_coordinate).\n\nSign convention: Positive when the point lies in the direction of increasing toroidal angle $\\phi$, counter-clockwise when viewed from above along $+\\hat{Z}$.",
+   "id": "item-036",
+   "name": "toroidal_coordinate_at_beam_tracing_point",
+   "source_paths": [
+    {
+     "ids": "ece",
+     "path": "ece/channel/beam_tracing/beam/position/phi"
+    }
+   ],
+   "unit": "rad"
+  },
+  {
+   "description": "Toroidal-angle coordinate of the middle reference position of a lower-hybrid antenna row in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The toroidal coordinate $\\phi$ locates the middle reference position of a lower-hybrid antenna row around the machine symmetry axis. It is the angular coordinate in the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius and $Z$ is vertical height.\n\nThis coordinate specifies the row's toroidal location and does not determine its radial or vertical location. The corresponding radial location is given by the radial coordinate of the lower-hybrid antenna row.\n\nSign convention: Positive when $\\phi$ increases counter-clockwise when viewed from above along the $+Z$ direction.",
+   "id": "item-037",
+   "name": "toroidal_coordinate_of_lower_hybrid_antenna_row",
+   "source_paths": [
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/row/position/phi"
+    }
+   ],
+   "unit": "rad"
+  },
+  {
+   "description": "Toroidal azimuthal coordinate of a pellet\u2019s center of mass, locating the pellet around the machine symmetry axis in cylindrical geometry.",
+   "documentation": "This quantity is the azimuthal position of the pellet center of mass around the toroidal symmetry axis, expressed as the angle coordinate in the right-handed cylindrical $(R, \\phi, Z)$ frame.\n\nThe toroidal coordinate is defined from the horizontal Cartesian coordinates of the pellet center of mass by\n\n$$\n\\phi = \\operatorname{atan2}(y,x)\n$$\n\nwhere $x$ and $y$ are the horizontal Cartesian coordinates in the right-handed Cartesian $(\\hat{x}, \\hat{y}, \\hat{z})$ basis, with $\\hat{z}=\\hat{Z}$. The coordinate is periodic over one complete toroidal circuit and identifies the pellet\u2019s azimuthal location, distinct from the post-shattering [toroidal coordinate of a pellet fragment](name:toroidal_coordinate_of_pellet_fragment).\n\nThe angle uses the same geometric convention as the general [toroidal angle](name:toroidal_angle), but is evaluated at the pellet center of mass.\n\nSign convention: Positive when increasing $phi$ follows the direction of increasing toroidal angle in the right-handed cylindrical $(R, \\phi, Z)$ frame, counter-clockwise when viewed from above $+\\hat{Z}$.",
+   "id": "item-038",
+   "name": "toroidal_coordinate_of_pellet",
+   "source_paths": [
+    {
+     "ids": "spi",
+     "path": "spi/injector/pellet/position/phi"
+    }
+   ],
+   "unit": "rad"
+  },
+  {
+   "description": "Azimuthal location of a shattered-pellet fragment\u2019s center of mass around the machine symmetry axis, expressed in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The quantity is the toroidal angle $\\phi_f$ of a shattered-pellet fragment\u2019s center of mass. It specifies that position around the machine symmetry axis in the right-handed cylindrical $(\\hat{R},\\hat{\\phi},\\hat{Z})$ frame, whose coordinate values are $(R,\\phi,Z)$; $R$ is major radius and $Z$ is vertical height.\n\nUsing Cartesian coordinates $(x_f,y_f,z_f)$ of the same center of mass in the right-handed $(\\hat{x},\\hat{y},\\hat{z})$ basis, the toroidal angle is\n\n$$\n\\phi_f = \\operatorname{atan2}(y_f,x_f)\n$$\n\nwhere $\\operatorname{atan2}$ gives the oriented azimuth relative to the defined $\\phi=0$ direction. The angle is periodic modulo $2\\pi$ and is distinct from the [toroidal coordinate at the shattering position](name:toroidal_coordinate_at_shattering_position) and the [toroidal coordinate of the intact pellet](name:toroidal_coordinate_of_pellet).\n\nSign convention: Positive when the fragment center of mass lies in the direction of increasing toroidal angle $\\phi$.",
+   "id": "item-039",
+   "name": "toroidal_coordinate_of_pellet_fragment",
+   "source_paths": [
+    {
+     "ids": "spi",
+     "path": "spi/injector/fragment/position/phi"
+    }
+   ],
+   "unit": "rad"
+  },
+  {
+   "description": "Non-negative radius-like label of the nested magnetic flux surface coinciding with the internal transport barrier, derived from enclosed toroidal magnetic flux rather than geometric distance.",
+   "documentation": "The toroidal-flux coordinate at the internal transport barrier is the non-negative, radius-like label of the nested magnetic flux surface on which the barrier is located. It identifies the barrier by magnetic-surface position and is not a direct geometric distance.\n\nThe coordinate is defined from the enclosed toroidal magnetic flux:\n\n$$\n\\rho_{\\mathrm{tor}} = \\sqrt{\\frac{\\Phi_{\\mathrm{tor}}}{\\pi B_0}}\n$$\n\nwhere $\\rho_{\\mathrm{tor}}$ is the toroidal-flux coordinate, $\\Phi_{\\mathrm{tor}}$ is the toroidal magnetic flux enclosed by the associated magnetic surface, $B_0$ is the positive reference toroidal magnetic field, and $\\pi$ is the mathematical circle constant.\n\nThe locus is the internal transport barrier, represented as a particular nested magnetic flux surface rather than the entire plasma or a finite transport-barrier region. This quantity has no species or charge-state aggregation and is not a spatial average or an integral over a region.\n\nIt is the locus-specific evaluation of the parent [toroidal flux coordinate](name:toroidal_flux_coordinate). Unlike the [normalized toroidal-flux coordinate at the internal transport barrier](name:normalized_toroidal_flux_coordinate_at_internal_transport_barrier), it retains the radius-like coordinate scale rather than applying boundary normalization.",
+   "id": "item-040",
+   "name": "toroidal_flux_coordinate_at_internal_transport_barrier",
+   "source_paths": [
+    {
+     "ids": "summary",
+     "path": "summary/local/itb/position/rho_tor"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Non-negative radius-like toroidal-flux label identifying the magnetic flux surface at the core-side shoulder of the H-mode edge transport barrier.",
+   "documentation": "This quantity is the non-negative, radius-like toroidal-flux label of the magnetic flux surface at the H-mode [pedestal top](name:normalized_poloidal_flux_coordinate_of_pedestal), the core-side shoulder of the edge transport barrier. It locates that surface on the physical toroidal-flux scale rather than specifying a geometric distance.\n\nThe coordinate is defined from enclosed toroidal magnetic flux by:\n\n$$\n\\rho_{\\rm tor} = \\sqrt{\\frac{\\Phi_{\\rm tor}}{\\pi B_0}}\n$$\n\nwhere $\\rho_{\\rm tor}$ is the toroidal flux coordinate, $\\Phi_{\\rm tor}$ is the enclosed toroidal magnetic flux, $B_0$ is the positive reference vacuum toroidal-field magnitude that sets the coordinate scale, and $\\pi$ is the circular constant.\n\nThe value applies to the single nested magnetic flux surface passing through the pedestal top. It is a local flux-surface label, not a flux-surface or volume average, and it has no particle-population or charge-state aggregation.\n\nThis is the pedestal-top specialization of the parent [toroidal flux coordinate](name:toroidal_flux_coordinate), obtained by evaluating that coordinate on the pedestal-top surface. Unlike the [normalized toroidal flux coordinate at the pedestal top](name:normalized_toroidal_flux_coordinate_at_pedestal_top), it retains the radius-like physical scale of the toroidal flux coordinate.",
+   "id": "item-041",
+   "name": "toroidal_flux_coordinate_at_pedestal_top",
+   "source_paths": [
+    {
+     "ids": "summary",
+     "path": "summary/local/pedestal/position/rho_tor"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Toroidal flux coordinate at the plasma boundary is the non-negative, radius-like label of the magnetic flux surface evaluated there, derived from enclosed toroidal magnetic flux using a positive reference vacuum toroidal field.",
+   "documentation": "Toroidal flux coordinate\n\nAt the plasma boundary, this quantity is the non-negative, radius-like label assigned to the magnetic flux surface there. It is derived from enclosed toroidal magnetic flux using a positive reference vacuum toroidal field.\n\nThe coordinate is defined by\n\n$$\n\\rho_{\\mathrm{tor}} = \\sqrt{\\Phi/(\\pi B_0)}\n$$\n\nwhere $\\rho_{\\mathrm{tor}}$ is this toroidal flux coordinate at the plasma boundary, $\\Phi$ is the [toroidal magnetic flux at the plasma boundary](name:toroidal_magnetic_flux_at_plasma_boundary) enclosed by that surface, $B_0$ is the positive vacuum toroidal magnetic field at the reference major radius, and $\\pi$ is the circle constant. The same reference field is used for all surfaces in the coordinate definition.\n\nThe quantity is a single value for the selected plasma boundary, not a flux-surface average or an integral over a finite region. Although radius-like, it is not a geometric major- or minor-radius measurement and is not normalized to unity.\n\nThis is the boundary evaluation of the [toroidal flux coordinate](name:toroidal_flux_coordinate) and supplies its outer normalization endpoint. Dividing the coordinate on any labeled surface by this nonzero boundary value gives the [normalized toroidal flux coordinate](name:normalized_toroidal_flux_coordinate); its value at the boundary, the normalized toroidal flux coordinate at the plasma boundary, is one. The [toroidal flux coordinate at the magnetic axis](name:toroidal_flux_coordinate_of_magnetic_axis) is zero because the enclosed toroidal magnetic flux vanishes there.\n\nThe last closed magnetic flux surface: the outermost flux surface on which field lines close on themselves, bounding the confined plasma. Where $\\psi = \\psi_{\\mathrm{LCFS}}$, $\\psi$ is poloidal magnetic flux; $\\psi_{\\mathrm{LCFS}}$ is its value on the last closed flux surface.",
+   "id": "item-042",
+   "name": "toroidal_flux_coordinate_at_plasma_boundary",
+   "source_paths": [
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/boundary/rho_tor"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/global_quantities/rho_tor_boundary"
+    },
+    {
+     "ids": "summary",
+     "path": "summary/local/separatrix/position/rho_tor"
+    },
+    {
+     "ids": "summary",
+     "path": "summary/local/separatrix_average/position/rho_tor"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Value of the radius-like toroidal-flux label on the magnetic surface passing through the magnetic axis; it is zero because enclosed toroidal flux vanishes there.",
+   "documentation": "The toroidal flux coordinate at the magnetic axis is the value of the radius-like flux-surface label on the magnetic-axis reference surface. It identifies the origin of the toroidal-flux radial coordinate and is not a geometric distance from the machine symmetry axis.\n\nThe coordinate is defined by\n\n$$\n\\rho_{\\mathrm{tor}} = \\sqrt{\\frac{\\Phi_{\\mathrm{tor}}}{\\pi B_0}}\n$$\n\nwhere $\\rho_{\\mathrm{tor}}$ is the toroidal flux coordinate, $\\Phi_{\\mathrm{tor}}$ is the toroidal magnetic flux enclosed by the magnetic surface, and $B_0$ is the positive reference vacuum toroidal magnetic-field strength. At the magnetic axis, the enclosed toroidal flux is zero, so this value is zero.\n\nThe quantity applies to the single magnetic-axis locus and is neither a flux-surface average nor an integral over a finite region. It is the axis value of the parent [toroidal flux coordinate](name:toroidal_flux_coordinate), not the coordinate of an arbitrary flux surface or a geometric major- or minor-radius measurement.\n\nThe [toroidal magnetic flux](name:toroidal_magnetic_flux) supplies the enclosed-flux quantity in the defining relation, while the corresponding normalized toroidal-flux coordinate uses axis and boundary values to form a dimensionless radial label.",
+   "id": "item-043",
+   "name": "toroidal_flux_coordinate_of_magnetic_axis",
+   "source_paths": [
+    {
+     "ids": "summary",
+     "path": "summary/local/magnetic_axis/position/rho_tor"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical Z coordinate of a beam-tracing beam position along its propagation path, expressed in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The quantity is the vertical coordinate of a ray or beam position evaluated along the propagation path of a beam-tracing beam. It identifies the position's height in the right-handed cylindrical $(R, \\phi, Z)$ frame with basis $(\\hat{R}, \\hat{\\phi}, \\hat{Z})$, where $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nThe coordinate is the projection of the beam position onto the vertical direction:\n\n$$\nz = \\mathbf{r} \\cdot \\hat{Z}\n$$\n\nwhere $z$ is the vertical coordinate, $\\mathbf{r}$ is the position vector of the beam point, and $\\hat{Z}$ is the vertical unit vector of the right-handed cylindrical frame.\n\nThis quantity applies to each beam position along the propagation path and is not aggregated over path positions or over multiple rays or beams. It describes geometric location only; it is not a wave amplitude, magnetic or electric field component, or propagation-direction quantity.\n\nIt is distinct from the [vertical coordinate of the launching position](name:vertical_coordinate_of_launching_position), which identifies the beam's physical launch point rather than a general position along the path. At the launch point, the two coordinates may have the same value.",
+   "id": "item-044",
+   "name": "vertical_coordinate_of_beam_tracing_beam",
+   "source_paths": [
+    {
+     "ids": "waves",
+     "path": "waves/coherent_wave/beam_tracing/beam/position/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical coordinate of the constraint position specifies its signed height from the zero-height plane, parallel to the symmetry axis in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Vertical coordinate of the constraint position is its signed height relative to the zero-height plane in the right-handed cylindrical $(R,\\phi,Z)$ frame. Here $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height parallel to the toroidal symmetry axis.\n\nThe coordinate is defined by\n\n$$\nZ = \\mathbf{x}\\cdot\\hat{\\mathbf{z}}\n$$\n\nwhere $\\mathbf{x}$ is the position vector of the constraint position measured from the coordinate origin, and $\\hat{\\mathbf{z}}$ is the upward unit vector along the symmetry axis.\n\nThis quantity applies individually at each constraint position. It is a point coordinate, not a spatial average of position or the value of the constrained physical observable.\n\nThe same vertical projection defines the [vertical coordinate of a measurement position](name:vertical_coordinate_of_measurement_position), while this quantity is specifically evaluated at the constraint position.\n\nSign convention: Positive when the constraint position lies above the zero-height plane along the upward unit vector $\\hat{\\mathbf{z}}$.",
+   "id": "item-045",
+   "name": "vertical_coordinate_of_constraint_position",
+   "source_paths": [
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/j_parallel/position/z"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/j_phi/position/z"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/pressure/position/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical Z-coordinate of a diagnostic component's center in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The vertical coordinate $Z$ of a diagnostic component's center identifies the height of the hardware element in the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is the perpendicular distance from the toroidal symmetry axis and $\\phi$ is the toroidal angle increasing counter-clockwise when viewed from above $+\\hat{Z}$.\n\nThis coordinate is determined from engineering surveys or machine CAD models and enters the geometry setup for forward modeling, line-of-sight tracing, and diagnostic beam or ray propagation. It is used together with the corresponding major-radius coordinate to fully specify the poloidal position of a component. The analogous coordinate for optical hardware is given by [vertical_coordinate_of_optical_element](name:vertical_coordinate_of_optical_element), while [vertical_coordinate_of_measurement_position](name:vertical_coordinate_of_measurement_position) provides the same coordinate for an abstract measurement point rather than a physical hardware center.\n\nTypical values span from about $-2$ to $+2$ m in medium-sized tokamaks, with correspondingly larger ranges for bigger devices.\n\nSign convention: Positive when the component center lies above the machine equatorial plane in the $+Z$ direction.",
+   "id": "item-046",
+   "name": "vertical_coordinate_of_diagnostic_component_centre",
+   "source_paths": [],
+   "unit": "m"
+  },
+  {
+   "description": "Signed vertical coordinate of an electron-cyclotron-emission channel\u2019s measurement position in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The vertical coordinate of an electron-cyclotron-emission (ECE) channel is the signed projection of its measurement position onto the vertical direction.\n\n$$\nZ_{\\mathrm{ECE}} = \\mathbf{r}_{\\mathrm{ECE}} \\cdot \\hat{Z}\n$$\n\nwhere $Z_{\\mathrm{ECE}}$ is the vertical coordinate, $\\mathbf{r}_{\\mathrm{ECE}}$ is the position vector of the channel\u2019s measurement location, and $\\hat{Z}$ is the vertical unit vector in the right-handed cylindrical $(R, \\phi, Z)$ frame.\n\nThis quantity applies to the measurement position associated with one ECE channel and is not averaged or summed over channels. It describes the channel position rather than an ECE signal, frequency, or plasma-field value.\n\nIt is distinct from the radial coordinate $R$ and toroidal angle $\\phi$. The [vertical coordinate of a measurement position](name:vertical_coordinate_of_measurement_position) expresses the same geometric quantity for a generic measurement location, whereas this entry retains the ECE-channel locus.\n\nSign convention: Positive when the ECE channel measurement position lies in the direction of increasing vertical coordinate $Z$.",
+   "id": "item-047",
+   "name": "vertical_coordinate_of_ece_channel",
+   "source_paths": [
+    {
+     "ids": "ece",
+     "path": "ece/channel/position/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical Z coordinate of a position point associated with one flux loop in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The quantity is the vertical coordinate $Z$ of a position point associated with one flux loop. It locates that point along the vertical direction in the right-handed cylindrical $(R, \\phi, Z)$ frame.\n\nHere $Z$ denotes vertical height, $R$ denotes major radius from the symmetry axis, and $\\phi$ denotes toroidal angle. The value applies to an individual position point of a single flux loop; it is not a loop-area quantity, magnetic flux, voltage, or an aggregate over turns, points, or multiple loops. No population or plasma-region restriction is implied.\n\nTogether with the corresponding radial and toroidal position coordinates, this coordinate locates the flux-loop point in space. It is the flux-loop-specific counterpart of the [vertical coordinate of a measurement position](name:vertical_coordinate_of_measurement_position), which applies the same geometric concept to a generic measurement location.\n\nSign convention: Positive when the flux-loop position lies in the +Z direction of the right-handed cylindrical $(R, \\phi, Z)$ frame.",
+   "id": "item-048",
+   "name": "vertical_coordinate_of_flux_loop",
+   "source_paths": [
+    {
+     "ids": "magnetics",
+     "path": "magnetics/flux_loop/position/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical coordinate of a specified ion-cyclotron heating antenna position, giving its signed height relative to the origin of the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Vertical coordinate of an ion-cyclotron heating antenna position is its signed height relative to the coordinate-origin plane. In the right-handed cylindrical $(R, \\phi, Z)$ frame, $R$ denotes distance from the toroidal symmetry axis, $\\phi$ denotes toroidal angle, and $Z$ denotes vertical coordinate.\n\nThe vertical coordinate is defined by\n\n$$\nZ = \\mathbf{x}\\cdot\\hat{\\mathbf{z}}\n$$\n\nwhere $\\mathbf{x}$ is the position vector measured from the coordinate origin and $\\hat{\\mathbf{z}}$ is the upward-directed unit vector along the toroidal symmetry axis.\n\nThis quantity locates the specified antenna-module pressure position, not the separate reference point used to define poloidal angles. It does not imply an antenna geometric center and is distinct from the [vertical coordinate of an antenna strap](name:vertical_coordinate_of_antenna_strap), which locates the strap's annular geometric center.\n\nSign convention: Positive when the specified position lies above the plane through the coordinate origin perpendicular to the toroidal symmetry axis.",
+   "id": "item-049",
+   "name": "vertical_coordinate_of_ion_cyclotron_heating_antenna",
+   "source_paths": [
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/pressure/position/z"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/reference_point/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical Z-coordinate of the reference point of a lower-hybrid antenna row in the right-handed cylindrical (R, \u03c6, Z) frame, where R is major radius, \u03c6 is toroidal angle, and Z is vertical height.",
+   "documentation": "Vertical $Z$-coordinate of the reference point of a lower-hybrid antenna row is the projection of that row reference point onto $\\hat{Z}$ in the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nFor a row reference point with position vector $\\mathbf{r}_{\\mathrm{ref,row}}$, the coordinate is defined by:\n\n$$\nZ_{\\mathrm{row}} = \\mathbf{r}_{\\mathrm{ref,row}} \\cdot \\hat{Z}\n$$\n\nwhere $\\hat{Z}$ is the vertical basis vector of the right-handed cylindrical $(R, \\phi, Z)$ frame.\n\nThis is a row-level coordinate and is distinct from the antenna-level [vertical coordinate of the lower-hybrid antenna](name:vertical_coordinate_of_lower_hybrid_antenna). It is distinct from the row vertical extent.\n\nSign convention: Positive when the row reference point lies in the $+\\hat{Z}$ direction of the right-handed cylindrical $(R, \\phi, Z)$ frame from the $Z=0$ plane.",
+   "id": "item-050",
+   "name": "vertical_coordinate_of_lower_hybrid_antenna_row",
+   "source_paths": [
+    {
+     "ids": "lh_antennas",
+     "path": "lh_antennas/antenna/row/position/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical coordinate of the magnetic axis gives its signed height relative to the zero-height plane in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Vertical coordinate of the magnetic axis is its signed height relative to the zero-height plane in the right-handed cylindrical $(R,\\phi,Z)$ frame. Here $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height parallel to the toroidal symmetry axis.\n\nThe coordinate is defined by\n\n$$\nZ_{\\mathrm{axis}} = \\mathbf{x}_{\\mathrm{axis}}\\cdot\\hat{\\mathbf{z}}\n$$\n\nwhere $Z_{\\mathrm{axis}}$ is the magnetic-axis vertical coordinate, $\\mathbf{x}_{\\mathrm{axis}}$ is the position vector of the magnetic-axis location relative to the coordinate origin, and $\\hat{\\mathbf{z}}$ is the unit vector in the positive vertical direction along the symmetry axis.\n\nThis quantity supplies only the vertical component of the magnetic-axis position, not its major radius, a vertical extent, or a height averaged over the plasma. It is distinct from the [vertical coordinate of the plasma-current center](name:vertical_coordinate_of_current_center), which locates the current-density-weighted centroid, and from the [vertical coordinate of an X-point](name:vertical_coordinate_of_x_point), which refers to a different equilibrium location.\n\nSign convention: Positive when the magnetic axis lies above the zero-height plane in the positive $Z$ direction of the right-handed cylindrical $(R,\\phi,Z)$ frame.\n\nThe closed magnetic-field line about which nested toroidal magnetic flux surfaces are arranged. Where $\\mathbf{B}_{\\mathrm{p}}(R_{\\mathrm{axis}}, Z_{\\mathrm{axis}}) = 0$, $\\mathbf{B}_{\\mathrm{p}}$ is poloidal magnetic field; $R_{\\mathrm{axis}}, Z_{\\mathrm{axis}}$ is the O-point inside the nested closed flux surfaces.",
+   "id": "item-051",
+   "name": "vertical_coordinate_of_magnetic_axis",
+   "source_paths": [
+    {
+     "ids": "distribution_sources",
+     "path": "distribution_sources/magnetic_axis/z"
+    },
+    {
+     "ids": "distributions",
+     "path": "distributions/magnetic_axis/z"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/global_quantities/magnetic_axis/z"
+    },
+    {
+     "ids": "summary",
+     "path": "summary/boundary/magnetic_axis_z/value"
+    },
+    {
+     "ids": "summary",
+     "path": "summary/local/magnetic_axis/position/z"
+    },
+    {
+     "ids": "waves",
+     "path": "waves/magnetic_axis/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical coordinate of a measurement position, specifying its signed location along the vertical direction in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The vertical coordinate of a measurement position is its signed coordinate along the vertical direction in the right-handed cylindrical $(R, \\phi, Z)$ frame. The vertical direction is parallel to the toroidal symmetry axis.\n\nThe coordinate is the projection of the position vector onto the vertical direction:\n\n$$\nZ = \\mathbf{x}\\cdot\\hat{\\mathbf{z}}\n$$\n\nHere $Z$ is the vertical coordinate, $\\mathbf{x}$ is the position vector from the coordinate origin to the measurement position, and $\\hat{\\mathbf{z}}$ is the unit vector along the symmetry axis in the positive vertical direction. In the frame $(R, \\phi, Z)$, $R$ is major radius measured from the symmetry axis, and $\\phi$ is toroidal angle increasing counterclockwise when viewed from above the positive vertical direction.\n\nThis is one coordinate component of the represented measurement position, not the complete position or a measured physical value. Each value pertains to the position under consideration rather than aggregating coordinates over a population of positions. Its corresponding major-radius component is the [radial coordinate of the measurement position](name:radial_coordinate_of_measurement_position).\n\nSign convention: Positive when the displacement from the coordinate origin to the measurement position points in the direction of increasing $Z$.",
+   "id": "item-052",
+   "name": "vertical_coordinate_of_measurement_position",
+   "source_paths": [
+    {
+     "ids": "barometry",
+     "path": "barometry/gauge/position/z"
+    },
+    {
+     "ids": "bolometer",
+     "path": "bolometer/camera/channel/aperture/centre/z"
+    },
+    {
+     "ids": "camera_x_rays",
+     "path": "camera_x_rays/aperture/centre/z"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/beam_tracing/beam/position/z"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/channel/delta_position_suprathermal/z"
+    },
+    {
+     "ids": "ece",
+     "path": "ece/polarizer/centre/z"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/n_e/position/z"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/pressure_rotational/position/z"
+    },
+    {
+     "ids": "equilibrium",
+     "path": "equilibrium/time_slice/constraints/q/position/z"
+    },
+    {
+     "ids": "hard_x_rays",
+     "path": "hard_x_rays/channel/aperture/centre/z"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/current/position/z"
+    },
+    {
+     "ids": "ic_antennas",
+     "path": "ic_antennas/antenna/module/voltage/position/z"
+    },
+    {
+     "ids": "interferometer",
+     "path": "interferometer/channel/n_e/positions/z"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/embedded/position/z"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/reciprocating/plunge/collector/position/z"
+    },
+    {
+     "ids": "langmuir_probes",
+     "path": "langmuir_probes/reciprocating/plunge/position_average/z"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/beamlets_group/beamlets/positions/z"
+    },
+    {
+     "ids": "nbi",
+     "path": "nbi/unit/beamlets_group/position/z"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/doppler/position/z"
+    },
+    {
+     "ids": "reflectometer_fluctuation",
+     "path": "reflectometer_fluctuation/channel/fluctuations_level/position/z"
+    },
+    {
+     "ids": "reflectometer_profile",
+     "path": "reflectometer_profile/position/z"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/active_spatial_resolution/centre/z"
+    },
+    {
+     "ids": "spectrometer_visible",
+     "path": "spectrometer_visible/channel/light_collection_efficiencies/positions/z"
+    },
+    {
+     "ids": "spi",
+     "path": "spi/injector/optical_pellet_diagnostic/position/z"
+    },
+    {
+     "ids": "thomson_scattering",
+     "path": "thomson_scattering/channel/position/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical coordinate Z of the declared reference position of a neutral beam injector is the signed height of that point from the equatorial plane in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Vertical coordinate $Z$ of the declared reference position of a neutral beam injector is the signed height of that point relative to the equatorial plane in the right-handed cylindrical $(R, \\phi, Z)$ frame. It identifies only the vertical component of the injector reference-point position.\n\nThe coordinate is the projection of the reference-point displacement onto the vertical basis vector:\n\n$$\nZ_\\mathrm{NBI} = \\mathbf{r}_\\mathrm{ref} \\cdot \\hat{Z}\n$$\n\nwhere $\\mathbf{r}_\\mathrm{ref}$ is the displacement of the declared reference position from an origin on the symmetry axis in the equatorial plane, and $\\hat{Z}$ is the vertical basis vector of the right-handed cylindrical $(R, \\phi, Z)$ frame.\n\nFor an extended injector, this quantity locates only the declared reference point; it does not define the injector aperture, beam-axis direction, beam footprint, or full beam geometry. A complementary position coordinate is [radial_coordinate_of_neutral_beam_injector](name:radial_coordinate_of_neutral_beam_injector) when defined for the same reference point.\n\nSign convention: Positive when the declared reference position lies above the equatorial plane in the $+\\hat{Z}$ direction.",
+   "id": "item-053",
+   "name": "vertical_coordinate_of_neutral_beam_injector",
+   "source_paths": [
+    {
+     "ids": "summary",
+     "path": "summary/heating_current_drive/nbi/position/z/value"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical coordinate at a pellet path point gives its signed height relative to the zero-height plane in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Vertical coordinate at a pellet path point is its signed height in the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nThe coordinate is defined by\n\n$$\nZ = \\mathbf{x}\\cdot\\hat{\\mathbf{z}}\n$$\n\nwhere $\\mathbf{x}$ is the position vector relative to the coordinate origin and $\\hat{\\mathbf{z}}$ is the unit vector along the toroidal symmetry axis in the direction of increasing $Z$.\n\nThe quantity applies to the specified pellet path point, not to an average over the path. It describes position, rather than distance along the path or displacement between points, and does not specify endpoint order.\n\nIt follows the same geometric convention as the [vertical coordinate of the closest wall point](name:vertical_coordinate_of_closest_wall_point), while referring to a pellet path point rather than a wall location.\n\nSign convention: Positive when the pellet path point lies on the increasing-$Z$ side of the zero-height plane.",
+   "id": "item-054",
+   "name": "vertical_coordinate_of_pellet_path_point",
+   "source_paths": [
+    {
+     "ids": "pellets",
+     "path": "pellets/time_slice/pellet/path_geometry/first_point/z"
+    },
+    {
+     "ids": "pellets",
+     "path": "pellets/time_slice/pellet/path_geometry/second_point/z"
+    },
+    {
+     "ids": "pellets",
+     "path": "pellets/time_slice/pellet/path_profiles/position/z"
+    },
+    {
+     "ids": "spi",
+     "path": "spi/injector/fragment/position/z"
+    },
+    {
+     "ids": "spi",
+     "path": "spi/injector/pellet/position/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical position of the geometric center of a poloidal magnetic-field probe, expressed as its signed Z coordinate in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The vertical position of the geometric center of a poloidal magnetic-field probe is the signed height coordinate of the probe center in the right-handed cylindrical $(R,\\phi,Z)$ frame. It locates the probe center along the vertical direction and does not define the orientation of the probe's sensitive axis or the magnetic-field component measured by the probe.\n\nIn the right-handed cylindrical $(R,\\phi,Z)$ frame, with $R$ the major radius from the toroidal symmetry axis, $\\phi$ the toroidal angle, and $Z$ the vertical coordinate, the probe-center coordinate is defined by\n\n$$\nZ_{\\mathrm{probe}} = \\mathbf{r}_{\\mathrm{probe}} \\cdot \\hat{Z}\n$$\n\nwhere $Z_{\\mathrm{probe}}$ is the vertical coordinate of the poloidal magnetic-field probe center, $\\mathbf{r}_{\\mathrm{probe}}$ is the position vector of that geometric center relative to the coordinate origin, and $\\hat{Z}$ is the vertical unit vector.\n\nThis quantity applies to the geometric center of a poloidal magnetic-field probe as a physical object. For a probe with finite extent, it refers to the center position rather than to the probe size, winding distribution, support structure, or any spatial average of the measured magnetic field.\n\nTogether with the [radial coordinate of a poloidal magnetic-field probe](name:radial_coordinate_of_poloidal_magnetic_field_probe), it specifies the probe-center position in the $(R,Z)$ poloidal cross-section at a given toroidal angle. The same signed-coordinate concept is used for other magnetic diagnostic objects, such as the [vertical coordinate of a toroidal magnetic-field probe](name:vertical_coordinate_of_toroidal_magnetic_field_probe), the [vertical coordinate of a flux loop](name:vertical_coordinate_of_flux_loop), and the [vertical coordinate of a Rogowski coil](name:vertical_coordinate_of_rogowski_coil), but those names apply to different objects.\n\nSign convention: Positive when the probe-center position lies above the machine midplane in the $+Z$ direction.",
+   "id": "item-055",
+   "name": "vertical_coordinate_of_poloidal_magnetic_field_probe",
+   "source_paths": [
+    {
+     "ids": "magnetics",
+     "path": "magnetics/b_field_pol_probe/position/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical Z coordinate of the Rogowski coil position in the right-handed cylindrical (R, \u03c6, Z) frame, measured along the machine symmetry axis.",
+   "documentation": "The vertical Z coordinate locates the Rogowski coil along the machine symmetry axis in the right-handed cylindrical $(R, \\phi, Z)$ frame, where $Z$ measures height above the $Z = 0$ reference plane. Together with the major radius given by [radial_coordinate_of_rogowski_coil](name:radial_coordinate_of_rogowski_coil), it fully specifies the coil's position in a poloidal cross-section, which is required to associate the enclosed-current measurement with the correct plasma geometry and to provide geometric inputs for magnetic equilibrium reconstruction.\n\nThis coordinate is a fixed geometric parameter established from engineering metrology of the installed coil. The same vertical-coordinate convention is applied to [vertical_coordinate_of_flux_loop](name:vertical_coordinate_of_flux_loop) and vertical_coordinate_of_coil_conductor across the magnetic diagnostics family.\n\nSign convention: Positive when the coil is located above the $Z = 0$ reference plane, in the upward direction along the machine symmetry axis.",
+   "id": "item-056",
+   "name": "vertical_coordinate_of_rogowski_coil",
+   "source_paths": [
+    {
+     "ids": "magnetics",
+     "path": "magnetics/rogowski_coil/position/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical coordinate of a shunt point is its signed height relative to the zero-height plane in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The vertical coordinate of a shunt point is its signed position along the vertical direction in the right-handed cylindrical $(R, \\phi, Z)$ frame. Here $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\n$$\nZ = \\mathbf{x}\\cdot\\hat{\\mathbf{z}}\n$$\n\nHere $Z$ is the vertical coordinate, $\\mathbf{x}$ is the position vector from the frame origin to the point, and $\\hat{\\mathbf{z}}$ is the unit vector along the symmetry axis in the positive vertical direction.\n\nThis coordinate applies separately to the first and second points associated with a shunt; it is not an average over those points or their vertical separation. It specifies only the vertical component of the point's position. The [radial coordinate of shunt](name:radial_coordinate_of_shunt) is a distinct radial component, and this coordinate alone does not specify the full position.\n\nSign convention: Positive when the point has $Z>0$, in the $+\\hat{\\mathbf{z}}$ direction from the $Z=0$ plane.",
+   "id": "item-057",
+   "name": "vertical_coordinate_of_shunt",
+   "source_paths": [
+    {
+     "ids": "magnetics",
+     "path": "magnetics/shunt/position/first_point/z"
+    },
+    {
+     "ids": "magnetics",
+     "path": "magnetics/shunt/position/second_point/z"
+    }
+   ],
+   "unit": "m"
+  },
+  {
+   "description": "Vertical position of the geometric center of a toroidal magnetic-field probe coil, expressed as the signed Z coordinate in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The vertical coordinate identifies the geometric center of an individual toroidal magnetic-field probe coil in the right-handed cylindrical basis $(\\hat{R},\\hat{\\phi},\\hat{Z})$, with coordinates $(R,\\phi,Z)$. It locates the coil and does not represent the magnetic field sensed by the probe.\n\nThe coordinate is the projection of the center position onto the vertical basis direction:\n\n$$\nZ_{\\mathrm{probe}} = \\mathbf{r}_{\\mathrm{center}} \\cdot \\hat{Z}\n$$\n\nwhere $Z_{\\mathrm{probe}}$ is the probe-center vertical coordinate, $\\mathbf{r}_{\\mathrm{center}}$ is the position vector from the cylindrical-frame origin to the geometric center of the coil, and $\\hat{Z}$ is the vertical unit vector. Here $R$ denotes major radius, $\\phi$ denotes toroidal angle, and $Z$ denotes vertical coordinate.\n\nThe quantity applies to one toroidal magnetic-field probe coil center. It is not summed, averaged, or weighted over windings, probes, or a spatial region. It excludes the probe's sensitive-axis orientation and the local magnetic-field value, and is distinct from the corresponding position coordinate for a [poloidal magnetic-field probe](name:vertical_coordinate_of_poloidal_magnetic_field_probe).\n\nAs the $Z$ component of the coil-center position, this coordinate complements the radial and toroidal position coordinates in locating the probe within the right-handed cylindrical $(R,\\phi,Z)$ frame.\n\nSign convention: Positive when the probe-coil center lies in the $+Z$ direction of the right-handed cylindrical $(R,\\phi,Z)$ frame.",
+   "id": "item-058",
+   "name": "vertical_coordinate_of_toroidal_magnetic_field_probe",
+   "source_paths": [
+    {
+     "ids": "magnetics",
+     "path": "magnetics/b_field_phi_probe/position/z"
+    }
+   ],
+   "unit": "m"
+  }
+ ]
+}
