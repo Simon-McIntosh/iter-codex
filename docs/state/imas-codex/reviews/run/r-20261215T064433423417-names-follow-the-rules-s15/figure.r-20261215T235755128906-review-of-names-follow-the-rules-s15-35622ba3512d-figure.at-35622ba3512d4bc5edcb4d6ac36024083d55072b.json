@@ -1,0 +1,58 @@
+{
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "completed_at": "2026-12-16T00:01:23.111Z",
+  "dispatched_at": "2026-12-15T23:58:45Z",
+  "figures": [
+    "docs/figures/names-follow-the-rules/names-follow-the-rules-s15/reversal-radius.svg"
+  ],
+  "finding_dispositions": {
+    "0": {
+      "kind": "exempted",
+      "reason": "Figure wording and encoding, not a defect in the data shown; folded into the in-session redraw of this figure, which relabels the refused bars by cause, adds a non-colour mark and corrects the script docstring",
+      "recorded_at": "2026-12-16T00:14:03.958877+00:00"
+    }
+  },
+  "findings": [
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s15/reversal-radius.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "The legend labels the red bars 'reversal refused: the recorded text drifted since the fold', but the evidence for the refused pairs shows at least one refusal is caused by a lifecycle-field write rather than by drifted descriptive text: the retired name's docs_stage was reset from exhausted to pending and its edit_status cleared on 2026-12-15, so restoring the fold's recorded values would discard that later write. The legend narrows the cause to 'text', so a reader of the figure concludes all five refusals are description changes and does not see that one is a status write. The picture is still readable; the cause named beside it is wrong for one of five bars."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s15/reversal-radius.svg",
+      "line": null,
+      "severity": "non-blocking",
+      "summary": "Readiness is encoded by hue alone: a ready bar and a refused bar differ only in blue versus red, with no shape, hatch, marker or in-place label that survives a colour deficiency or a black-and-white print. The legend does name the two colours, so the figure is not illegible, but a reader who cannot separate the two hues loses the ready/refused distinction entirely, which is the figure's second message after the bar lengths."
+    },
+    {
+      "file": "docs/figures/names-follow-the-rules/names-follow-the-rules-s15/reversal-radius.py",
+      "line": 5,
+      "severity": "non-blocking",
+      "summary": "The module docstring says 'A cross marks a pair the command refuses, so the reader sees the radius a reversal would have had as distinct from whether it may run at all', but the drawn figure marks refusal by bar colour alone and draws no cross. A maintainer reading the script is told the refusal is a separate mark from the radius; the render has no such mark. The verdict is about the picture, and the picture is correct, so this does not hold the node, but the docstring misdescribes the figure it generates."
+    }
+  ],
+  "project": "imas-codex",
+  "rendered_images": [
+    "image-0.png (the rendered reversal-radius figure supplied with this review)"
+  ],
+  "review_run_id": "r-20261215T235755128906-review-of-names-follow-the-rules-s15-35622ba3512d-figure",
+  "reviewed_base_sha": "c08fe05cc5cb2aa631a9ab5dd5c521e16f7a5e44",
+  "reviewed_head_sha": "35622ba3512d4bc5edcb4d6ac36024083d55072b",
+  "reviewed_node": "review-of-names-follow-the-rules-s15",
+  "reviewed_run_id": "r-20261215T064433423417-names-follow-the-rules-s15",
+  "rubric": "figure",
+  "rubric_items": {
+    "contrast": "Pass. Near-black row and x tick labels on white, and the red series colour (#b8322e, about 6:1 against white) is used consistently for both the bar and its value label, so no label sits below the contrast of its background.",
+    "data_ink": "Pass. The visual weight is carried entirely by the bars: solid, thin-edged, one series per row, no value duplicated by a second encoding other than the printed count that lets a reader read exact values without measuring.",
+    "decoration": "Pass. No gradients, background fills, drop shadows or framing. Only the bottom and left spines remain; the legend is drawn frameless above the plot area.",
+    "label_collision": "Pass. No label is clipped or overlapping. The longest bar's value label (13) ends at about 13.4 on an axis running to about 15.3, so it sits inside the canvas; row labels are clear of the bars, and the x-axis label is fully visible.",
+    "legibility": "Pass. Sixteen horizontal bars on one canvas; row labels ('1 (A)' through '16 (B)'), 14 pt x tick labels and an explicit 'sources the fold moved off the retired name [count]' axis label all read at a glance, and each bar's value is printed at its end so no bar has to be measured against the axis. Row identity is an ordinal with a stratum letter; the caption states the numbering follows the reversal record and gives the stratum sizes (A eleven, B five), which matches the eleven A rows and five B rows drawn.",
+    "table_form": "Pass. The image is a ranked comparison of one count across sixteen categorical pairs split into two groups; the bar lengths carry the comparison faster than a table would, and the exact counts are printed so no precision is lost."
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T00:01:48.436980+00:00",
+  "total": null
+}
