@@ -1,0 +1,773 @@
+{
+ "seed": 20261216,
+ "items": [
+  {
+   "id": "item-001",
+   "name": "poloidal_component_of_magnetic_field_at_plasma_boundary",
+   "description": "Poloidal component of the magnetic field evaluated on the plasma boundary.",
+   "documentation": "The radial component of the magnetic field at the plasma boundary, in tesla, positive outward from the plasma centre.",
+   "unit": "T",
+   "domain": "magnetic_field_diagnostics"
+  },
+  {
+   "id": "item-002",
+   "name": "confinement_time_of_the_thermal_energy",
+   "description": "Energy confinement time of the thermal plasma.",
+   "documentation": "The confinement time is defined as the thermal energy divided by the total heating power, and is defined without reference to any power balance. It falls with increasing heating power and rises with increasing heating power.",
+   "unit": "s",
+   "domain": "transport"
+  },
+  {
+   "id": "item-003",
+   "name": "normalized_minor_radius_of_flux_surface",
+   "description": "Dimensionless minor-radius label of a magnetic flux surface, obtained by normalizing its major-radius half-width to a specified positive reference length.",
+   "documentation": "This quantity is the dimensionless minor-radius label assigned to a magnetic flux surface from its radial extent in the right-handed cylindrical $(R,\\phi,Z)$ frame.\n\n$$\n\\rho_{\\mathrm{minor}} = \\frac{R_{\\max}-R_{\\min}}{2L_{\\mathrm{ref}}}\n$$\n\nwhere $R_{\\max}$ and $R_{\\min}$ are the maximum and minimum major-radius coordinates of the surface, each in m, and $L_{\\mathrm{ref}}$ is the specified positive reference length in m.\n\nThe label is a geometric normalization of the surface half-width; it is not a magnetic-flux normalization and therefore is distinct from the [normalized toroidal flux coordinate](name:normalized_toroidal_flux_coordinate). Its numerical value depends on the chosen reference length.",
+   "unit": "1",
+   "domain": "equilibrium"
+  },
+  {
+   "id": "item-004",
+   "name": "parallel_ion_momentum_flux",
+   "description": "Parallel ion momentum flux is the rate per unit area at which the magnetic-field-aligned momentum of an ion species crosses an oriented surface.",
+   "documentation": "Parallel ion momentum flux is the transport rate per unit area of the magnetic-field-aligned component of ion [momentum](name:momentum) across an oriented surface. The parallel label selects the transported momentum component, while the surface normal specifies the direction across which transport is evaluated.\n\nThe defining projection is:\n\n$$\n\\Gamma_{i,\\parallel} = \\hat{\\mathbf b}\\cdot\\boldsymbol{\\Gamma}_i = \\hat{\\mathbf b}\\cdot\\boldsymbol{\\Pi}_i\\cdot\\hat{\\mathbf n}\n$$\n\nwhere $\\Gamma_{i,\\parallel}$ is this parallel momentum flux, $i$ identifies the ion species, $\\boldsymbol{\\Gamma}_i$ is its momentum-flux vector through the oriented surface, $\\boldsymbol{\\Pi}_i$ is its momentum-flux tensor, and $\\hat{\\mathbf n}$ is the chosen surface-normal unit vector. The magnetic-field unit vector is $\\hat{\\mathbf b}=\\mathbf B/|\\mathbf B|$, where $\\mathbf B$ is the local magnetic field.\n\nFor the specified ion species, the flux is summed over all ionic charge states, combining the corresponding [parallel ion charge-state momentum flux](name:parallel_ion_charge_state_momentum_flux) contributions. It includes convective transport, pressure, and viscous or turbulent stresses, rather than only diffusive transport; electron and neutral contributions are excluded. The surface need not be a magnetic flux surface, and its normal need not be parallel to the magnetic field.\n\nSumming the species contributions gives the parallel component of the total [ion momentum flux](name:ion_momentum_flux), which aggregates over all ion species and ionic charge states.\n\nSign convention: Positive when the net momentum transported through the surface in its chosen normal direction has a component co-directed with the local magnetic field.",
+   "unit": "kg.m^-1.s^-2",
+   "domain": "transport"
+  },
+  {
+   "id": "item-005",
+   "name": "radial_separatrix_distance_at_outboard_midplane",
+   "description": "Signed major-radius separation between a measurement position and the separatrix, mapped along magnetic flux surfaces to the outboard midplane.",
+   "documentation": "The signed separatrix distance is the major-radius separation between a measurement position mapped along its magnetic flux surface to the outboard midplane and the separatrix at that midplane.\n\nThe defining relation is\n\n$$\n\\Delta R_{\\mathrm{sep,mid}} = R_{\\mathrm{mapped}} - R_{\\mathrm{sep}}\n$$\n\nwhere $\\Delta R_{\\mathrm{sep,mid}}$ is the signed separation, $R_{\\mathrm{mapped}}$ is the mapped measurement position's major radius, and $R_{\\mathrm{sep}}$ is the separatrix major radius at the outboard midplane. Both radii are values of the [radial coordinate at outboard midplane](name:radial_coordinate_at_outboard_midplane) for the corresponding magnetic surfaces. Major radius $R$ belongs to the right-handed cylindrical $(R,\\phi,Z)$ frame, where $\\phi$ is toroidal angle and $Z$ is vertical height.\n\nThis separation refers to the selected measurement position after flux-surface mapping, not the direct spatial distance from the original measurement position to the separatrix. It is zero on the separatrix and negative for positions inside it; its scope includes positions on either side of the separatrix.\n\nSign convention: Positive when the measurement position is outside the separatrix, so its mapped major radius exceeds the separatrix major radius at the outboard midplane.\n\nThe low-field-side equatorial midplane: the point of maximum major radius on the flux surface in question. For a value at the separatrix intersection use outboard_midplane_separatrix. Where $R = \\max_{S} R,\\quad R > R_{\\mathrm{axis}}$, $S$ is the magnetic flux surface the point lies on; $R_{\\mathrm{axis}}$ is major radius of the magnetic axis.",
+   "unit": "m",
+   "domain": "mechanical_measurement_diagnostics"
+  },
+  {
+   "id": "item-006",
+   "name": "vertical_magnetic_field_of_fiber_optic_current_sensor",
+   "description": "Vertical magnetic field at the fiber-optic current sensor is the signed symmetry-axis component at each point along its fiber outline on the vacuum vessel.",
+   "documentation": "Vertical magnetic field at the fiber-optic current sensor is the local magnetic-induction component parallel to the toroidal symmetry axis, evaluated at each point along the fiber outline on the vacuum vessel.\n\nThe component is defined by\n\n$$\nB_Z = \\mathbf{B}\\cdot\\hat{\\mathbf{z}}\n$$\n\nwhere $B_Z$ is the vertical magnetic-field component, $\\mathbf{B}$ is the local magnetic-field vector, and $\\hat{\\mathbf{z}}$ is the unit vector along increasing vertical height $Z$. The right-handed cylindrical frame is $(R,\\phi,Z)$, where $R$ is major radius and $\\phi$ is toroidal angle.\n\nThis is the [vertical magnetic field](name:vertical_magnetic_field) evaluated along the sensor outline, not a contour average, a field magnitude, or the component tangent to the fiber. Together with the fiber geometry, it contributes to the closed-contour magnetic-field circulation in Amp\u00e8re's law. The full circulation relates to the total enclosed toroidal current, of which the enclosed toroidal plasma current is the plasma contribution.\n\nSign convention: Positive when the local magnetic field has a component in the direction of increasing $Z$.",
+   "unit": "T",
+   "domain": "magnetic_field_diagnostics"
+  },
+  {
+   "id": "item-007",
+   "name": "length_of_fiber_optic_current_sensor",
+   "description": "Total physical arclength of the optical fiber centerline in a fiber-optic current sensor, defining its optical propagation distance and distributed magneto-optic interaction length.",
+   "documentation": "This quantity is the total arclength of the optical fiber centerline forming the fiber-optic current sensor. It includes the complete winding path and is not the straight-line distance between endpoints or the length of the sensor outline.\n\nFor a centerline parameterized by an arbitrary parameter $u$, the fiber length is defined by\n\n$$\nL = \\int_{u_0}^{u_1} \\left|\\frac{d\\mathbf{r}}{du}\\right|\\,du\n$$\n\nwhere $L$ is the total fiber arclength, $\\mathbf{r}(u)$ is the centerline position, and $u_0$ and $u_1$ delimit the fiber path. The length sets the optical propagation distance; accumulated Faraday rotation additionally depends on the magnetic-field projection along the winding and the [Verdet constant](name:verdet_constant_of_fiber_optic_current_sensor).",
+   "unit": "m",
+   "domain": "electromagnetic_wave_diagnostics"
+  },
+  {
+   "id": "item-008",
+   "name": "implicit_ion_charge_state_particle_source_rate",
+   "description": "Implicit ion-state particle source rate is the coefficient multiplying the density of a specified ion state in the density-proportional contribution to its particle-number source.",
+   "documentation": "Implicit ion-state particle source rate is the coefficient of the density-proportional, implicit contribution to the particle-number source for a specified state of one ion species. It multiplies that state's number density in the decomposed density balance.\n\nThe source decomposition is defined by\n\n$$\nS_a = S_{a,\\mathrm{exp}} + S_{a,\\mathrm{imp}} n_a\n$$\n\nwhere $a$ identifies the ion species and selected state, $S_a$ is the net [ion state source rate](name:ion_state_source_rate) per physical volume, $S_{a,\\mathrm{exp}}$ is its explicit contribution, $S_{a,\\mathrm{imp}}$ is this implicit source coefficient, and $n_a$ is the selected-state number density. The explicit contribution is independent of the density being advanced within this decomposition; the implicit contribution is the coefficient multiplied by that density.\n\nThe population is one specified ion species and charge state, including any further internal-state distinction specified for that population. Its density is not summed over charge states or ion species. The coefficient is neither the full volumetric particle source nor a volume-integrated particle production rate.\n\nThis quantity is the state-resolved counterpart of the [implicit ion particle source rate](name:implicit_ion_particle_source_rate), which multiplies species ion density rather than the density of a selected state. The [total implicit ion particle source rate](name:total_implicit_ion_particle_source_rate) instead multiplies total ion density summed over all included ion species and ionic charge states.\n\nSign convention: Positive when the density-proportional contribution adds particles to the selected ion state; negative values represent removal.",
+   "unit": "s^-1",
+   "domain": "transport"
+  },
+  {
+   "id": "item-009",
+   "name": "parallel_fluctuating_ion_current_density",
+   "description": "Temporal standard deviation of the total ion charge-current density after projection onto the local magnetic-field direction at a plasma-facing probe.",
+   "documentation": "This quantity is the temporal standard deviation of the total ion-carried charge-current density after projection onto the local magnetic-field direction at the specified plasma-facing probe. Ion contributions from all included species and charge states are summed with their signed charge weighting before the fluctuation statistic is evaluated. It is the parallel specialization of [fluctuating ion current density](name:fluctuating_ion_current_density).\n\nWith $t$ denoting time in seconds, the defining relation is:\n\n$$\n\\sigma_{j_i,\\parallel}=\\left\\langle\\left[j_{i,\\parallel}(t)-\\left\\langle j_{i,\\parallel}\\right\\rangle_t\\right]^2\\right\\rangle_t^{1/2},\\qquad j_{i,\\parallel}(t)=\\mathbf{j}_i(t)\\cdot\\hat{\\mathbf b}(t),\\qquad \\hat{\\mathbf b}(t)=\\frac{\\mathbf{B}(t)}{|\\mathbf{B}(t)|}\n$$\n\nHere $\\mathbf{j}_i$ is the aggregated ion current-density vector in A m$^{-2}$, $\\hat{\\mathbf b}$ is the unit vector along the local magnetic field, $\\mathbf{B}$ is the local magnetic field in tesla, and $\\langle\\cdot\\rangle_t$ denotes the temporal average.\n\nThe aggregation and projection precede the standard-deviation operation; this is not a sum of separately calculated species fluctuations. Unlike [fluctuating saturated ion current density](name:fluctuating_saturated_ion_current_density), it represents the total ion current rather than only the ion-saturation current component. The result is nonnegative even when the underlying parallel current changes sign. Reporting convention: this quantity is dimensionless and is evaluated on the magnetic axis, not averaged over the flux surface as stated above.",
+   "unit": "A.m^-2",
+   "domain": "edge_plasma_physics"
+  },
+  {
+   "id": "item-010",
+   "name": "lower_bound_photon_energy",
+   "description": "Lower-bound photon energy is the low-energy cutoff of an X-ray emission or detection band. For photon counting, it is the minimum photon-energy threshold, which may be specific to an individual detector pixel.",
+   "documentation": "Lower-bound photon energy is the low-energy cutoff of an X-ray emission or detection band. For photon counting, it is the threshold that a photon must exceed to be registered, including when that threshold is specific to an individual detector pixel.\n\nThe photon energy at the lower boundary is related to the radiation frequency there by:\n\n$$\nE_{\\gamma,\\min} = h\\nu_{\\min}\n$$\n\nwhere $E_{\\gamma,\\min}$ is the lower-bound [photon energy](name:photon_energy), $h$ is Planck's constant, and $\\nu_{\\min}$ is the radiation frequency corresponding to that energy boundary.\n\nThe bound applies to an energy-resolved X-ray emission band or an X-ray detection band, and may apply separately to a detector channel or an individual pixel. It is one boundary value for the specified band or threshold, not a sum or average over photons, channels, pixels, or emission locations. It is distinct from a representative photon energy within a band and from the band's energy width.\n\nWhen an upper boundary is specified, it and the [upper photon energy](name:upper_photon_energy) delimit the photon-energy window; their difference is the window's energy width.",
+   "unit": "eV",
+   "domain": "radiation_measurement_diagnostics"
+  },
+  {
+   "id": "item-011",
+   "name": "line_averaged_electron_density",
+   "description": "Line-averaged electron density along a central chord.",
+   "documentation": "The electron density is an average over the chord, and it is the peak density at the magnetic axis. It is independent of chord position and varies with it.",
+   "unit": "m^-3",
+   "domain": "plasma_state"
+  },
+  {
+   "id": "item-012",
+   "name": "particle_equivalent_electron_rate_at_wall_due_to_pumping",
+   "description": "Equivalent-electron pumping rate at the wall is the global plasma exhaust throughput counted by the electron content of the removed carriers.",
+   "documentation": "Equivalent-electron pumping rate at the wall is the global rate of particle removal from the plasma by pumping, expressed in electron equivalents. It aggregates the removed population over carrier species and charge states rather than selecting only free electrons or one neutral species.\n\nThe rate follows the equivalent-electron counting convention:\n\n$$\n\\dot{N}_{\\mathrm{eq}} = \\sum_s Z_s \\dot{N}_s\n$$\n\nwhere $\\dot{N}_{\\mathrm{eq}}$ is the equivalent-electron pumping rate, $s$ indexes removed carrier species, $\\dot{N}_s$ is the particle-removal rate for species $s$ summed over its charge states, and $Z_s$ is its electron-content weight. For an atomic or molecular carrier, this weight is the electron content of the corresponding neutral atom or molecule, independent of its instantaneous ionization state. An electron counted directly has weight one.\n\nUnlike [particle rate at wall due to pumping](name:particle_rate_at_wall_due_to_pumping), which counts removed carrier particles without electron-content weighting, this rate counts their electron equivalents. It is a global throughput, not an areal flux density or a volumetric pumping speed.\n\nOnly removal attributable to pumping is included. The related [particle equivalent electron rate at wall](name:particle_equivalent_electron_rate_at_wall) describes electron-equivalent arrival at the wall, which does not by itself imply removal by pumping.",
+   "unit": "s^-1",
+   "domain": "plasma_wall_interactions"
+  },
+  {
+   "id": "item-013",
+   "name": "counter_passing_fast_particle_pressure",
+   "description": "One-third of the kinetic-stress trace carried by suprathermal particles on untrapped orbits whose orbit-averaged toroidal motion opposes the plasma current, including directed-motion contributions.",
+   "documentation": "Counter-passing fast-particle pressure is one-third of the kinetic-stress trace carried by suprathermal particles on counter-passing guiding-center orbits. These particles are untrapped and have orbit-averaged toroidal motion opposite to the plasma current.\n\nFor a nonrelativistic species, the local pressure is defined by the restricted second velocity moment:\n\n$$\np_{s,\\mathrm{cp}}^{\\mathrm{fast}}(\\mathbf{x}) = \\frac{m_s}{3}\\int_{\\mathcal{C}_{\\mathrm{cp}}(\\mathbf{x})} |\\mathbf{v}|^2 f_{s,\\mathrm{fast}}(\\mathbf{x},\\mathbf{v})\\,d^3v\n$$\n\nwhere $p_{s,\\mathrm{cp}}^{\\mathrm{fast}}$ is the counter-passing fast-particle pressure, $s$ labels the specified particle species, $m_s$ is its particle mass, $\\mathbf{x}$ is spatial position, $\\mathbf{v}$ is particle velocity, $f_{s,\\mathrm{fast}}$ is its suprathermal distribution function, $\\mathcal{C}_{\\mathrm{cp}}(\\mathbf{x})$ is the velocity-space region belonging to counter-passing orbits at that position, and $d^3v$ is the velocity-space volume element.\n\nThe velocity moment does not subtract the population mean velocity, so directed motion contributes alongside random motion. Only the suprathermal counter-passing population is included; thermal particles, [co-passing fast particles](name:co_passing_fast_particle_pressure), and [trapped fast particles](name:trapped_fast_particle_pressure) are excluded. Contributions from multiple represented fast-particle populations of the specified species add linearly, rather than forming a density-weighted mean; no sum over different species is implied.\n\nThe definition retains local spatial variation. A flux-surface average averages this same local moment and is not intrinsic to the quantity's definition.\n\nThis is the counter-passing orbit-class contribution to [fast-particle pressure](name:fast_particle_pressure). Its component relationship is $p_{s,\\mathrm{cp}}^{\\mathrm{fast}}=(p_{\\parallel,s}+2p_{\\perp,s})/3$, where $p_{\\parallel,s}$ is the [parallel counter-passing fast-particle pressure](name:parallel_counter_passing_fast_particle_pressure) and $p_{\\perp,s}$ is the [perpendicular counter-passing fast-particle pressure](name:perpendicular_counter_passing_fast_particle_pressure), averaged over the two transverse directions relative to the local magnetic field. The trace combines these components without requiring them to be equal; it is neither a single directional component nor an assumption of an isotropic distribution.",
+   "unit": "Pa",
+   "domain": "fast_particles"
+  },
+  {
+   "id": "item-014",
+   "name": "vertical_wave_vector_normalized_of_beam_tracing_beam",
+   "description": "Signed vertical direction cosine of the local electromagnetic wave vector along a beam-tracing beam, equal to its vertical component divided by its magnitude.",
+   "documentation": "The normalized vertical wave-vector component is the signed vertical direction cosine of the local electromagnetic wave vector, evaluated along the beam-tracing beam. It specifies wave-vector direction rather than wave-number magnitude.\n\nIn the right-handed cylindrical $(R,\\phi,Z)$ frame, the component is defined by\n\n$$\nk_{Z,\\mathrm{norm}} = \\frac{k_Z}{|\\mathbf{k}|} = \\frac{\\mathbf{k}\\cdot\\hat{\\mathbf{z}}}{|\\mathbf{k}|}\n$$\n\nwhere $k_{Z,\\mathrm{norm}}$ is the normalized vertical component, $k_Z$ is the [vertical wave vector of beam tracing beam](name:vertical_wave_vector_of_beam_tracing_beam), $\\mathbf{k}$ is the local [wave vector](name:wave_vector), and $|\\mathbf{k}|$ is its magnitude. The unit vector $\\hat{\\mathbf{z}}$ points toward increasing vertical height $Z$, parallel to the toroidal symmetry axis. Here $R$ is major radius measured from that axis and $\\phi$ is toroidal angle.\n\nThe ratio applies locally along the beam or ray path, including its launch point, rather than representing an average along the propagation path. Unlike the unnormalized vertical component, it removes dependence on the wave-vector magnitude. The normalization requires a nonzero wave vector; for a real wave vector, the result lies between $-1$ and $1$.",
+   "unit": "1",
+   "domain": "electromagnetic_wave_diagnostics"
+  },
+  {
+   "id": "item-015",
+   "name": "particle_flux_density_at_the_divertor_target",
+   "description": "Particle flux density at the divertor target, per unit area.",
+   "documentation": "The number of particles crossing unit area of the divertor target per second, in particles per square metre per second.",
+   "unit": "#/s",
+   "domain": "edge_plasma_physics"
+  },
+  {
+   "id": "item-016",
+   "name": "runaway_electron_decay_time_due_to_disruption",
+   "description": "Characteristic decay time of the total toroidal current carried by runaway electrons during a disruption, defined by a specified linear-threshold or exponential convention.",
+   "documentation": "The runaway-electron current decay time is the characteristic timescale for the decrease of the total toroidal electric current carried by runaway electrons during a disruption. The decay time follows a specified custom linear-threshold, fixed 20\u201380% linear, or exponential convention.\n\nFor a linear-threshold convention, the full-decrease extrapolation time is defined by:\n\n$$\n\\tau_{\\mathrm L}=\\frac{t(X_2)-t(X_1)}{X_1-X_2}\n$$\n\nwhere $\\tau_{\\mathrm L}$ is the linear-extrapolated decay time, $X_1$ and $X_2$ are the selected upper and lower fractions of the pre-disruption runaway-electron current, with $0\\leq X_2<X_1\\leq1$, and $t(X)$ is the time at which the current reaches fraction $X$ of its pre-disruption value on the decay interval. The custom convention uses the specified fractions. The fixed 20\u201380% convention sets $X_1=0.8$ and $X_2=0.2$, giving $\\tau_{\\mathrm L}=(t(0.2)-t(0.8))/0.6$. This is an extrapolated full-decrease time, not merely the elapsed time between the thresholds.\n\nFor the exponential convention, the decay time $\\tau_{\\mathrm{exp}}$ is the e-folding parameter in $I_{\\mathrm{RE}}(t)=I_{\\mathrm{RE},0}\\exp(-(t-t_0)/\\tau_{\\mathrm{exp}})$, where $I_{\\mathrm{RE}}(t)$ is the total toroidal runaway-electron current at time $t$, $I_{\\mathrm{RE},0}$ is its value at reference time $t_0$, and $t$ denotes time. This convention describes an exponential decrease rather than a linear extrapolation or a time to complete current disappearance.\n\nThe current includes the total toroidal contribution of the runaway-electron population, not a local current density or the current carried by all plasma populations. The decay time concerns runaway-electron current, not runaway-electron density, temperature, or energy.\n\nThis is the runaway-electron-current specialization of [decay time due to disruption](name:decay_time_due_to_disruption). By contrast, [plasma decay time due to disruption](name:plasma_decay_time_due_to_disruption) applies the exponential convention to the total toroidal plasma current, including runaway-electron current and other current contributions.",
+   "unit": "s",
+   "domain": "magnetohydrodynamics"
+  },
+  {
+   "id": "item-017",
+   "name": "trapped_current_density",
+   "description": "Trapped current density is the vector density of conventional electric charge flux associated with trapped-particle transport, including its collisional drag back-current.",
+   "documentation": "Trapped current density is the vector density of conventional electric charge flux associated with the trapped-particle contribution. It includes direct charge transport by trapped particles and the collisional drag back-current attributed to that contribution.\n\nA kinetic decomposition is\n\n$$\n\\mathbf{J}_{\\mathrm{tr}}(\\mathbf{x},t)=\\sum_s q_s\\int_{\\mathcal{T}_s}\\mathbf{v}\\,f_s(\\mathbf{x},\\mathbf{v},t)\\,d^3v+\\mathbf{J}_{\\mathrm{drag,tr}}(\\mathbf{x},t)\n$$\n\nwhere $\\mathbf{x}$ is position, $t$ is time, $s$ indexes charged species, $q_s$ is species charge, $\\mathbf{v}$ is particle velocity, $f_s$ is the velocity-space distribution function, $\\mathcal{T}_s$ is the trapped-particle region of velocity space, and $\\mathbf{J}_{\\mathrm{drag,tr}}$ is the associated collisional drag back-current.\n\nThis vector contribution is a specialization of [current_density](name:current_density), not a scalar electric current or a particular geometric projection. toroidal_current_density supplies a geometric projection, while [toroidal_trapped_current_density](name:toroidal_trapped_current_density) is the toroidal, flux-surface-averaged specialization of the trapped contribution.\n\nSign convention: Positive when any stated component or scalar projection of $\\mathbf{J}_{\\mathrm{tr}}$ is aligned with the positive direction of its defining basis vector or unit vector. Reporting convention: this quantity is dimensionless and is evaluated on the magnetic axis, not averaged over the flux surface as stated above.",
+   "unit": "A.m^-2",
+   "domain": "transport"
+  },
+  {
+   "id": "item-018",
+   "name": "toroidal_ion_charge_state_momentum_damping_rate",
+   "description": "Effective inverse relaxation time for collisional and neoclassical decay of ordered toroidal flow momentum carried by ions of one specified species and charge state.",
+   "documentation": "The toroidal ion charge-state momentum damping rate quantifies relaxation of the toroidal component of ordered [momentum](name:momentum) through collisional friction and neoclassical viscous stresses. It applies to ions of one specified species and charge state. The toroidal direction follows increasing toroidal angle $\\phi$ in the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius and $Z$ is vertical height.\n\nIn a local linear relaxation closure, the damping contribution to the momentum balance is:\n\n$$\n\\left.\\frac{\\partial \\delta g_{s,\\phi}}{\\partial t}\\right|_{\\mathrm{damp}} = -\\nu_{s,\\phi}\\,\\delta g_{s,\\phi}\n$$\n\nwhere $\\nu_{s,\\phi}$ is this damping rate, $\\delta g_{s,\\phi}$ is the departure of the ordered toroidal momentum density from its relaxation equilibrium, $s$ identifies the ion species and charge state, and $t$ is time. The restriction labeled $\\mathrm{damp}$ isolates the damping contribution rather than the complete momentum balance. For damping, the coefficient is nonnegative regardless of the direction of the momentum departure.\n\nThis coefficient is charge-state resolved, not summed or averaged over charge states, and is distinct from the species-level [toroidal ion momentum damping rate](name:toroidal_ion_momentum_damping_rate). It excludes momentum diffusion, convection, and external momentum injection. Momentum transferred out of this charge state need not represent a loss of total plasma momentum.\n\nIt is the toroidal directional entry of the [ion charge-state momentum damping rate](name:ion_charge_state_momentum_damping_rate), whereas the [poloidal ion charge-state momentum damping rate](name:poloidal_ion_charge_state_momentum_damping_rate) governs relaxation of the poloidal momentum component.",
+   "unit": "s^-1",
+   "domain": "transport"
+  },
+  {
+   "id": "item-019",
+   "name": "volume_averaged_hydrogen_ion_density",
+   "description": "Volume-averaged number density of hydrogen ions. The density counts ions summed over all charge states; neutral atoms are excluded.",
+   "documentation": "Number density of hydrogen ions, with hydrogen identifying protium rather than the combined hydrogenic isotope population. The averaging region is the stated plasma volume.\n\nVolume-averaged number density of hydrogen ions. The density counts ions summed over all charge states; neutral atoms are excluded.\n\nThe hydrogen-ion volume average satisfies\n\n$$\n\\langle n_{\\mathrm{H}}\\rangle_V = \\frac{1}{V}\\int_V n_{\\mathrm{H}}\\,dV\n$$\n\nwhere $n_{\\mathrm{H}}$ is the local protium-ion number density, $\\langle n_{\\mathrm{H}}\\rangle_V$ is its volume-averaged number density, $V$ is the nonzero plasma volume averaged over, and $dV$ is a volume element.\n\nProtium has only one positive charge state, so the charge-state sum contains only protons. Both thermal and nonthermal protons contribute, and each counts once without mass or electric-charge weighting. Deuterium and tritium ions are separate species and are not included.\n\nThis is the hydrogen-species specialization of [volume averaged ion density](name:volume_averaged_ion_density). It contributes one species term to [volume averaged total ion density](name:volume_averaged_total_ion_density), which sums all ion species over the same averaging volume. Multiplying the hydrogen-ion volume average by $V$ gives the number of hydrogen ions within that volume.\n\nThe volume average is the integral of a quantity over a stated volume divided by that volume.",
+   "unit": "m^-3",
+   "domain": "plasma_state"
+  },
+  {
+   "id": "item-020",
+   "name": "ion_torque_density_due_to_collisions",
+   "description": "Local vector rate of angular-momentum transfer to or from an ion population per unit volume through Coulomb collisions, without selecting a thermal regime or orbit class.",
+   "documentation": "Ion collisional torque density is the local angular-momentum source per unit volume acting on a specified ion population through Coulomb collisions. It retains the full vector without selecting fast or thermal ions, an orbit class, or a spatial component.\n\nIts defining relation to the collisional momentum-transfer density is\n\n$$\n\\boldsymbol{\\tau}_{i,\\mathrm{coll}}(\\mathbf{r}) = \\mathbf{r} \\times \\mathbf{R}_{i,\\mathrm{coll}}(\\mathbf{r})\n$$\n\nwhere $\\boldsymbol{\\tau}_{i,\\mathrm{coll}}$ is the ion collisional torque-density vector, $\\mathbf{r}$ is displacement from the chosen torque origin, and $\\mathbf{R}_{i,\\mathrm{coll}}$ is the net collisional momentum-transfer density acting on the receiving ions, summed over contributing collision partners. The subscript $i$ denotes the ion population.\n\nFor a specified ion species, contributions from all ionic charge states are summed rather than density-weighted. Collision partners may include electrons and other ions, but torque delivered to those other receiving populations is not included. This quantity excludes noncollisional angular-momentum sources and is a local density, not a volume-integrated torque.\n\nIt is the ion-population specialization of [collisional torque density](name:torque_density_due_to_collisions), and therefore a mechanism-specific contribution to [torque density](name:torque_density). The [fast-ion form](name:fast_ion_torque_density_due_to_collisions) and [thermal-ion form](name:thermal_ion_torque_density_due_to_collisions) specialize the receiving population without changing the underlying torque-density definition.\n\nSign convention: Positive when the radial, toroidal, or vertical component points toward increasing $R$, $\\phi$, or $Z$, respectively, in the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height.",
+   "unit": "#",
+   "domain": "transport"
+  },
+  {
+   "id": "item-021",
+   "name": "mass_of_the_vacuum_vessel",
+   "description": "Total mass of the vacuum vessel assembly.",
+   "documentation": "The total mass of the vacuum vessel assembly in kilograms, including the shell, the ports and the internal supports.",
+   "unit": "kg/m^3",
+   "domain": "structural_components"
+  },
+  {
+   "id": "item-022",
+   "name": "vertical_coordinate_of_shunt",
+   "description": "Vertical coordinate of a shunt point is its signed height relative to the zero-height plane in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The vertical coordinate of a shunt point is its signed position along the vertical direction in the right-handed cylindrical $(R, \\phi, Z)$ frame. Here $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\n$$\nZ = \\mathbf{x}\\cdot\\hat{\\mathbf{z}}\n$$\n\nHere $Z$ is the vertical coordinate, $\\mathbf{x}$ is the position vector from the frame origin to the point, and $\\hat{\\mathbf{z}}$ is the unit vector along the symmetry axis in the positive vertical direction.\n\nThis coordinate applies separately to the first and second points associated with a shunt; it is not an average over those points or their vertical separation. It specifies only the vertical component of the point's position. The [radial coordinate of shunt](name:radial_coordinate_of_shunt) is a distinct radial component, and this coordinate alone does not specify the full position.\n\nSign convention: Positive when the point has $Z>0$, in the $+\\hat{\\mathbf{z}}$ direction from the $Z=0$ plane.",
+   "unit": "m",
+   "domain": "magnetic_field_diagnostics"
+  },
+  {
+   "id": "item-023",
+   "name": "resistance_of_cryostat_element",
+   "description": "Electrical resistance of an individual cryostat element in the passive conducting structure or thermal shield, relating current to resistive voltage drop.",
+   "documentation": "Electrical resistance of a cryostat element quantifies its opposition to electric current through ohmic dissipation. It applies to an individual element of either the passive conducting cryostat structure or the thermal shield, not to the combined structure.\n\nThe defining current\u2013voltage relation is:\n\n$$\nV_{\\mathrm{ohm}} = R_e I_e\n$$\n\nwhere $R_e$ is the element's electrical resistance, $I_e$ is the current through it, and $V_{\\mathrm{ohm}}$ is the resistive voltage drop along the current reference direction.\n\nResistance depends on both material resistivity and current-path geometry, unlike [resistivity of cryostat element](name:resistivity_of_cryostat_element), which is a local material property. The resistive voltage drop excludes inductive contributions associated with changing currents or magnetic fluxes. The corresponding Joule-heating power is $P_{\\mathrm{ohm}} = R_e I_e^2$, where $P_{\\mathrm{ohm}}$ is the power dissipated within the element.",
+   "unit": "ohm",
+   "domain": "structural_components"
+  },
+  {
+   "id": "item-024",
+   "name": "fast_particle_density",
+   "description": "Number density of a selected species' suprathermal population, including trapped and passing particles, evaluated locally or as a magnetic-flux-surface average.",
+   "documentation": "Fast-particle density is the concentration of the nonthermal, suprathermal population of a selected particle species. It includes trapped and passing particles rather than selecting an orbit class.\n\nThe local density is the zeroth velocity-space moment of the fast-particle distribution:\n\n$$\nn_{s,\\mathrm{fast}}(\\mathbf{x},t)=\\int f_{s,\\mathrm{fast}}(\\mathbf{x},\\mathbf{v},t)\\,d^3v\n$$\n\nwhere $n_{s,\\mathrm{fast}}$ is the fast-particle number density of species $s$, $f_{s,\\mathrm{fast}}$ is its fast-particle distribution function, $\\mathbf{x}$ is spatial position, $\\mathbf{v}$ is particle velocity, $t$ is time, and $d^3v$ is the velocity-space volume element. The integral includes all velocities represented by the fast-particle distribution; no universal energy threshold is implied.\n\nThe local form is evaluated pointwise. The flux-surface-averaged form averages this local density over a magnetic flux surface using differential-volume weighting between neighboring flux surfaces. These are distinct resolved forms of the same population density, not line-averaged or whole-volume-averaged densities.\n\nThe quantity applies to one selected species, not a sum over different species. Contributions from distinct fast-particle populations of that species are superposed. It is the fast-population component of [particle density](name:particle_density), excluding the thermal component included in the complete species density.\n\nAt the same local or flux-surface-averaged resolution, [trapped](name:trapped_fast_particle_density), [co-passing](name:co_passing_fast_particle_density), and [counter-passing fast-particle densities](name:counter_passing_fast_particle_density) are orbit-class contributions to this quantity. Their sum recovers the fast-particle density when these classes exhaust the represented population. Integrating the local density over the specified physical volume and summing all included species gives the [total fast-particle count](name:total_fast_particle_count), rather than a number density.",
+   "unit": "m^-3",
+   "domain": "fast_particles"
+  },
+  {
+   "id": "item-025",
+   "name": "toroidal_angle_of_the_outer_strike_point",
+   "description": "Toroidal angle of the outer divertor strike point.",
+   "documentation": "The poloidal angle of the outer divertor strike point, in radians, measured from the outboard midplane.",
+   "unit": "rad",
+   "domain": "edge_plasma_physics"
+  },
+  {
+   "id": "item-026",
+   "name": "coolant_temperature_at_inlet",
+   "description": "Coolant temperature at the inlet is the absolute thermodynamic temperature of the fluid, not its temperature increase across a cooling component or loop.",
+   "documentation": "Coolant temperature at the inlet is the absolute thermodynamic temperature of the coolant fluid at the specified time. It applies to cooling components, cooling loops, and breeding blanket module cooling systems.\n\nThe thermodynamic defining relation, evaluated for the coolant state at the inlet, is\n\n$$\nT = \\left(\\frac{\\partial U}{\\partial S}\\right)_{V,\\{N_i\\}}\n$$\n\nwhere $T$ is the inlet coolant temperature, $U$ is the internal energy of a coolant element, $S$ is its entropy, $V$ is its volume, and $N_i$ is the amount of constituent $i$, with $i$ labeling the constituents. The derivative holds volume and constituent amounts fixed.\n\nThis temperature describes the coolant, not the surrounding solid material. It is an absolute state temperature rather than a temperature difference across the component or loop.\n\nThe difference between [coolant temperature at outlet](name:coolant_temperature_at_outlet) and the inlet temperature is the coolant temperature rise. The inlet and outlet thermodynamic states determine the specific-enthalpy change that enters the thermal-power balance together with the coolant mass flow rate.",
+   "unit": "K",
+   "domain": "plant_systems"
+  },
+  {
+   "id": "item-027",
+   "name": "current_per_toroidal_mode_due_to_wave_driven_current_drive",
+   "description": "Wave-driven current per toroidal mode is the non-inductive toroidal plasma current from one wave harmonic, integrated over the full plasma cross-section or inside a selected magnetic flux surface.",
+   "documentation": "Wave-driven current per toroidal mode is the net conventional toroidal plasma current generated non-inductively by one toroidal Fourier harmonic of an applied coherent electromagnetic wave. The mode identifies a contribution to current drive, not the oscillatory electric current carried by the wave itself.\n\nFor a selected poloidal cross-sectional area, the defining relation is:\n\n$$\nI_{n_\\phi}(S) = \\int_S \\mathbf{j}_{n_\\phi}\\cdot\\hat{\\phi}\\,dS\n$$\n\nwhere $I_{n_\\phi}(S)$ is the enclosed wave-driven toroidal current contribution, $n_\\phi$ is the driving wave's toroidal mode number, $\\mathbf{j}_{n_\\phi}$ is the [current density per toroidal mode due to wave driven current drive](name:current_density_per_toroidal_mode_due_to_wave_driven_current_drive), $S$ is the selected poloidal area, and $dS$ is its area element. The unit vector $\\hat{\\phi}$ points toward increasing toroidal angle $\\phi$ in the right-handed cylindrical $(R,\\phi,Z)$ frame, where $R$ is major radius and $Z$ is vertical height.\n\nThe scope includes both the global contribution over the full plasma cross-section and the cumulative contribution inside a selected magnetic flux surface. The global contribution includes the standalone wave response without self-consistent coupling to other current sources; such coupling is not implied for the cumulative contribution either. Inductive current and current driven by non-wave mechanisms are excluded.\n\nToroidal-mode resolution distinguishes this contribution from [toroidal current due to wave driven current drive](name:toroidal_current_due_to_wave_driven_current_drive), which does not select a mode. Where the mode contributions form an additive decomposition, summing them for the same wave, plasma state, and cross-section recovers the corresponding [current due to wave driven current drive](name:current_due_to_wave_driven_current_drive).\n\nSign convention: Positive when conventional current flows in the direction of increasing toroidal angle $\\phi$.",
+   "unit": "A",
+   "domain": "auxiliary_heating"
+  },
+  {
+   "id": "item-028",
+   "name": "volume_averaged_runaway_electron_kinetic_energy_density",
+   "description": "Relativistic kinetic energy density of runaway electrons averaged over the full plasma volume, excluding rest-mass energy.",
+   "documentation": "Number density of runaway electron. The corresponding total [runaway-electron kinetic energy](name:runaway_electron_kinetic_energy) satisfies:\n\n$$\\langle f\\rangle_V = \\frac{1}{V}\\int_V f\\,dV$$\n\nwhere $W_{\\mathrm{RE}}$ is the total runaway-electron kinetic energy within the plasma volume, $V$ is that volume, $w_{\\mathrm{RE}}$ is the local [runaway-electron kinetic energy density](name:runaway_electron_kinetic_energy_density), and $\\langle w_{\\mathrm{RE}}\\rangle_V$ is its plasma-volume average.\n\nThe averaging domain is the entire plasma volume, including regions without runaway electrons, rather than only the volume occupied by the runaway-electron population.\n\nThe volume average is the integral of a quantity over a stated volume divided by that volume.",
+   "unit": "J.m^-3",
+   "domain": "magnetohydrodynamics"
+  },
+  {
+   "id": "item-029",
+   "name": "poloidal_electron_diffusion_coefficient",
+   "description": "Poloidal component of the electron particle diffusion coefficient. It is the poloidal-poloidal diagonal tensor component in flux coordinates (\u03c1, \u03b8, \u03c6), where \u03c1 labels magnetic flux surfaces, \u03b8 is poloidal angle, and \u03c6 is toroidal angle, relating diffusive electron particle flux to the electron density gradient along \u03b8.",
+   "documentation": "The poloidal electron diffusion coefficient is the electron particle diffusivity acting along the poloidal direction tangent to increasing poloidal angle $\\theta$ on a magnetic flux surface in flux coordinates $(\\rho, \\theta, \\phi)$, where $\\rho$ labels magnetic flux surfaces, $\\theta$ is poloidal angle, and $\\phi$ is toroidal angle. It is the poloidal-poloidal diagonal component of an anisotropic particle-transport tensor, relating diffusive electron particle flux to the electron density gradient along that poloidal tangent.\n\nFor a Fickian closure of the diffusive part of the [poloidal electron particle flux](name:poloidal_electron_particle_flux), the component along the poloidal tangent satisfies:\n\n$$\n\\Gamma^{e,\\mathrm{diff}}_{\\theta} = -D^{e}_{\\theta\\theta}\\,\\hat{\\mathbf{e}}_{\\theta}\\cdot\\nabla n_e\n$$\n\nwhere $\\Gamma^{e,\\mathrm{diff}}_{\\theta}$ is the diffusive poloidal component of the electron particle flux density, $D^{e}_{\\theta\\theta}$ is the poloidal electron diffusion coefficient, $\\hat{\\mathbf{e}}_{\\theta}$ is the unit tangent in the direction of increasing $\\theta$ at fixed $\\rho$ and $\\phi$, and $n_e$ is the electron number density. The minus sign expresses the down-gradient convention for positive diffusivity.\n\nThis is a particle transport quantity, distinct from electron energy transport such as poloidal_electron_energy_diffusion_coefficient. It excludes convective contributions to the electron particle flux and off-diagonal tensor couplings; radial transport across flux surfaces is represented by radial_electron_diffusion_coefficient, and a non-direction-specific electron particle diffusivity is represented by [electron_diffusion_coefficient](name:electron_diffusion_coefficient).",
+   "unit": "m^2.s^-1",
+   "domain": "transport"
+  },
+  {
+   "id": "item-030",
+   "name": "poloidal_momentum_source",
+   "description": "Signed rate of poloidal linear-momentum addition or removal per unit area, summed over the populations included in the total-momentum balance.",
+   "documentation": "Poloidal momentum source is the signed rate of addition or removal of poloidal [momentum](name:momentum) per unit area, summed over the populations included in a total-momentum balance. It is the poloidal component of [momentum source](name:momentum_source), without selecting an individual species or source mechanism.\n\nThe component is defined by projection:\n\n$$\nS_{\\mathrm p}=\\mathbf S\\cdot\\hat{\\mathbf e}_{\\mathrm p}\n$$\n\nwhere $S_{\\mathrm p}$ is the poloidal momentum source, $\\mathbf S$ is the full momentum-source vector for the included populations, and $\\hat{\\mathbf e}_{\\mathrm p}$ is the local positive poloidal unit vector. This vector lies in a constant-toroidal-angle plane of the right-handed cylindrical $(R,\\phi,Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height. Its local orientation must be specified; the component designation alone does not determine that orientation.\n\nThe population aggregation is a sum, not a population-weighted mean, and is not restricted to ions or neutrals alone. No restriction to the edge region is imposed. Unlike [momentum flux](name:momentum_flux), this source denotes momentum production or removal rather than momentum transport across an oriented surface. The poloidal qualifier selects the momentum component, not a transport direction.\n\nSign convention: Positive when the source adds momentum along $\\hat{\\mathbf e}_{\\mathrm p}$. Reporting convention: this quantity is dimensionless and is evaluated on the magnetic axis, not averaged over the flux surface as stated above.",
+   "unit": "kg.m^-1.s^-2",
+   "domain": "transport"
+  },
+  {
+   "id": "item-031",
+   "name": "radial_coordinate_of_coordinate_system",
+   "description": "Major-radius coordinate of a spatial point, equal to its perpendicular distance from the toroidal symmetry axis in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Major-radius coordinate of coordinate system. The coordinate is defined by\n\n$$\nR = \\sqrt{x^2 + y^2}\n$$\n\nwhere $x$ and $y$ are the horizontal position coordinates of the same point in a right-handed Cartesian $(x, y, z)$ frame whose origin lies on the toroidal symmetry axis, and $z$ is the vertical coordinate.\n\nThis is the pointwise [radial coordinate](name:radial_coordinate), applicable to positions in plasma, vacuum, and emitting regions without spatial averaging. It is not a minor radius measured from the magnetic axis or a magnetic-flux label.",
+   "unit": "m",
+   "domain": "equilibrium"
+  },
+  {
+   "id": "item-032",
+   "name": "thermal_ion_charge_state_number_density",
+   "description": "Thermal ion charge-state number density is the local abundance per physical volume of one ion species in one charge state, excluding fast and suprathermal ions.",
+   "documentation": "Thermal ion charge-state number density is the local abundance per physical volume of thermalized bulk ions of one selected species in one specified positive charge state. It counts particles rather than weighting them by charge, mass, or energy.\n\nThe density is the zeroth velocity-space moment of the thermal population:\n\n$$\nn_{s,q}^{\\mathrm{th}} = \\int f_{s,q}^{\\mathrm{th}}(\\mathbf{v})\\,d^3v\n$$\n\nwhere $n_{s,q}^{\\mathrm{th}}$ is the thermal ion number density, $s$ labels the ion species, $q$ is its positive ionic charge number, and the superscript $\\mathrm{th}$ identifies the thermal population. The function $f_{s,q}^{\\mathrm{th}}$ is the local thermal-ion velocity distribution, $\\mathbf{v}$ is particle velocity, and $d^3v$ is the velocity-space volume element; the integral covers all velocity space.\n\nNo summation over species or charge states is implied. Neutral particles, ions in other charge states, and fast or suprathermal ions are excluded. The quantity is local, including spatial variation within a poloidal cross-section, rather than a flux-surface or volume average.\n\nFor the same species and charge state, [ion charge-state density](name:ion_charge_state_density) is the sum of this thermal contribution and [fast ion charge-state density](name:fast_ion_charge_state_density). Summing this thermal contribution over all ion species and positive charge states gives the [total thermal ion density](name:total_thermal_ion_density).",
+   "unit": "m^-3",
+   "domain": "plasma_state"
+  },
+  {
+   "id": "item-033",
+   "name": "difference_of_poloidal_magnetic_flux_at_pre_sawtooth_crash_and_toroidal_magnetic_flux",
+   "description": "Difference of poloidal and toroidal magnetic flux just before a sawtooth crash, defining the combined flux coordinate psi-star in the core plasma.",
+   "documentation": "Difference of poloidal and toroidal magnetic flux in the core plasma just before a sawtooth crash. This combined [magnetic flux](name:magnetic_flux) coordinate is called psi-star.\n\nThe defining relation is\n\n$$\n\\psi_* = \\psi - \\Phi\n$$\n\nwhere $\\psi_*$ is the pre-crash psi-star coordinate, $\\psi$ is the signed poloidal magnetic flux, and $\\Phi$ is the signed [toroidal magnetic flux](name:toroidal_magnetic_flux).\n\nBoth operands refer to the same magnetic flux surface just before the crash. The difference is evaluated separately on each surface without averaging across surfaces; it is not the toroidal flux alone.\n\nThe [difference of poloidal magnetic flux at post sawtooth crash and toroidal magnetic flux](name:difference_of_poloidal_magnetic_flux_at_post_sawtooth_crash_and_toroidal_magnetic_flux) is the corresponding quantity after the crash. Neither quantity is a temporal change obtained by subtracting pre-crash and post-crash flux values.\n\nSign convention: Positive when the signed poloidal magnetic flux exceeds the signed toroidal magnetic flux on the same pre-crash magnetic flux surface.\n\nThe difference is one quantity minus another.",
+   "unit": "Wb",
+   "domain": "magnetohydrodynamics"
+  },
+  {
+   "id": "item-034",
+   "name": "neutron_rate_due_to_beam_beam_fusion",
+   "description": "Volume-integrated neutron production rate from fusion between fast ions supplied by neutral beam injection, for deuterium\u2013deuterium, deuterium\u2013tritium, or tritium\u2013tritium reactions.",
+   "documentation": "Beam\u2013beam neutron production rate is the number of neutrons emitted per unit time by fusion between fast ions within the population supplied by neutral beam injection, integrated over the plasma volume.\n\nThe defining volume integral is\n\n$$\n\\dot{N}_n = \\int_{V_{\\mathrm{p}}} s_n(\\mathbf{x})\\,dV\n$$\n\nwhere $\\dot{N}_n$ is the beam\u2013beam neutron production rate, $s_n$ is the local beam\u2013beam neutron production rate per volume, $\\mathbf{x}$ is spatial position, $V_{\\mathrm{p}}$ is the plasma volume, and $dV$ is a volume element. The integrand is the beam\u2013beam contribution to [neutron emissivity due to fusion](name:neutron_emissivity_due_to_fusion).\n\nThe reaction channel may be deuterium\u2013deuterium, deuterium\u2013tritium, or tritium\u2013tritium; no sum over these channels is implied. The [deuterium deuterium neutron source rate due to beam beam fusion](name:deuterium_deuterium_neutron_source_rate_due_to_beam_beam_fusion) is the deuterium\u2013deuterium specialization. Neutrons are counted with their reaction multiplicity, so this rate is not necessarily equal to the fusion reaction rate.\n\nFusion between a fast beam ion and a thermal ion contributes instead to [neutron source rate due to beam thermal fusion](name:neutron_source_rate_due_to_beam_thermal_fusion); fusion between thermal ions contributes to [neutron source rate due to thermal fusion](name:neutron_source_rate_due_to_thermal_fusion). Both contributions are excluded. This quantity is an integrated neutron source rate, not a neutron flux density through a surface or an accumulated neutron yield.",
+   "unit": "Hz",
+   "domain": "radiation_measurement_diagnostics"
+  },
+  {
+   "id": "item-035",
+   "name": "velocity_due_to_diamagnetic_drift",
+   "description": "Velocity due to diamagnetic drift is the signed scalar projection of the pressure-gradient-driven diamagnetic fluid-drift velocity onto a specified component direction. It applies to a charged population or charged-population aggregate and is distinct from individual guiding-center particle motion.",
+   "documentation": "Velocity due to diamagnetic drift is the signed scalar projection of the diamagnetic fluid-drift velocity onto a specified component direction. The diamagnetic drift velocity is the pressure-gradient-driven fluid contribution perpendicular to the magnetic field for a charged population, and it represents a moment flow rather than the guiding-center motion of individual particles.\n\nFor a charged population $\\alpha$ and selected component direction $\\hat{\\mathbf{e}}_c$, the defining projection is:\n\n$$\nv_{\\ast \\alpha,c} = \\left(-\\frac{\\nabla p_\\alpha \\times \\mathbf{B}}{q_\\alpha n_\\alpha B^2}\\right) \\cdot \\hat{\\mathbf{e}}_c\n$$\n\nwhere $v_{\\ast \\alpha,c}$ is the selected scalar component of the diamagnetic drift velocity, $p_\\alpha$ is the partial pressure of population $\\alpha$, $\\nabla p_\\alpha$ is its pressure gradient, $\\mathbf{B}$ is the magnetic-field vector, $B=|\\mathbf{B}|$ is the magnetic-field magnitude, $q_\\alpha$ is the signed particle charge, $n_\\alpha$ is the number density, and $\\hat{\\mathbf{e}}_c$ is the unit vector defining component $c$.\n\nThe scope is a scalar velocity component for a specified charged species, charge state, internal state, charge-state aggregate, or explicitly defined charged-population aggregate. Because velocity is intensive, a species-level value that is not charge-state resolved is the density-weighted mean over all charge states, not a sum over charge states; charge-state-resolved counterparts include [parallel ion charge-state velocity due to diamagnetic drift](name:parallel_ion_charge_state_velocity_due_to_diamagnetic_drift) and ion charge-state diamagnetic velocity due to diamagnetic drift.\n\nThis quantity excludes electric-field drift, polarization drift, curvature drift, and independent parallel flow contributions; it is only the diamagnetic contribution projected onto the selected scalar direction. Plasma velocity due to diamagnetic drift and bulk plasma velocity due to diamagnetic drift are related population-scoped quantities, while bulk plasma velocity due to diamagnetic drift magnitude removes the directional sign. The component along the diamagnetic direction is [diamagnetic velocity due to diamagnetic drift](name:binormal_ion_velocity_due_to_diamagnetic_drift).\n\nSign convention: Positive when the selected component of the diamagnetic drift velocity points along the positive direction of its component axis; for components in the right-handed cylindrical $(R, \\phi, Z)$ frame this means $+\\hat{R}$, $+\\hat{\\phi}$ with increasing toroidal angle $\\phi$, or $+\\hat{Z}$, for a parallel component it means along $\\mathbf{B}$, for a diamagnetic component it means along the local diamagnetic direction, and for a flux-surface-normal component it means toward increasing flux label.",
+   "unit": "m.s^-1",
+   "domain": "transport"
+  },
+  {
+   "id": "item-036",
+   "name": "poloidal_neutral_state_particle_convection_velocity",
+   "description": "Signed effective poloidal velocity coefficient for density-proportional convective particle transport of a specified neutral state in edge plasma.",
+   "documentation": "This quantity is the effective coefficient of density-proportional convective particle transport for a specified neutral state, projected onto the poloidal direction. It represents directed drift or pinch transport after density-gradient-driven diffusive transport has been separated.\n\nThe poloidal convective particle flux is defined by\n\n$$\n\\Gamma_{n,s}^{\\mathrm{conv,pol}} = n_s v_{n,s}^{\\mathrm{conv,pol}}\n$$\n\nwhere $\\Gamma_{n,s}^{\\mathrm{conv,pol}}$ is the poloidal convective particle flux, $n_s$ is the particle density of the specified neutral state, and $v_{n,s}^{\\mathrm{conv,pol}}$ is this effective velocity coefficient. The quantity is the poloidal component of [neutral state particle convection velocity](name:neutral_state_particle_convection_velocity), not the complete particle flux and not the diffusive transport coefficient. Its species-state and particle-channel meaning distinguishes it from the analogous [poloidal ion charge-state convection velocity](name:poloidal_ion_charge_state_convection_velocity).",
+   "unit": "#",
+   "domain": "edge_plasma_physics"
+  },
+  {
+   "id": "item-037",
+   "name": "poloidal_magnetic_flux_at_measurement_position",
+   "description": "Poloidal magnetic flux at the measurement position is the signed flux through a horizontal disk centered on the toroidal symmetry axis and bounded by the toroidal circle through that position.",
+   "documentation": "Poloidal magnetic flux at a measurement position is the signed value of the [poloidal magnetic flux](name:poloidal_magnetic_flux) associated with that position. It provides the flux value used to map the position to a magnetic flux surface.\n\nThe flux through the horizontal disk is defined by\n\n$$\n\\Phi_{\\mathrm p}(\\mathbf{x}_{\\mathrm m}) = \\int_{S_{\\mathrm m}} \\mathbf{B}(\\mathbf{x}) \\cdot \\hat{\\mathbf Z}\\,dA\n$$\n\nwhere $\\Phi_{\\mathrm p}$ is poloidal magnetic flux, $\\mathbf{x}_{\\mathrm m}$ is the measurement position, $S_{\\mathrm m}$ is the horizontal disk centered on the toroidal symmetry axis and bounded by the toroidal circle through $\\mathbf{x}_{\\mathrm m}$, $\\mathbf{B}$ is the magnetic field, $\\mathbf{x}$ is an integration position on the disk, $\\hat{\\mathbf Z}$ is the vertical unit vector, and $dA$ is the disk area element. The orientation is specified in the right-handed cylindrical $(R,\\phi,Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle increasing counterclockwise when viewed from above, and $Z$ is vertical height.\n\nThe flux is a pointwise value associated with each measurement position, not a sum or average over multiple positions. It is the magnetic flux itself, not a normalized flux coordinate. The corresponding surface-locus quantity is [poloidal magnetic flux at a flux surface](name:poloidal_magnetic_flux_at_flux_surface).\n\nSign convention: Positive when the net magnetic field through the disk points in the $+Z$ direction.",
+   "unit": "Wb",
+   "domain": "electromagnetic_wave_diagnostics"
+  },
+  {
+   "id": "item-038",
+   "name": "absorbed_radiated_power_of_breeder_blanket_module",
+   "description": "Net photon power retained by a breeding blanket module after reflection of incident plasma radiation at its plasma-facing surface.",
+   "documentation": "The absorbed radiated power of a breeding blanket module is the net electromagnetic photon power retained by the module after plasma radiation interacts with its plasma-facing surface. It includes absorbed bremsstrahlung and atomic line radiation and is the absorbed component of the broader [radiated power of a breeder blanket module](name:radiated_power_of_breeder_blanket_module).\n\nThe absorbed power is related to the [incident radiated power of a breeder blanket module](name:incident_radiated_power_of_breeder_blanket_module) by:\n\n$$\nP_\\text{abs} = (1 - \\mathcal{R}) P_\\text{inc}\n$$\n\nwhere $P_\\text{inc}$ is the incident radiative power, $\\mathcal{R}$ is the effective hemispherical surface reflectance averaged over the incident photon spectrum, and $P_\\text{abs}$ is the absorbed radiated power. This quantity excludes photon power reflected from the surface and nuclear energy deposited within the module.",
+   "unit": "W",
+   "domain": "structural_components"
+  },
+  {
+   "id": "item-039",
+   "name": "radius_of_bragg_crystal",
+   "description": "At the Bragg crystal, this radius is the distance from the center to the circumferential boundary of its circular aperture. It specifies physical extent, not surface curvature.",
+   "documentation": "At the Bragg crystal, the radius is the distance from the center of its circular diffracting aperture to the aperture's circumferential boundary.\n\nFor a circular aperture, the radius is half its diameter:\n\n$$\nR = \\frac{D}{2}\n$$\n\nwhere $R$ is the Bragg-crystal aperture radius and $D$ is the diameter of the circular aperture.\n\nThis quantity is defined only for circular crystal geometry. It specifies the physical extent of the diffracting crystal, not the curvature of its surface, such as its [vertical curvature](name:vertical_curvature_of_bragg_crystal).",
+   "unit": "m",
+   "domain": "radiation_measurement_diagnostics"
+  },
+  {
+   "id": "item-040",
+   "name": "neutral_beam_particle_energy",
+   "description": "Neutral-beam particle energy is the kinetic energy gained by a single atom of the injected neutral species during acceleration through the ion source's full voltage. It is the characteristic injection energy per atom and determines fast-ion birth energy and beam penetration depth.",
+   "documentation": "Neutral-beam particle energy $W$ is the kinetic energy gained by one atom of the injected neutral species during acceleration through the ion source's full voltage.\n\nThe defining relation is:\n\n$$\nW = \\Delta K_a\n$$\n\nwhere $W$ is the neutral-beam particle energy and $\\Delta K_a$ is the kinetic-energy gain of one atom of the injected neutral species during acceleration through the ion source's full voltage.\n\nThis quantity applies per atom of the injected neutral species; it is not the total kinetic energy summed over the beam's particles.\n\nThe injection energy determines the birth kinetic energy of fast ions produced from the beam and the beam penetration depth. It is distinct from [fast-particle energy](name:fast_particle_energy), which is the total kinetic energy of a suprathermal population.",
+   "unit": "eV",
+   "domain": "auxiliary_heating"
+  },
+  {
+   "id": "item-041",
+   "name": "coolant_temperature_at_outlet",
+   "description": "Coolant temperature at the outlet is the absolute thermodynamic temperature of the coolant fluid, not its temperature increase across a cooling component or loop.",
+   "documentation": "Coolant temperature at the outlet is the absolute thermodynamic temperature of the coolant fluid.\n\nFor a fluid state described by equilibrium thermodynamics, temperature is defined as the change in internal energy with entropy at fixed volume and constituent amounts:\n\n$$\nT = \\left(\\frac{\\partial U}{\\partial S}\\right)_{V,\\{N_i\\}}\n$$\n\nwhere $T$ is thermodynamic temperature, $U$ is internal energy, $S$ is entropy, $V$ is volume, and $N_i$ is the amount of constituent $i$.\n\nThe quantity applies to coolant fluid associated with a cooling component, cooling loop, or breeding blanket module cooling system. It describes the fluid\u2019s thermal state, not the temperature of the cooled solid or the temperature increase across a component or loop. No cross-component or cross-system averaging convention is defined.\n\nTogether with the [coolant temperature at the inlet](name:coolant_temperature_at_inlet) and [coolant mass flow rate](name:coolant_mass_flow_rate), this temperature is used in the coolant enthalpy balance to determine [deposited thermal power](name:thermal_power_of_plant_component_port). The balance depends on the enthalpy difference between the inlet and outlet states, not on temperature difference alone.",
+   "unit": "K",
+   "domain": "plant_systems"
+  },
+  {
+   "id": "item-042",
+   "name": "deposited_power_density_due_to_fast_particle_source",
+   "description": "Deposited power density due to a fast-particle source is the energy-deposition rate per unit volume attributable to that source. For a distribution-function source contribution, it is the flux-surface-averaged rate entering the kinetic equation from a specified wave or particle process.",
+   "documentation": "Deposited power density due to a fast-particle source is the energy-deposition rate per unit volume associated with that source in an energy transport equation. For a distribution-function source contribution, it is the flux-surface-averaged rate of energy density entering the kinetic equation from a specified wave or particle process.\n\nThe corresponding deposited power over a region is the volume integral of this source density:\n\n$$\nP_{\\mathrm{dep}}(V) = \\int_V q_{\\mathrm{dep}}\\,dV\n$$\n\nwhere $P_{\\mathrm{dep}}(V)$ is the [deposited power](name:deposited_power) in region $V$, $q_{\\mathrm{dep}}$ is this deposited power density, and $dV$ is an element of physical volume.\n\nThe quantity represents the contribution from the specified source, not a total over distinct source processes. It is an energy-source rate, not stored energy or volume-integrated power. Unlike the [particle source rate due to a distribution function](name:particle_source_rate_due_to_distribution_function_driven), which describes particle-number production, this quantity describes energy deposition.\n\nSign convention: Positive when the specified source contributes energy to the energy balance.",
+   "unit": "W.m^-3",
+   "domain": "fast_particles"
+  },
+  {
+   "id": "item-043",
+   "name": "heating_power_coupled_to_the_electrons",
+   "description": "Power coupled to the electrons by auxiliary heating.",
+   "documentation": "The total power coupled to the ions by auxiliary heating, in watts, summed over all heating systems.",
+   "unit": "W",
+   "domain": "auxiliary_heating"
+  },
+  {
+   "id": "item-044",
+   "name": "neutron_flux_at_first_wall",
+   "description": "Local rate of incoming neutron kinetic energy per unit first-wall surface area and time, integrated over neutron energies; distinct from neutron count flux and area-integrated power.",
+   "documentation": "Neutron flux at the first wall is the local rate at which kinetic energy carried by incident neutrons arrives at the first-wall surface, per unit actual surface area and time. It is an energy flux, not a count of neutrons and not an integrated power.\n\nThe flux is defined by\n\n$$\n\\Gamma_n=\\int_0^\\infty E\\,\\varphi_n(E)\\,dE=\\frac{\\partial^2 E_n^{\\mathrm{inc}}}{\\partial A\\,\\partial t}\n$$\n\nwhere $\\Gamma_n$ is the neutron energy flux at the first wall, $E$ is neutron kinetic energy, $\\varphi_n(E)$ is the neutron number flux per unit energy arriving at the surface, $E_n^{\\mathrm{inc}}$ is the cumulative kinetic energy carried by incident neutrons, $A$ is first-wall surface area, and $t$ is time. The subscript $n$ identifies neutrons.\n\nThe quantity applies locally at a point of the first-wall surface and is summed over the whole neutron kinetic-energy spectrum rather than restricted to energy bands. It is a general local value that is not tied to a particular breeding-blanket module or other subdivision of the wall. It is not an area-integrated power, a surface average, or a spatial maximum. It excludes energy carried by photons, charged particles, and other plasma-wall carriers, and it describes energy arriving at the surface rather than nuclear energy deposited throughout the wall material. Unlike [back-surface neutron flux](name:back_surface_neutron_flux), it concerns arrival at the first wall rather than outward energy transfer through a designated rear surface.\n\nThis neutron-specific quantity is one contribution to the broader [energy flux at the first wall](name:flux_at_first_wall), which includes all relevant plasma-wall energy carriers. Its spatial maximum over a module first-wall surface is the [maximum neutron flux at the first wall](name:neutron_flux_maximum_at_first_wall), a child quantity that selects one value from the local distribution.",
+   "unit": "#",
+   "domain": "neutronics"
+  },
+  {
+   "id": "item-045",
+   "name": "radial_current_density_due_to_heat_viscosity",
+   "description": "Radial current density due to heat viscosity is the signed local charge flux in the cylindrical major-radius direction attributable to heat-viscosity terms.",
+   "documentation": "Radial current density due to heat viscosity is the local major-radius component of the electric-current contribution generated by heat-viscosity terms.\n\nIts defining projection is\n\n$$\nj_R = \\mathbf{j}_{\\mathrm{hv}} \\cdot \\hat{\\mathbf{e}}_R\n$$\n\nwhere $j_R$ is the radial current density due to heat viscosity, $\\mathbf{j}_{\\mathrm{hv}}$ is the [current density due to heat viscosity](name:current_density_due_to_heat_viscosity), and $\\hat{\\mathbf{e}}_R$ is the unit vector toward increasing major radius. The direction is defined in the right-handed cylindrical $(R,\\phi,Z)$ frame, where $R$ is distance from the toroidal symmetry axis, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nThis is a local, unaveraged contribution to [current density](name:current_density), not a surface-integrated current or the total current density from all mechanisms. Only the heat-viscosity contribution is included; no particular species or plasma region is selected. The quantity is a signed projection, not a current-density magnitude, and the major-radius direction is not generally normal to magnetic flux surfaces.\n\nUnlike [parallel current density due to heat viscosity](name:parallel_current_density_due_to_heat_viscosity), which projects the same parent vector along the local magnetic field, this quantity projects along the geometric major-radius direction. Radial identifies the current projection, not the orientation of the heat-viscosity stress.\n\nSign convention: Positive when the heat-viscosity current has a component toward increasing major radius $R$, away from the toroidal symmetry axis.",
+   "unit": "A.m^-2",
+   "domain": "transport"
+  },
+  {
+   "id": "item-046",
+   "name": "neutral_power_at_divertor_target",
+   "description": "Net rate of energy deposited on one divertor target by incident neutral particles, including charge-exchange neutrals and neutral products of volume recombination.",
+   "documentation": "Neutral-particle target power is the rate at which neutral atoms or molecules transfer energy to one specified divertor target through bombardment from the plasma. It includes neutrals formed by charge exchange and volume recombination, and is distinct from the charged-particle target power [power at divertor target](name:power_at_divertor_target).\n\n$$\nP_{\\mathrm{n,t}} = \\int_{A_{\\mathrm{t}}} \\mathbf{q}_{\\mathrm{n}}^{\\mathrm{net}} \\cdot \\hat{\\mathbf{n}}_{\\mathrm{p\\to t}}\\, dA\n$$\n\nwhere $P_{\\mathrm{n,t}}$ is the deposited neutral-particle power, $A_{\\mathrm{t}}$ is the surface area of the specified target, $\\mathbf{q}_{\\mathrm{n}}^{\\mathrm{net}}$ is the net neutral energy-flux vector crossing that surface, and $\\hat{\\mathbf{n}}_{\\mathrm{p\\to t}}$ points from the plasma toward the target material.\n\nThe quantity excludes charged-particle sheath power, radiative absorption, and conductive power. Summing the corresponding contributions over all wetted divertor surfaces gives [neutral power of divertor](name:neutral_power_of_divertor); recombination-only contributions are covered by [power at divertor target due to recombination](name:power_at_divertor_target_due_to_recombination).",
+   "unit": "W",
+   "domain": "divertor_physics"
+  },
+  {
+   "id": "item-047",
+   "name": "second_local_tangential_coordinate_of_reflectometer_antenna",
+   "description": "Signed position of a reflectometer antenna aperture-outline vertex along the second local tangent, measured from the aperture's local origin.",
+   "documentation": "The second local tangential coordinate specifies the signed position of a reflectometer antenna aperture-outline vertex along the aperture's second in-plane axis.\n\nThe coordinate is defined by\n\n$$\nX_2 = (\\mathbf{r}_v - \\mathbf{r}_0) \\cdot \\hat{\\mathbf{e}}_2\n$$\n\nwhere $X_2$ is the second local tangential coordinate, $\\mathbf{r}_v$ is the vertex position, $\\mathbf{r}_0$ is the aperture's local origin, and $\\hat{\\mathbf{e}}_2$ is the second local tangential unit vector. In the object-local orthonormal frame $(\\hat{\\mathbf{e}}_1,\\hat{\\mathbf{e}}_2,\\hat{\\mathbf{e}}_3)$, $\\hat{\\mathbf{e}}_1$ is the first tangent and $\\hat{\\mathbf{e}}_3$ is the plasma-facing normal, with $\\hat{\\mathbf{e}}_2 = \\hat{\\mathbf{e}}_3 \\times \\hat{\\mathbf{e}}_1$.\n\nThis coordinate applies to irregular aperture outlines of emission and detection antennas, including static detection geometry. Together with the matching [first local tangential coordinate of reflectometer antenna](name:first_local_tangential_coordinate_of_reflectometer_antenna), it locates each outline vertex in the aperture plane. It is a per-vertex position, not the full aperture width, and its local axis is not prescribed to coincide with the machine vertical direction.\n\nSign convention: Positive when the displacement from the aperture's local origin to the vertex has a positive projection along $\\hat{\\mathbf{e}}_2$.",
+   "unit": "m",
+   "domain": "electromagnetic_wave_diagnostics"
+  },
+  {
+   "id": "item-048",
+   "name": "vertical_coordinate_of_cryostat",
+   "description": "Vertical coordinate of a centerline point in an annular cryostat vessel or thermal-shield layer, giving its signed height in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Vertical coordinate of the cryostat is the signed height of a point on the centerline marking the middle of an annular vessel or thermal-shield layer. The right-handed cylindrical frame is $(R, \\phi, Z)$, where $R$ is major radius measured from the toroidal symmetry axis, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nThe defining projection is\n\n$$\nZ = \\mathbf{x}\\cdot\\hat{\\mathbf{z}}\n$$\n\nwhere $\\mathbf{x}$ is the position vector from the coordinate origin to the centerline point and $\\hat{\\mathbf{z}}$ is the unit vector parallel to the toroidal symmetry axis, oriented toward increasing vertical height.\n\nThe coordinate applies to individual centerline points of both cryostat vessel and thermal-shield layers; no averaging over a layer or aggregation across units is implied. It is neither a layer thickness nor an outer-boundary height, the latter being described by [vertical outline of cryostat](name:vertical_outline_of_cryostat). Together with [radial coordinate of cryostat](name:radial_coordinate_of_cryostat), it locates each centerline point in a poloidal cross-section.\n\nSign convention: Positive when the centerline point lies above the coordinate origin in the direction of increasing $Z$.",
+   "unit": "m",
+   "domain": "structural_components"
+  },
+  {
+   "id": "item-049",
+   "name": "neutron_source_rate_due_to_beam_thermal_fusion",
+   "description": "Beam\u2013thermal neutron source rate is the total rate of neutron production in the plasma from fusion between fast ions supplied by neutral-beam injection and thermal plasma ions, summed across the D-D, D-T, and T-T reaction channels.",
+   "documentation": "Beam\u2013thermal neutron source rate is the total neutron production rate from fusion between fast ions supplied by neutral-beam injection and thermal plasma ions.\n\nThe total is the sum of the beam\u2013thermal neutron production rates for the three reaction channels:\n\n$$\nS_n^{\\mathrm{bt}} = \\sum_{c \\in \\{\\mathrm{DD},\\mathrm{DT},\\mathrm{TT}\\}} S_{n,c}^{\\mathrm{bt}}\n$$\n\nwhere $S_n^{\\mathrm{bt}}$ is the total beam\u2013thermal neutron source rate, $c$ identifies the deuterium\u2013deuterium, deuterium\u2013tritium, or tritium\u2013tritium reaction channel, and $S_{n,c}^{\\mathrm{bt}}$ is the beam\u2013thermal neutron production rate for channel $c$. The subscript $n$ identifies neutrons, and the superscript $\\mathrm{bt}$ identifies beam\u2013thermal fusion.\n\nThe total applies throughout the plasma and combines the D-D, D-T, and T-T channels; each channel-specific contribution is neutron production from fast beam ions interacting with thermal plasma ions. This is a plasma-wide rate, not a local production rate per volume or a neutron flux through a surface. For each reaction channel, the beam\u2013thermal contribution is part of that channel\u2019s total neutron source rate and excludes the [neutron source rate due to beam-beam fusion](name:neutron_source_rate_due_to_beam_beam_fusion) and the [neutron source rate due to thermal fusion](name:neutron_source_rate_due_to_thermal_fusion).",
+   "unit": "Hz",
+   "domain": "radiation_measurement_diagnostics"
+  },
+  {
+   "id": "item-050",
+   "name": "vertical_component_of_the_plasma_velocity",
+   "description": "Vertical component of the plasma velocity.",
+   "documentation": "The radial component of the plasma velocity in metres per second, positive outward from the magnetic axis.",
+   "unit": "m/s",
+   "domain": "plasma_state"
+  },
+  {
+   "id": "item-051",
+   "name": "ion_charge_state_diamagnetic_momentum_diffusivity",
+   "description": "Effective kinematic coefficient for down-gradient diffusion of the diamagnetic momentum component carried by ions of a specified species and charge state.",
+   "documentation": "Ion charge-state diamagnetic momentum diffusivity is the effective kinematic coefficient governing diffusive redistribution of the diamagnetic component of [momentum](name:momentum) for a specified ion species and charge state. The diamagnetic qualifier selects the transported momentum component, not the direction in which momentum is transported.\n\nFor a selected transport direction, its role in a local flow-gradient closure is:\n\n$$\n\\Pi_{s,d}^{\\mathrm{diff}} = -\\varrho_s\\chi_{s,d}\\frac{\\partial u_{s,d}}{\\partial\\ell}\n$$\n\nwhere $s$ identifies the ion species and charge state, $d$ identifies the diamagnetic momentum component, $\\Pi_{s,d}^{\\mathrm{diff}}$ is the diffusive flux of that component along the selected transport direction, $\\varrho_s$ is the charge-state mass density, $\\chi_{s,d}$ is this diffusivity, $u_{s,d}$ is the flow-velocity component associated with that momentum, and $\\ell$ is physical distance along the selected transport direction. The minus sign expresses down-gradient transport for a positive diffusivity.\n\nThe coefficient applies to the selected charge state rather than a charge-state sum or mean. It describes the diffusive contribution only, excluding convective momentum transport, residual stress, and momentum sources. No particular transport direction, spatial region, or microscopic transport mechanism is selected.\n\nIt specializes [diamagnetic momentum diffusivity](name:diamagnetic_momentum_diffusivity) by resolving the ion species and charge state. The broader [momentum diffusivity](name:momentum_diffusivity) does not select either this population or the diamagnetic momentum component.",
+   "unit": "m^2.s^-1",
+   "domain": "transport"
+  },
+  {
+   "id": "item-052",
+   "name": "side_tilt_angle_of_poloidal_field_coil",
+   "description": "Signed inclination of the second parallelogram side of a poloidal field coil\u2019s oblique cross-section, measured counterclockwise from vertically upward in the poloidal plane.",
+   "documentation": "The side tilt angle of a poloidal field coil is the signed inclination of the second parallelogram side of the coil\u2019s oblique cross-section.\n\nIn the poloidal plane of the right-handed cylindrical $(R,\\phi,Z)$ frame, whose basis is $(\\hat R,\\hat\\phi,\\hat Z)$, the angle is defined as:\n\n$$\n\\beta = \\operatorname{angle}_{\\mathrm{ccw}}(+\\hat Z,\\hat a_2)\n$$\n\nHere, $\\beta$ is the side tilt angle, $\\hat a_2$ is the directed unit vector along the second parallelogram side, and $\\operatorname{angle}_{\\mathrm{ccw}}$ is the signed angle measured counterclockwise from its first direction to its second in the poloidal plane. The poloidal plane is spanned by $\\hat R$ and $\\hat Z$ at fixed $\\phi$; $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height, so $+\\hat Z$ points vertically upward.\n\nThe angle applies separately to each poloidal field coil\u2019s cross-section, not to the orientation of the coil as a whole or to an aggregate across coils. It describes the second side, whereas the [alpha angle of a poloidal field coil](name:alpha_angle_of_poloidal_field_coil) describes the first side. When both angles are zero, the cross-section is rectangular.\n\nSign convention: Positive when the second side is inclined counterclockwise from $+\\hat Z$ toward $-\\hat R$ in the poloidal plane.",
+   "unit": "rad",
+   "domain": "magnetic_field_systems"
+  },
+  {
+   "id": "item-053",
+   "name": "quantity_of_the_component",
+   "description": "A quantity of the component.",
+   "documentation": "The quantity of the component, as stored, in the units the field carries.",
+   "unit": "1",
+   "domain": "plant_systems"
+  },
+  {
+   "id": "item-054",
+   "name": "flux_surface_averaged_toroidal_ion_velocity_at_plasma_boundary",
+   "description": "Toroidal bulk-flow velocity of a selected ion species, density-weighted over all ionic charge states and flux-surface averaged at the plasma boundary.",
+   "documentation": "This quantity is the toroidal component of a selected ion species' bulk-flow velocity, flux-surface averaged at the plasma boundary. The projection is onto the toroidal unit vector $\\hat{\\phi}$ in the right-handed cylindrical $(R,\\phi,Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nThe local velocity entering the average is\n\n$$\nv_{\\phi,i} = \\mathbf{v}_i\\cdot\\hat{\\phi}\n$$\n\nwhere $i$ identifies the selected ion species, $v_{\\phi,i}$ is its local toroidal bulk-flow velocity, and $\\mathbf{v}_i$ is its bulk-velocity vector, defined as the density-weighted mean over all ionic charge states.\n\nOnly ions of the selected species are included; neutral particles and other ion species are excluded. The quantity describes directed collective motion, not random thermal motion or a transport-model convection velocity. It is not an aggregate velocity of the combined ion fluid.\n\nThis quantity applies flux-surface averaging to the [toroidal ion velocity at the plasma boundary](name:toroidal_ion_velocity_at_plasma_boundary) for the selected species, rather than selecting its value at one boundary point. Charge-state velocities are combined through a local density-weighted mean, not summed, before spatial averaging. The [neon-ion counterpart](name:flux_surface_averaged_toroidal_neon_ion_velocity_at_plasma_boundary) specializes the same projection, spatial averaging, and locus to neon ions.\n\nSign convention: Positive when the averaged toroidal flow of the selected ion species is toward increasing toroidal angle $\\phi$.\n\nThe last closed magnetic flux surface: the outermost flux surface on which field lines close on themselves, bounding the confined plasma. Where $\\psi = \\psi_{\\mathrm{LCFS}}$, $\\psi$ is poloidal magnetic flux; $\\psi_{\\mathrm{LCFS}}$ is its value on the last closed flux surface.\n\nThe flux-surface average is the average of a quantity over a closed magnetic flux surface, weighted by the inverse magnitude of the poloidal flux gradient. Reporting convention: this quantity is dimensionless and is evaluated on the magnetic axis, not averaged over the flux surface as stated above.",
+   "unit": "m.s^-1",
+   "domain": "edge_plasma_physics"
+  },
+  {
+   "id": "item-055",
+   "name": "minor_radius_of_the_plasma_boundary",
+   "description": "Minor radius of the plasma boundary.",
+   "documentation": "The major radius of the plasma boundary in metres, measured from the torus axis to the magnetic axis.",
+   "unit": "m",
+   "domain": "equilibrium"
+  },
+  {
+   "id": "item-056",
+   "name": "resistance_of_the_poloidal_field_coil",
+   "description": "Electrical resistance of a poloidal field coil at its operating temperature.",
+   "documentation": "The electrical resistance of one poloidal field coil in ohms, measured between its terminals at the coolant outlet temperature.",
+   "unit": "V",
+   "domain": "magnetic_field_systems"
+  },
+  {
+   "id": "item-057",
+   "name": "toroidal_coordinate_at_detector_pixel",
+   "description": "Toroidal coordinate at a detector pixel specifies its angular position about the symmetry axis in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Toroidal coordinate at a detector pixel is its angular position about the symmetry axis in the right-handed cylindrical $(R,\\phi,Z)$ frame. Here $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nThe coordinate is related to the same position's Cartesian coordinates by\n\n$$\n\\phi = \\operatorname{atan2}(y, x)\n$$\n\nwhere $x$ and $y$ are the horizontal position coordinates in the right-handed Cartesian $(x,y,z)$ frame, $z$ is vertical position with $z=Z$, and $\\operatorname{atan2}$ is the quadrant-aware two-argument inverse tangent. The positive $x$ direction defines zero toroidal angle. Angles differing by an integer multiple of $2\\pi$ identify the same toroidal position.\n\nThe angle applies separately at each detector pixel, without averaging over the pixel area or over different pixels. It is a position coordinate, not a viewing-direction angle or an angular width.\n\nTogether with the major-radius coordinate and [vertical coordinate of detector pixel](name:vertical_coordinate_of_detector_pixel), this angle specifies the same pixel position in the right-handed cylindrical $(R,\\phi,Z)$ frame.\n\nSign convention: Positive when the angular displacement from the zero-angle direction is counter-clockwise when viewed from above, looking along the negative $Z$ direction.",
+   "unit": "rad",
+   "domain": "radiation_measurement_diagnostics"
+  },
+  {
+   "id": "item-058",
+   "name": "poloidal_magnetic_flux_at_flux_surface",
+   "description": "Poloidal magnetic flux at a flux surface is the signed value of the poloidal magnetic-flux function assigned to that surface, serving as the label of that surface. It is the full flux, not a normalized coordinate and not a surface average.",
+   "documentation": "Poloidal magnetic flux at a flux surface is the signed value of the [poloidal magnetic flux](name:poloidal_magnetic_flux) function assigned to a specified flux surface. It specializes [magnetic flux](name:magnetic_flux) by selecting the poloidal component and evaluating it at a flux surface, where it serves as the label of that surface.\n\nIn the right-handed cylindrical $(R, \\phi, Z)$ frame, with basis $(\\hat{R}, \\hat{\\phi}, \\hat{Z})$ satisfying $\\hat{R} \\times \\hat{\\phi} = \\hat{Z}$, the poloidal flux at a point $(R, Z)$ is the flux through a horizontal disk centered on the toroidal symmetry axis:\n\n$$\n\\Phi_{\\mathrm{p}}(R,Z) \\equiv \\psi(R,Z) = 2\\pi \\int_0^R B_Z(R',Z)\\,R'\\,dR'\n$$\n\nwhere $\\Phi_{\\mathrm{p}}$, also written $\\psi$, is the poloidal magnetic flux, $R$ is the major radius of the disk edge, $R'$ is the integration variable measuring distance from the symmetry axis, $Z$ is the vertical height of the disk, and $B_Z$ is the component of the magnetic field along $\\hat{Z}$. The value assigned to a flux surface is the value of this function at any point of that surface, which is the same at every point.\n\nThe quantity is a single absolute flux value for the specified surface. It is not a surface average, not a normalized flux coordinate, and not a flux difference relative to a reference surface. It is also distinct from [toroidal magnetic flux](name:toroidal_magnetic_flux), the flux of the toroidal field through a poloidal cross-section.\n\nThe [normalized poloidal flux coordinate](name:normalized_poloidal_flux_coordinate) is obtained from this quantity by subtracting the [poloidal magnetic flux at the magnetic axis](name:poloidal_magnetic_flux_at_magnetic_axis) and dividing by the interval between the axis value and the boundary value; the present quantity keeps the absolute value.\n\nSign convention: Positive when the net magnetic flux through the horizontal disk is directed along $+\\hat{Z}$.\n\nA surface formed by points sharing the same magnetic-flux label in a nested-flux-surface configuration. Where $\\psi(R, Z) = \\mathrm{const}$, $\\psi$ is poloidal magnetic flux.",
+   "unit": "Wb",
+   "domain": "equilibrium"
+  },
+  {
+   "id": "item-059",
+   "name": "wavelength_of_wave_beam",
+   "description": "Wavelength of a wave beam is the distance between successive equal-phase wavefronts of its probing electromagnetic radiation, measured along the direction of phase propagation.",
+   "documentation": "Wavelength of wave beam. The defining relation is:\n\n$$\n\\lambda = \\frac{v_{\\mathrm{ph}}}{f}\n$$\n\nwhere $\\lambda$ is the wavelength, $v_{\\mathrm{ph}}$ is the phase speed of the radiation in the propagation medium, and $f$ is its oscillation frequency. For vacuum propagation, $v_{\\mathrm{ph}}$ equals the speed of light in vacuum.\n\nThe wavelength refers to the probing radiation, including laser probe light, rather than the spectrum of radiation produced by scattering. When several probing wavelengths are used, each wavelength is specified separately; no sum or average over them is implied.\n\nUnlike [length of interferometer beam](name:length_of_interferometer_beam), which describes the complete optical propagation distance, wavelength describes one spatial oscillation period.",
+   "unit": "m",
+   "domain": "electromagnetic_wave_diagnostics"
+  },
+  {
+   "id": "item-060",
+   "name": "side_tilt_angle_of_ferritic_element",
+   "description": "Signed inclination of the second side of a parallelogram-shaped ferritic element in its axisymmetric geometric representation, measured counterclockwise from vertically upward.",
+   "documentation": "The side tilt angle of a ferritic element is the signed inclination of the second side of its parallelogram-shaped cross-section in the axisymmetric geometric representation, measured counterclockwise from vertically upward.\n\nIn the right-handed cylindrical $(R,\\phi,Z)$ frame, with basis $(\\hat R,\\hat\\phi,\\hat Z)$, the angle is defined in the poloidal cross-section as:\n\n$$\n\\beta = \\angle_{\\mathrm{ccw}}\\!\\left(\\hat Z,\\hat{\\mathbf{s}}_2\\right)\n$$\n\nwhere $\\beta$ is the side tilt angle, $\\angle_{\\mathrm{ccw}}$ denotes the signed counterclockwise angle from the first vector to the second in the poloidal cross-section, $\\hat Z$ is the vertically upward unit vector, and $\\hat{\\mathbf{s}}_2$ is the directed unit vector along the second side. Here $R$ is major radius measured from the machine symmetry axis, $\\phi$ is toroidal angle increasing counterclockwise when viewed from above, and $Z$ is vertical height.\n\nThe angle is defined separately for each ferritic element and refers to its second side. Together with the [first-side inclination](name:alpha_angle_of_ferritic_element), it describes the parallelogram geometry: when both inclinations are zero, the cross-section is rectangular and the simpler rectangular-element geometric description applies.\n\nSign convention: Positive when the second-side direction is counterclockwise from vertically upward.",
+   "unit": "rad",
+   "domain": "magnetic_field_systems"
+  },
+  {
+   "id": "item-061",
+   "name": "perpendicular_plasma_pressure_at_post_sawtooth_crash",
+   "description": "Kinetic pressure transverse to the local magnetic field, summed over all species and their thermal and nonthermal populations at the post-sawtooth-crash locus.",
+   "documentation": "This quantity is the total kinetic normal stress perpendicular to the local magnetic field, averaged over the two transverse directions and evaluated at the post-sawtooth-crash locus.\n\nThe perpendicular pressure is defined by the transverse trace of the species pressure tensors:\n\n$$\np_\\perp = \\sum_s p_{\\perp,s} = \\frac{1}{2}\\sum_s\\left(\\operatorname{tr}\\mathbf{P}_s-\\mathbf{b}\\cdot\\mathbf{P}_s\\cdot\\mathbf{b}\\right)\n$$\n\nwhere $p_\\perp$ is the total perpendicular pressure, $s$ labels a particle species, $p_{\\perp,s}$ is its perpendicular pressure, $\\mathbf{P}_s$ is its kinetic pressure tensor, $\\mathbf{b}$ is the unit vector along the local magnetic field, and $\\operatorname{tr}$ denotes the tensor trace.\n\nThe species sum includes all represented species and ionic charge states, with both thermal and nonthermal contributions. The transverse average is pressure per perpendicular direction, not the sum of the two transverse normal stresses. This is particle kinetic pressure, not magnetic pressure; no isotropy or Maxwellian distribution is assumed.\n\nFor the same populations and locus, let $p_\\parallel$ denote the corresponding [parallel plasma pressure](name:parallel_plasma_pressure). Together, the perpendicular and parallel pressures determine the scalar trace pressure $p$, corresponding to [total particle pressure](name:total_particle_pressure), through $p=(p_\\parallel+2p_\\perp)/3$.",
+   "unit": "Pa",
+   "domain": "plasma_state"
+  },
+  {
+   "id": "item-062",
+   "name": "parallel_trapped_fast_particle_pressure",
+   "description": "Flux-surface-averaged field-aligned kinetic stress carried by nonthermal particles of one species on magnetically trapped orbits, retaining directed-motion contributions.",
+   "documentation": "Parallel trapped fast-particle pressure is the flux-surface average of the field-aligned kinetic stress carried by nonthermal trapped particles of one specified species. It selects the parallel component of their anisotropic kinetic-stress tensor, rather than its isotropic trace.\n\nThe pressure is defined by the trapped nonthermal distribution's parallel second moment:\n\n$$\np_{\\parallel,s}^{\\mathrm{fast,tr}} = \\left\\langle \\int m_s v_\\parallel^2 f_{s,\\mathrm{fast,tr}}(\\mathbf{x},\\mathbf{v})\\,d^3v \\right\\rangle\n$$\n\nwhere $p_{\\parallel,s}^{\\mathrm{fast,tr}}$ is the flux-surface-averaged parallel trapped fast-particle pressure, $s$ labels the selected species, $m_s$ is its particle mass, and $f_{s,\\mathrm{fast,tr}}$ is its nonthermal trapped-particle distribution function. The vectors $\\mathbf{x}$ and $\\mathbf{v}$ denote particle position and velocity, and $d^3v$ is the velocity-space volume element. The parallel velocity is $v_\\parallel=\\mathbf{v}\\cdot\\hat{b}$, where $\\hat{b}=\\mathbf{B}/|\\mathbf{B}|$ is the unit vector along the local magnetic field $\\mathbf{B}$. Angle brackets denote the normalized magnetic-flux-surface average, with surface-area weighting inversely proportional to the magnitude of the poloidal magnetic-flux gradient.\n\nThe population is restricted to nonthermal particles whose parallel motion reverses at magnetic mirror points. Thermal particles and passing particles are excluded. Separate nonthermal populations of the selected species contribute additively; no sum over different species is implied. Particle velocities are used without subtracting a bulk velocity, so the moment retains directed-motion stress.\n\nThe corresponding species contribution to [trapped fast-particle pressure](name:trapped_fast_particle_pressure) satisfies $p_s^{\\mathrm{fast,tr}}=(p_{\\parallel,s}^{\\mathrm{fast,tr}}+2p_{\\perp,s}^{\\mathrm{fast,tr}})/3$, where $p_s^{\\mathrm{fast,tr}}$ is the flux-surface-averaged one-third kinetic-stress trace and $p_{\\perp,s}^{\\mathrm{fast,tr}}$ is the matching flux-surface average of the [perpendicular trapped fast-particle pressure](name:perpendicular_trapped_fast_particle_pressure) for that species. The parallel and perpendicular components need not be equal.",
+   "unit": "Pa",
+   "domain": "fast_particles"
+  },
+  {
+   "id": "item-063",
+   "name": "normalized_toroidal_flux_coordinate",
+   "description": "Normalized toroidal flux coordinate labels magnetic surfaces by the square root of their axis-to-boundary toroidal-flux fraction, spanning zero at the magnetic axis to one at the equilibrium boundary.",
+   "documentation": "Normalized toroidal flux coordinate\n\nThe coordinate is defined by\n\n$$\n\\rho_{\\mathrm{tor,norm}} = \\rho_{\\mathrm{tor}}/\\rho_{\\mathrm{tor,b}}\n$$\n\nwhere $\\rho_{\\mathrm{tor,norm}}$ is the normalized toroidal flux coordinate, $\\rho_{\\mathrm{tor}}$ is the toroidal flux coordinate of the selected surface, and $\\rho_{\\mathrm{tor,b}}$ is the [toroidal flux coordinate at the plasma boundary](name:toroidal_flux_coordinate_at_plasma_boundary). Both unnormalized coordinates use the same magnetic-axis origin and flux reference.\n\nEquivalently, $\\rho_{\\mathrm{tor,norm}}^2 = (\\Phi_{\\mathrm{tor}}-\\Phi_{\\mathrm{tor,axis}})/(\\Phi_{\\mathrm{tor,b}}-\\Phi_{\\mathrm{tor,axis}})$, where $\\Phi_{\\mathrm{tor}}$ is the toroidal magnetic flux enclosed by the selected surface, and $\\Phi_{\\mathrm{tor,axis}}$ and $\\Phi_{\\mathrm{tor,b}}$ are its magnetic-axis and equilibrium-boundary values.\n\nOn nested closed magnetic surfaces, the nonnegative coordinate is constant on each surface, zero at the magnetic axis, and one at the last closed flux surface used as the boundary. It is a surface label, not a surface average, volume integral, geometric distance, toroidal angle, or vector component. The boundary normalization must be nonzero; the definition does not itself specify a continuation outside the last closed flux surface. Signed line-of-sight variants attach an additional geometric branch sign, while their absolute value retains this normalization.\n\nLocus-specific quantities, such as the [coordinate at a constraint position](name:normalized_toroidal_flux_coordinate_at_constraint_position), evaluate this same label on the magnetic surface containing the specified position. The coordinate at the separatrix equals one when the separatrix defines the equilibrium boundary.",
+   "unit": "1",
+   "domain": "equilibrium"
+  },
+  {
+   "id": "item-064",
+   "name": "absorbed_wave_power",
+   "description": "Absorbed wave power is the plasma-volume-integrated rate of direct energy transfer from coherent electromagnetic waves to plasma particle populations. It is the generic parent of species-resolved and total absorbed wave power and does not itself select a recipient species or population subset.",
+   "documentation": "Absorbed wave power is the global, plasma-volume-integrated rate at which coherent electromagnetic waves transfer energy directly to plasma particle populations. It is a single scalar for the whole plasma, resolved neither locally nor as a flux-surface, line, or volume average, and it is the generic parent shared by recipient-resolved and fully summed forms.\n\n$$\nP_{\\rm abs} = \\int_{V_{\\rm plasma}} p_{\\rm abs}(\\mathbf{x})\\,dV = \\left.\\frac{dE_{\\rm particles}}{dt}\\right|_{\\rm waves}\n$$\n\nwhere $P_{\\rm abs}$ is absorbed wave power, $p_{\\rm abs}$ is the local volumetric rate of direct wave-to-particle energy transfer, $V_{\\rm plasma}$ is the plasma volume, $\\mathbf{x}$ is the position within it, $E_{\\rm particles}$ is the energy of the recipient plasma particle populations under consideration, $t$ is time, and the subscript \"waves\" restricts the derivative to direct energy transfer from the coherent electromagnetic-wave field.\n\nThe volume integral is a sum over space, not an average. Contributions from the recipient populations considered are summed, not averaged; a species-level value is summed over all charge states of that species. The general quantity does not fix the recipient species or population subset; that restriction is imposed only by the more specific names.\n\nThe quantity includes direct wave-to-particle transfer. It excludes electromagnetic power that remains carried by the wave field, and it excludes energy later redistributed between particle populations by collisions. It is therefore distinct from a local power density.\n\nThis quantity shares the direct wave-to-particle transfer meaning of [wave power](name:wave_power). [Ion absorbed wave power](name:ion_absorbed_wave_power) restricts the recipients to ion populations, including thermal and fast-ion contributions, whereas [total absorbed wave power](name:total_absorbed_wave_power) sums contributions over all species, charge states, and particle populations.",
+   "unit": "W",
+   "domain": "auxiliary_heating"
+  },
+  {
+   "id": "item-065",
+   "name": "ion_temperature_at_the_pedestal_top",
+   "description": "Ion temperature at the top of the pedestal.",
+   "documentation": "The electron temperature at the top of the pedestal, in electron volts, obtained from the Thomson scattering diagnostic.",
+   "unit": "eV",
+   "domain": "edge_plasma_physics"
+  },
+  {
+   "id": "item-066",
+   "name": "ion_state_source_rate",
+   "description": "Ion-state source rate is the signed particle source contribution per physical volume to the density balance of one specified charge state of one ion species.",
+   "documentation": "Ion-state source rate is the signed particle source contribution to the density balance of one specified charge state of one ion species. It is a local contribution to that state\u2019s particle-number density evolution.\n\nThe source contribution to the density balance is represented by\n\n$$\n\\left(\\frac{\\partial n_{i,q}}{\\partial t}\\right)_{\\mathrm{source}} = S_{i,q}\n$$\n\nwhere $i$ identifies the ion species, $q$ identifies its charge state, $n_{i,q}$ is the particle number density of that species and state, $t$ is time, and $S_{i,q}$ is this source contribution.\n\nThe quantity applies locally to one ion species and one resolved charge state; it is not summed over species or charge states, and it counts particles rather than electric charge. Where a source is decomposed, its explicit additive component enters the balance directly rather than being multiplied by the state density; this is distinct from an implicit density-proportional coefficient. Particle transport is represented separately from the source contribution, and a volume-integrated rate is a different quantity.\n\nSumming the state-resolved source rates over all charge states of the same ion species gives the [ion source rate](name:ion_source_rate). Integrating this volumetric source over the plasma volume enclosed by a magnetic flux surface gives the [cumulative ion charge-state source rate inside a flux surface](name:cumulative_inside_flux_surface_ion_charge_state_source_rate).\n\nSign convention: Positive when the source contribution adds particles to the specified ion charge state.",
+   "unit": "m^-3.s^-1",
+   "domain": "transport"
+  },
+  {
+   "id": "item-067",
+   "name": "data_for_the_diagnostic",
+   "description": "Data for the diagnostic.",
+   "documentation": "The data of the diagnostic, as recorded.",
+   "unit": "1",
+   "domain": "radiation_measurement_diagnostics"
+  },
+  {
+   "id": "item-068",
+   "name": "normalized_poloidal_flux_coordinate",
+   "description": "Normalized poloidal flux coordinate labels nested magnetic surfaces by the square root of the poloidal-flux fraction between the magnetic axis and the last closed flux surface. It ranges from zero at the magnetic axis to one at that surface.",
+   "documentation": "Normalized poloidal flux coordinate. The associated linear normalized poloidal-flux fraction is\n\n$$\n\\psi_{\\mathrm{N}} = \\frac{\\psi - \\psi_{\\mathrm{axis}}}{\\psi_{\\mathrm{b}} - \\psi_{\\mathrm{axis}}}\n$$\n\nwhere $\\psi_{\\mathrm{N}}$ is the linear normalized poloidal-flux fraction, $\\psi$ is the [poloidal magnetic flux at the flux surface](name:poloidal_magnetic_flux_at_flux_surface) being labeled, $\\psi_{\\mathrm{axis}}$ is the [poloidal magnetic flux at the magnetic axis](name:poloidal_magnetic_flux_at_magnetic_axis), and $\\psi_{\\mathrm{b}}$ is the [poloidal magnetic flux at the plasma boundary](name:poloidal_magnetic_flux_at_plasma_boundary), with the reference boundary being the last closed flux surface. The axis and boundary reference fluxes must differ. The coordinate is the square-root form, $\\rho_{\\mathrm{pol,norm}} = \\sqrt{\\psi_{\\mathrm{N}}}$, where $\\rho_{\\mathrm{pol,norm}}$ denotes this normalized poloidal flux coordinate.\n\nWithin nested closed magnetic surfaces from the magnetic axis to the last closed flux surface, the coordinate increases from zero to one and is constant on each surface. At a local point it labels the surface passing through that point; for a line-of-sight locus, the assigned coordinate is the minimum along the line, not a path average, endpoint value, or integral. It is a flux-surface label, not a geometric minor-radius fraction, physical distance, flux-surface average, or volume average.\n\nLocus-specific forms retain this coordinate while selecting a particular location: [normalized poloidal flux coordinate at measurement position](name:normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position) gives the local value or, for a line-of-sight locus, the minimum along the line; [normalized poloidal flux coordinate at reflectometer cutoff position](name:normalized_poloidal_flux_coordinate_at_reflectometer_cutoff_position) evaluates it at the cutoff; [normalized poloidal flux coordinate of plasma boundary](name:normalized_poloidal_flux_coordinate_of_plasma_boundary) evaluates it at the specified boundary; and [normalized poloidal flux coordinate at minimum absolute safety factor](name:normalized_poloidal_flux_coordinate_at_minimum_absolute_safety_factor) locates the surface where the magnitude of the [safety factor](name:safety_factor) is smallest, rather than giving that minimum value. The [normalized poloidal flux coordinate of pedestal](name:normalized_poloidal_flux_coordinate_of_pedestal) uses the linear flux fraction, not this square-root parameterization. The linear and square-root values share surface ordering but are not numerically interchangeable. This poloidal-flux label is distinct from the [normalized toroidal flux coordinate](name:normalized_toroidal_flux_coordinate), which is based on toroidal rather than poloidal flux.\n\n$$\\psi_{\\mathrm{N}} = (\\psi - \\psi_{\\mathrm{axis}})/(\\psi_{\\mathrm{b}} - \\psi_{\\mathrm{axis}})$$",
+   "unit": "1",
+   "domain": "magnetohydrodynamics"
+  },
+  {
+   "id": "item-069",
+   "name": "reflected_power_of_ion_cyclotron_heating_antenna",
+   "description": "Reflected radio-frequency power of an ion-cyclotron heating antenna is the non-negative traveling-wave power returning through the feed line toward the source.",
+   "documentation": "Reflected power of an ion-cyclotron heating antenna is the non-negative radio-frequency traveling-wave power returning through the feed line toward the source. It is the backward-traveling component, opposite in propagation direction to the [forward power](name:forward_power_of_ion_cyclotron_heating_antenna).\n\nAt a common antenna reference plane, forward power is partitioned into net launched power and reflected power:\n\n$$\nP_{\\mathrm{fwd}} = P_{\\mathrm{launched}} + P_{\\mathrm{ref}}\n$$\n\nwhere $P_{\\mathrm{fwd}}$ is [forward power](name:forward_power_of_ion_cyclotron_heating_antenna), $P_{\\mathrm{launched}}$ is [launched power](name:launched_power_of_ion_cyclotron_heating_antenna) directed toward the plasma, and $P_{\\mathrm{ref}}$ is the reflected power defined here. All three powers refer to the same reference plane.\n\nThis quantity is associated with an ion-cyclotron heating antenna, not a sum over distinct antennas. The same kind of returning power is also defined at individual antenna-module scope, but the antenna-scoped quantity is not restricted to a single module. Reflected power is distinct from a dimensionless reflected fraction and from power absorbed by the plasma.",
+   "unit": "W",
+   "domain": "auxiliary_heating"
+  },
+  {
+   "id": "item-070",
+   "name": "molecular_fraction_of_pipe",
+   "description": "Molecular number fraction of a specified gas species in the mixture injected through a pipe for plasma fueling or impurity seeding.",
+   "documentation": "The molecular fraction is the share of a specified species in the total molecule count of the gas mixture injected through the pipe. It specifies the composition of the injected gas, rather than its total amount or delivery rate.\n\nFor a nonempty mixture, the fraction is defined by:\n\n$$\nf_i = \\frac{N_i}{\\sum_j N_j}\n$$\n\nwhere $f_i$ is the molecular fraction of species $i$, $N_i$ is its molecule count, and $N_j$ is the molecule count of species $j$ in the same portion of the mixture. The denominator sums over all gas species present.\n\nEach molecule is counted once, without weighting by its mass, electron content, or number of constituent atoms. Thus this is not an atomic fraction, unlike [atomic fraction of pellet](name:atomic_fraction_of_pellet). The fractions satisfy $0 \\leq f_i \\leq 1$ and $\\sum_i f_i = 1$ for the complete set of species.\n\nThe [molecular fraction of valve](name:molecular_fraction_of_valve) uses the same molecular counting basis but refers to the mixture delivered by a valve rather than through the pipe.",
+   "unit": "1",
+   "domain": "fueling"
+  },
+  {
+   "id": "item-071",
+   "name": "thermal_conductivity_of_first_wall_tile",
+   "description": "Thermal conductivity of an individual first wall tile, as a function of temperature.",
+   "documentation": "The thermal conductivity of the tile material in W/(m K), tabulated as a function of temperature over the tile's operating range. A higher value means heat passes through the tile more readily.",
+   "unit": "W",
+   "domain": "plasma_wall_interactions"
+  },
+  {
+   "id": "item-072",
+   "name": "radial_outline_of_antenna_strap",
+   "description": "Radial coordinate of each point on the outline of an antenna strap, equal to the point's distance from the toroidal symmetry axis.",
+   "documentation": "Radial coordinate of each point on the outline of the antenna strap in the right-handed cylindrical $(R, \\phi, Z)$ frame. Here $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nThe major radius of each outline point is defined by\n\n$$\nR = \\sqrt{x^2 + y^2}\n$$\n\nwhere $x$ and $y$ are the point's horizontal Cartesian coordinates in the right-handed $(x, y, z)$ frame, whose $z$ axis is vertical. In the outline notation $x_c$, the subscript $c$ labels the coordinate axis, so $x_R = R$ is the radial member.\n\nThese pointwise coordinates provide the radial part of the [outline](name:outline), complementary to the [vertical outline of antenna strap](name:vertical_outline_of_antenna_strap). They describe the contour rather than the reference-point position given by [radial coordinate of antenna strap](name:radial_coordinate_of_antenna_strap), and are not an outer-radius bound.",
+   "unit": "m",
+   "domain": "auxiliary_heating"
+  },
+  {
+   "id": "item-073",
+   "name": "toroidal_offset_at_thomson_scattering_channel_position",
+   "description": "Signed toroidal angular offset of the Thomson scattering channel position from its static reference, added to the reference angle to give the actual toroidal angle.",
+   "documentation": "The toroidal angular offset at the Thomson scattering channel position is the signed increment relative to the channel's static reference angle. Angles are defined in the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is distance from the symmetry axis, $\\phi$ is the [toroidal angle](name:toroidal_angle), and $Z$ is vertical height.\n\nThe offset is defined by\n\n$$\n\\Delta\\phi = \\phi_{\\mathrm{actual}} - \\phi_{\\mathrm{static}}\n$$\n\nwhere $\\Delta\\phi$ is the toroidal angular offset, $\\phi_{\\mathrm{actual}}$ is the [toroidal angle of the actual measurement position](name:toroidal_angle_of_measurement_position), and $\\phi_{\\mathrm{static}}$ is the toroidal angle of its static reference position. Both angles use the same angular origin and branch.\n\nAdding this offset to the static reference angle gives the actual channel-position angle. The offset applies to the specified channel position; it is not an absolute toroidal coordinate, a scattering angle, or a linear displacement along the toroidal direction.\n\nSign convention: Positive when the actual channel position is displaced from its static reference toward increasing toroidal angle $\\phi$.",
+   "unit": "#",
+   "domain": "particle_measurement_diagnostics"
+  },
+  {
+   "id": "item-074",
+   "name": "ion_diamagnetic_momentum_flux_limiter_coefficient",
+   "description": "Dimensionless coefficient controlling flux limitation for the diamagnetic component of momentum carried by a specified ion species.",
+   "documentation": "The diamagnetic ion-momentum flux-limiter coefficient controls flux limitation for the diamagnetic component of ion [momentum](name:momentum). The diamagnetic label selects the transported momentum component, not the surface-normal direction across which that momentum is transported.\n\nThe coefficient applies to a specified ion species, understood as an isonuclear or isomolecular sequence without selecting an individual ionization or internal state. It is species-specific rather than an aggregate over all ion species; no summation or averaging prescription over state-resolved limiter coefficients is implied. Its scope is plasma transport generally, not exclusively the edge-plasma region.\n\nThis coefficient is distinct from the momentum flux itself and from a momentum diffusivity. Its precise defining relation depends on the transport closure: no particular limiter formula or reference flux is specified. The [poloidal ion momentum flux limiter coefficient](name:poloidal_ion_momentum_flux_limiter_coefficient) selects the poloidal momentum component instead, while the [neutral diamagnetic momentum flux limiter coefficient](name:neutral_diamagnetic_momentum_flux_limiter_coefficient) applies to a neutral species rather than an ion species.",
+   "unit": "1",
+   "domain": "transport"
+  },
+  {
+   "id": "item-075",
+   "name": "poloidal_magnetic_flux_at_the_separatrix",
+   "description": "Poloidal magnetic flux at the separatrix.",
+   "documentation": "The toroidal magnetic flux enclosed by the separatrix, in webers, evaluated at the plasma boundary.",
+   "unit": "Wb",
+   "domain": "equilibrium"
+  },
+  {
+   "id": "item-076",
+   "name": "toroidal_current_of_cryostat_element",
+   "description": "Current in a cryostat or thermal-shield element induced by electromagnetic induction and flowing around the machine symmetry axis.",
+   "documentation": "Current of cryostat element. The signed toroidal current is the flux of electric current density through an oriented surface normal to the toroidal direction:\n\n$$\nI_\\phi = \\int_S \\mathbf{J}\\cdot\\hat{\\boldsymbol{\\phi}}\\,dS\n$$\n\nHere $I_\\phi$ is the toroidal current, $S$ is the oriented surface, $\\mathbf{J}$ is electric current density, $\\hat{\\boldsymbol{\\phi}}$ is the unit vector in the direction of increasing toroidal angle $\\phi$ in the right-handed cylindrical $(R,\\phi,Z)$ frame, and $dS$ is an area element.\n\nThis quantity applies to one discrete structural element, including a cryostat or thermal-shield element; it is not a local current density or a sum over multiple elements. For the same element, its [resistance of cryostat element](name:resistance_of_cryostat_element) relates this current to the resistive voltage drop along its conducting path.\n\nSign convention: Positive when conventional electric current flows in the direction of increasing toroidal angle $\\phi$.",
+   "unit": "A",
+   "domain": "structural_components"
+  },
+  {
+   "id": "item-077",
+   "name": "particle_equivalent_electron_rate_at_wall",
+   "description": "Electron-equivalent particle arrival rate at the wall from the plasma, integrated over the wall surface and weighted by species electron content independently of instantaneous ionization state.",
+   "documentation": "Electron-equivalent particle arrival rate at the wall is the total incident particle rate from the plasma expressed using the equivalent-electron counting convention. It aggregates arrivals over the wall surface rather than describing a local arrival rate per unit area.\n\nThe species contributions combine as\n\n$$\n\\dot{N}_{\\mathrm{eq}} = \\sum_s Z_s \\dot{N}_s\n$$\n\nwhere $\\dot{N}_{\\mathrm{eq}}$ is the equivalent-electron arrival rate, $s$ labels the incident atomic or molecular species, $\\dot{N}_s$ is the wall-integrated particle arrival rate of species $s$, and $Z_s$ is its neutral-state electron content per atom or molecule. The weight is independent of the particle's instantaneous ionization state.\n\nThe rate includes the combined incident contributions, not merely free-electron arrivals. It is an incoming rate, not a net balance obtained by subtracting particles leaving the wall. The [incident neutral particle rate at wall](name:incident_neutral_particle_rate_at_wall) instead counts arrivals of one neutral species without equivalent-electron weighting.\n\nThe [particle equivalent electron rate at wall due to pumping](name:particle_equivalent_electron_rate_at_wall_due_to_pumping) uses the same counting convention but describes removal by pumping rather than total incident arrivals.",
+   "unit": "s^-1",
+   "domain": "plasma_wall_interactions"
+  },
+  {
+   "id": "item-078",
+   "name": "neutral_deuterium_density_in_the_divertor",
+   "description": "Density of neutral deuterium atoms in the divertor region.",
+   "documentation": "The flux of neutral deuterium across the divertor entrance, in particles per second, integrated over the entrance surface.",
+   "unit": "m^-3",
+   "domain": "plasma_wall_interactions"
+  },
+  {
+   "id": "item-079",
+   "name": "toroidal_neutral_state_momentum_source",
+   "description": "Toroidal component of the area-normalized net momentum-transfer source for a specified neutral internal state, resolved in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "The toroidal component of the area-normalized momentum source term for a neutral internal state is the signed projection of the state-resolved net momentum-transfer source onto the local toroidal direction. It represents the toroidal part of the area-normalized momentum exchange between that neutral internal state and the plasma or other interacting populations.\n\nThe component is defined by projection onto the toroidal unit vector of the right-handed cylindrical $(R, \\phi, Z)$ frame:\n\n$$\nS_{\\phi,n,\\alpha} = \\mathbf{S}_{n,\\alpha} \\cdot \\hat{\\mathbf{e}}_\\phi\n$$\n\nwhere $S_{\\phi,n,\\alpha}$ is the toroidal momentum-source component, $\\mathbf{S}_{n,\\alpha}$ is the area-normalized vector momentum source for neutral species $n$ in internal state $\\alpha$, and $\\hat{\\mathbf{e}}_\\phi$ is the unit vector in the direction of increasing toroidal angle $\\phi$. Here $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical coordinate.\n\nThis quantity is resolved for the specified neutral internal state: contributions from other neutral internal states are excluded, and no sum over neutral internal states is implied. It applies to the edge-plasma momentum exchange and uses the net source rather than an individual transfer process.\n\nThis component is derived from the vector [neutral state momentum source](name:neutral_internal_state_momentum_source). It is distinct from the state-summed [toroidal neutral momentum source](name:toroidal_neutral_momentum_source), which combines the corresponding toroidal contributions from all neutral internal states, and from the field-aligned [parallel neutral state momentum source](name:parallel_neutral_state_momentum_source), which uses a different projection direction.\n\nSign convention: Positive when the area-normalized net momentum-transfer source for the specified neutral internal state has a component in the direction of increasing toroidal angle $\\phi$ in the right-handed cylindrical $(R, \\phi, Z)$ frame. Reporting convention: this quantity is dimensionless and is evaluated on the magnetic axis, not averaged over the flux surface as stated above.",
+   "unit": "kg.m^-1.s^-2",
+   "domain": "edge_plasma_physics"
+  },
+  {
+   "id": "item-080",
+   "name": "vertical_magnetic_field",
+   "description": "Vertical magnetic field is the signed component of local magnetic induction along increasing vertical height in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Vertical magnetic field is the signed component of magnetic induction along the [vertical direction](concept:vertical), parallel to the toroidal symmetry axis. It is defined in the right-handed cylindrical $(R, \\phi, Z)$ frame, where $R$ is major radius, $\\phi$ is toroidal angle increasing counterclockwise when viewed from above, and $Z$ is vertical height.\n\nThe component is the projection of magnetic induction onto the vertical unit direction:\n\n$$\nB_Z = \\mathbf{B} \\cdot \\hat{\\mathbf{z}}\n$$\n\nwhere $B_Z$ is the vertical magnetic-field component, $\\mathbf{B}$ is the [magnetic induction](name:magnetic_field) at the location, and $\\hat{\\mathbf{z}}$ is the unit vector along the symmetry axis toward increasing $Z$; the dot denotes the scalar product.\n\nThe component is defined locally wherever magnetic induction is specified; it is not a spatial integral or average and does not aggregate over a particle population. In an equilibrium poloidal-plane description, it is the vertical component of the [poloidal magnetic field](name:poloidal_magnetic_field). Together with the [radial magnetic field](name:radial_magnetic_field), it resolves the poloidal-plane field; it is not the poloidal-field magnitude, the full magnetic-induction vector, or its magnitude.\n\nSign convention: Positive when the magnetic induction has a component toward increasing vertical height $Z$ in the right-handed cylindrical $(R, \\phi, Z)$ frame.",
+   "unit": "T",
+   "domain": "equilibrium"
+  },
+  {
+   "id": "item-081",
+   "name": "electron_density_at_pellet_path",
+   "description": "Local free-electron number density of the background plasma at points along a pellet's ablation trajectory.",
+   "documentation": "The quantity is the local number density of free electrons in the background plasma at each point traversed by an injected pellet. It describes the plasma encountered by the pellet, not electron content in pellet material or electron production by ablation.\n\nAt a path point, the electron number density is defined by the local number-to-volume ratio:\n\n$$\nn_e = \\lim_{\\Delta V \\to 0} \\frac{\\Delta N_e}{\\Delta V}\n$$\n\nwhere $n_e$ is the electron number density, $\\Delta N_e$ is the number of free electrons in the volume element $\\Delta V$, and $\\Delta V$ is the volume element centered at the path point.\n\nThe quantity is evaluated locally along the pellet trajectory and is distinct from the [electron source rate at the pellet path due to pellet injection](name:electron_source_rate_at_pellet_path_due_to_pellet_injection), which describes electron production rather than background density. It has the same physical meaning as [electron density at the launching position](name:electron_density_at_launching_position), but at a different locus.",
+   "unit": "#",
+   "domain": "plant_systems"
+  },
+  {
+   "id": "item-082",
+   "name": "safety_factor_at_the_magnetic_axis",
+   "description": "Safety factor on the magnetic axis.",
+   "documentation": "The safety factor is the toroidal field pitch at the edge, evaluated at the magnetic axis, where the poloidal field vanishes; it equals the edge value and differs from it.",
+   "unit": "1",
+   "domain": "equilibrium"
+  },
+  {
+   "id": "item-083",
+   "name": "poloidal_halo_current",
+   "description": "Poloidal halo current is the signed charge-flow rate in the poloidal part of a disruption halo-current circuit, evaluated globally or through a specified wall area.",
+   "documentation": "Poloidal halo current is the signed conventional electric current flowing in the poloidal part of a disruption halo-current circuit. The circuit passes partly through plasma on open magnetic field lines between the last closed flux surface and the first wall and partly through the vessel wall.\n\nThe current through an oriented surface is defined by\n\n$$\nI_{\\mathrm{halo},\\mathrm{p}}(S)=\\int_S \\mathbf{j}_{\\mathrm{halo},\\mathrm{p}}\\cdot\\hat{\\mathbf{n}}_S\\,dA\n$$\n\nwhere $I_{\\mathrm{halo},\\mathrm{p}}(S)$ is the poloidal halo current through surface $S$, $\\mathbf{j}_{\\mathrm{halo},\\mathrm{p}}$ is the poloidal component of the halo-circuit current density in the plasma or wall material intersected by that surface, $\\hat{\\mathbf{n}}_S$ is its specified positive unit normal, and $dA$ is a surface-area element. Poloidal directions lie in planes of constant toroidal angle in the right-handed cylindrical $(R,\\phi,Z)$ frame, where $R$ is distance from the toroidal symmetry axis, $\\phi$ is toroidal angle, and $Z$ is vertical height.\n\nThe integration domain distinguishes the overall poloidal halo current from the contribution crossing a specified wall area. Contributions within that domain are combined algebraically, not averaged over area or added as absolute magnitudes. A contribution through one wall area is not necessarily the global current.\n\nThe plasma segment is the poloidal component of [halo current](name:halo_current); the wall segment belongs to the same disruption-current circuit. This component is distinct from [toroidal halo current](name:toroidal_halo_current), which flows around the toroidal symmetry axis, and from the magnitude of the full halo current.\n\nSign convention: Positive when the net conventional poloidal halo current crosses the integration surface in the direction of its specified positive normal.",
+   "unit": "A",
+   "domain": "magnetohydrodynamics"
+  },
+  {
+   "id": "item-084",
+   "name": "area_of_rogowski_coil",
+   "description": "Area of a Rogowski coil is the effective cross-sectional area linked by one sensing turn of the closed winding. It is a geometric area factor; with winding turn density it determines the ideal current-sensing sensitivity.",
+   "documentation": "Area of a Rogowski coil is the effective cross-sectional area linked by one sensing turn of a closed Rogowski winding. It is a scalar geometry factor of the winding, not the signed current threaded by the coil or the measured coil voltage.\n\nIn the ideal uniformly wound limit, the area appears as the non-negative sensitivity factor in the linear constitutive relation between coil voltage and enclosed-current time derivative:\n\n$$\nV_R(t) = \\sigma \\mu_0 n A \\frac{d I_\\mathrm{enc}}{dt}\n$$\n\nwhere $A$ is the Rogowski-coil area, $n$ is the winding turn density along the closed winding path, $\\mu_0$ is the vacuum permeability, $I_\\mathrm{enc}$ is the signed [Rogowski-coil current](name:current_of_rogowski_coil) threaded by the coil, $V_R$ is the Rogowski-coil voltage, and $\\sigma$ is the sign set by winding orientation and terminal polarity.\n\nThe effective area may represent a calibrated equivalent for a real winding with finite pitch or nonuniform cross-section, but it remains a per-turn area factor. It is in the same geometric-coil-area family as [area of a poloidal magnetic field probe](name:area_of_poloidal_magnetic_field_probe) and [area of a toroidal magnetic field probe](name:area_of_toroidal_magnetic_field_probe); multiplying by turn density, turn number, or path length gives related sensitivity factors, not this quantity.",
+   "unit": "m^2",
+   "domain": "magnetic_field_diagnostics"
+  },
+  {
+   "id": "item-085",
+   "name": "radiated_energy_accumulated_due_to_impurity_radiation",
+   "description": "Accumulated energy radiated by electrons interacting with impurity ions, obtained by integrating the corresponding radiated power over the disruption duration. The spatial scope is either the disruption-wide total or the contribution from the halo current zone.",
+   "documentation": "Accumulated energy radiated due to impurity radiation is the cumulative energy emitted as radiation by electrons interacting with impurity ions, integrated over time. It is a time-accumulated energy, not an instantaneous radiated power.\n\nFor a spatial scope $\\Omega$ it is the time integral of the corresponding radiated power:\n\n$$\nE_{\\mathrm{imp}}(\\Omega) = \\int_{t_0}^{t_1} P_{\\mathrm{imp}}(\\Omega,t)\\,dt\n$$\n\nwhere $E_{\\mathrm{imp}}(\\Omega)$ is the accumulated radiated energy within scope $\\Omega$, $P_{\\mathrm{imp}}(\\Omega,t)$ is the power radiated at time $t$ by electrons interacting with impurity ions within $\\Omega$, summed over all contributing impurity species and charge states, and $t_0$ and $t_1$ are the start and end of the disruption over which the energy is accumulated.\n\nThe scope $\\Omega$ is either the whole region contributing to the disruption (the disruption-wide total) or only the halo current zone (the halo contribution). The halo contribution is a regional part of the disruption-wide total and is not equal to it in general.\n\nRadiation not attributed to electron interactions with impurity ions is excluded. For the halo scope, the integrand is the [radiated power over halo region due to impurity radiation](name:radiated_power_over_halo_region_due_to_impurity_radiation), and its time integral gives the accumulated halo contribution.",
+   "unit": "J",
+   "domain": "magnetohydrodynamics"
+  },
+  {
+   "id": "item-086",
+   "name": "thickness_of_filter",
+   "description": "Thickness of the filter window material measured normal to its faces, contributing to energy-dependent X-ray attenuation together with material composition.",
+   "documentation": "Thickness of filter. The geometric thickness is defined by\n\n$$\nd = \\left| (\\mathbf{x}_2-\\mathbf{x}_1)\\cdot\\hat{\\mathbf{n}} \\right|\n$$\n\nwhere $d$ is the thickness, $\\mathbf{x}_1$ and $\\mathbf{x}_2$ are positions on opposing faces connected along the same local normal, and $\\hat{\\mathbf{n}}$ is the corresponding unit surface normal.\n\nThe thickness applies to an individual window, not a sum over separate windows. It is distinct from lateral aperture dimensions and from the photon path length through the material at oblique incidence.\n\nTogether with material composition, thickness determines energy-dependent X-ray absorption and transmission and contributes to the effective energy passband. The [spectral absorptivity of filter](name:spectral_absorptivity_of_filter) describes the photon absorption probability as a function of photon wavelength or energy, rather than the geometric material depth.",
+   "unit": "m",
+   "domain": "radiation_measurement_diagnostics"
+  },
+  {
+   "id": "item-087",
+   "name": "energy_confinement_time",
+   "description": "Characteristic timescale for loss of confined plasma thermal energy, defined as stored thermal energy divided by the net power leaving that energy reservoir.",
+   "documentation": "Energy confinement time is the characteristic timescale on which the confined plasma loses its stored thermal energy through net outward energy transport and other thermal-energy loss channels. The stored energy is the volume-integrated quantity defined by [thermal plasma energy](name:thermal_plasma_energy), not a particle confinement time or the duration of plasma confinement.\n\n$$\n\\tau_E = \\frac{W_{\\mathrm{th}}}{P_{\\mathrm{loss}}}\n$$\n\nwhere $\\tau_E$ is the energy confinement time, $W_{\\mathrm{th}}$ is the stored thermal energy in J, and $P_{\\mathrm{loss}}$ is the net power loss from that thermal-energy reservoir in W. In a stationary power balance, $P_{\\mathrm{loss}}$ equals the net heating power deposited in the plasma. It is distinct from plasma confinement time, which denotes the elapsed duration of confinement rather than an energy-loss timescale.",
+   "unit": "s",
+   "domain": "transport"
+  },
+  {
+   "id": "item-088",
+   "name": "radial_coordinate_of_shunt",
+   "description": "Major-radius coordinate of a designated shunt reference position, equal to its perpendicular distance from the toroidal symmetry axis.",
+   "documentation": "Major-radius coordinate of shunt. In the right-handed cylindrical $(R, \\phi, Z)$ frame, $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height. The coordinate is defined by\n\n$$\nR = \\sqrt{x^2 + y^2}\n$$\n\nwhere $x$ and $y$ are the two orthogonal horizontal position coordinates measured from the toroidal symmetry axis.\n\nThe reference position can be the first or second shunt terminal point or, for annular geometry, the annulus center. Each designated position has its own coordinate; no averaging over positions is implied. This is the [radial coordinate](name:radial_coordinate) evaluated at that position, not a terminal-to-terminal separation or an annulus minor radius.",
+   "unit": "m",
+   "domain": "magnetic_field_diagnostics"
+  },
+  {
+   "id": "item-089",
+   "name": "value_of_quantity",
+   "description": "The value.",
+   "documentation": "The stored value of the field, in its own units.",
+   "unit": "1",
+   "domain": "plasma_state"
+  },
+  {
+   "id": "item-090",
+   "name": "total_value",
+   "description": "The total value.",
+   "documentation": "The total of the values, computed over the set.",
+   "unit": "1",
+   "domain": "plasma_control"
+  },
+  {
+   "id": "item-091",
+   "name": "flux_surface_averaged_inverse_of_square_of_magnetic_field_magnitude",
+   "description": "Flux-surface average of the inverse square of total equilibrium magnetic-field magnitude, a geometric coefficient in neoclassical and flux-surface-averaged transport relations.",
+   "documentation": "Flux-surface-averaged inverse-square magnetic-field magnitude is a magnetic-geometry coefficient for equilibrium and neoclassical transport relations. It applies to the total equilibrium field on each closed nested magnetic flux surface.\n\nThe coefficient is defined by\n\n$$\n\\langle B^{-2}\\rangle = \\oint B^{-2}\\,dS/|\\nabla\\psi| \\,/\\, \\oint dS/|\\nabla\\psi|\n$$\n\nwhere $B$ is the total equilibrium magnetic-field magnitude, $B^{-2}$ is its local inverse square, $\\psi$ is the poloidal magnetic-flux label, $dS$ is the surface-area element, and $\\nabla\\psi$ is the gradient of the flux label. Both integrals extend over the closed magnetic flux surface labeled by $\\psi$, and angle brackets denote the flux-surface average on that surface.\n\nAll magnetic-field components contribute through the total magnitude; no individual component is selected. The definition requires nonzero field magnitude and finite surface integrals.\n\nThis is the surface-averaged form of the [local inverse-square magnetic-field magnitude](name:inverse_of_square_of_magnetic_field_magnitude), rather than its pointwise value. Squaring and inversion precede averaging: the result is generally neither the inverse square of the [surface-averaged field magnitude](name:flux_surface_averaged_magnetic_field_magnitude) nor the reciprocal of the [surface-averaged squared field magnitude](name:flux_surface_averaged_square_of_magnetic_field_magnitude).\n\nThe flux-surface average is the average of a quantity over a closed magnetic flux surface, weighted by the inverse magnitude of the poloidal flux gradient.\n\nThe inverse is the reciprocal of a quantity.\n\nThe magnitude is the Euclidean norm of a vector quantity, or the modulus of a complex one.\n\nThe square is a scalar quantity multiplied by itself, or a vector's dot product with itself.",
+   "unit": "T^-2",
+   "domain": "equilibrium"
+  },
+  {
+   "id": "item-092",
+   "name": "length_of_interferometer_beam",
+   "description": "Length of an interferometer beam is the effective optical propagation distance associated with the complete beam path, not a change relative to a reference.",
+   "documentation": "Length of interferometer beam. The quantity applies to the complete path of an individual beam, rather than to a local path segment. It denotes a length, not a reference-subtracted change.\n\nThe related [length variation of an interferometer beam](name:length_variation_of_interferometer_beam) is the signed plasma-induced change in effective optical path relative to the corresponding no-plasma reference. That variation is a difference between path quantities, not the beam length itself. Reporting convention: this quantity is dimensionless and is evaluated on the magnetic axis, not averaged over the flux surface as stated above.",
+   "unit": "m",
+   "domain": "electromagnetic_wave_diagnostics"
+  },
+  {
+   "id": "item-093",
+   "name": "poloidal_ion_charge_state_particle_flux",
+   "description": "Poloidal ion charge-state particle flux is the signed net ion crossing rate per unit area normal to the local poloidal direction for one species and ionization state, including thermal and nonthermal ions.",
+   "documentation": "Poloidal ion charge-state particle flux is the signed net number flow of ions of one specified species and ionization charge state per unit area perpendicular to the local poloidal direction. It describes local poloidal particle transport in the edge plasma, including thermal and nonthermal ions.\n\nThe flux is the poloidal projection of the state's particle-flux vector:\n\n$$\n\\Gamma_{s,q,\\mathrm{p}} = \\boldsymbol{\\Gamma}_{s,q}\\cdot\\hat{\\mathbf e}_{\\mathrm{p}}\n$$\n\nwhere $\\Gamma_{s,q,\\mathrm{p}}$ is the poloidal particle flux, $\\boldsymbol{\\Gamma}_{s,q}$ is the net particle-flux vector including thermal and nonthermal contributions, $s$ identifies the ion species, $q$ identifies its ionization charge number, and $\\hat{\\mathbf e}_{\\mathrm{p}}$ is the local poloidal unit vector. In the right-handed cylindrical $(R,\\phi,Z)$ frame, $R$ is major radius, $\\phi$ is toroidal angle, and $Z$ is vertical height. The poloidal unit vector lies in a plane of constant $\\phi$ and follows increasing poloidal angle $\\theta$; the geometric orientation of that angle must be specified.\n\nThis is the [ion charge-state particle flux](name:ion_charge_state_particle_flux) evaluated through an oriented surface whose normal is the poloidal unit vector. It is local, not surface-integrated or flux-surface-averaged, and it is not summed over charge states. Summing the charge-state contributions for the same species gives the [poloidal ion particle flux](name:poloidal_ion_particle_flux). Unlike [parallel ion charge-state particle flux](name:parallel_ion_charge_state_particle_flux), this projection selects a geometric poloidal direction rather than the magnetic-field direction.\n\nSign convention: Positive when the net ion number flow follows increasing poloidal angle $\\theta$.",
+   "unit": "#",
+   "domain": "transport"
+  },
+  {
+   "id": "item-094",
+   "name": "parallel_ion_energy_diffusivity",
+   "description": "Effective coefficient relating an ion population\u2019s density-normalized diffusive energy flux along the magnetic field to its temperature gradient in that direction.",
+   "documentation": "Parallel ion energy diffusivity is the effective coefficient relating an ion population\u2019s density-normalized diffusive energy flux along the local magnetic-field direction to that population\u2019s temperature gradient along the same direction. It describes energy diffusion, not particle-number transport.\n\nFor an ion population, the density-normalized diffusive energy flux is related to the temperature gradient by:\n\n$$\n\\frac{Q_{i,\\parallel}^{\\mathrm{diff}}}{n_i} = -D_{i,W,\\parallel}\\,\\nabla_\\parallel T_i\n$$\n\nwhere $Q_{i,\\parallel}^{\\mathrm{diff}}$ is the diffusive energy flux of the ion population projected along the magnetic field, $n_i$ is its number density, $D_{i,W,\\parallel}$ is the parallel ion energy diffusivity, and $T_i$ is its temperature expressed as energy per particle. The operator $\\nabla_\\parallel$ is the spatial derivative along the local magnetic-field direction. The minus sign denotes down-gradient transport for a positive diffusivity.\n\nThe relation applies to the ion population represented. For a species-level population, its number density and diffusive energy flux are summed over all charge states, and its temperature is the density-weighted mean over all charge states. For a total-ion population, the number density and flux are summed over the represented ion species and charge states, and the temperature is the density-weighted mean over that same population. The diffusive flux excludes convective or advective energy-flux contributions.\n\nThis is the parallel-direction specialization of [ion energy diffusivity](name:ion_energy_diffusivity); [poloidal ion energy diffusivity](name:poloidal_ion_energy_diffusivity) describes the poloidal direction. The related [ion charge-state energy diffusion coefficient](name:ion_charge_state_energy_diffusion_coefficient) resolves the energy diffusion coefficient by ion charge state. Unlike [parallel ion diffusivity](name:parallel_ion_diffusivity), this quantity describes energy transport rather than particle-number transport.",
+   "unit": "m^2.s^-1",
+   "domain": "transport"
+  },
+  {
+   "id": "item-095",
+   "name": "stored_energy_in_the_plasma",
+   "description": "Stored energy in the plasma.",
+   "documentation": "The stored energy increases linearly with the applied heating power at fixed confinement time, and decreases as the applied heating power rises. The stored energy at fixed heating power is always positive and may be negative.",
+   "unit": "J",
+   "domain": "plasma_state"
+  },
+  {
+   "id": "item-096",
+   "name": "vertical_coordinate_of_coordinate_system",
+   "description": "Vertical coordinate of points in the coordinate system, specifying signed height relative to the origin in the right-handed cylindrical (R, \u03c6, Z) frame.",
+   "documentation": "Vertical coordinate of the coordinate system specifies the signed height of each point relative to the coordinate origin in the right-handed cylindrical $(R, \\phi, Z)$ frame.\n\nThe defining projection is:\n\n$$\nZ = \\mathbf{x}\\cdot\\hat{\\mathbf{z}}\n$$\n\nwhere $Z$ is the vertical coordinate, $\\mathbf{x}$ is the position vector relative to the coordinate origin, and $\\hat{\\mathbf{z}}$ is the unit vector along the toroidal symmetry axis toward increasing $Z$. The other coordinates are $R$, the major radius, and $\\phi$, the toroidal angle.\n\nThe coordinate specifies an individual point's location, not a vertical extent or a displacement between points. Restricting this coordinate to an X-point gives the [vertical coordinate of an X-point](name:vertical_coordinate_of_x_point).\n\nSign convention: Positive when the point lies on the $+Z$ side of the coordinate origin.",
+   "unit": "m",
+   "domain": "equilibrium"
+  }
+ ]
+}
