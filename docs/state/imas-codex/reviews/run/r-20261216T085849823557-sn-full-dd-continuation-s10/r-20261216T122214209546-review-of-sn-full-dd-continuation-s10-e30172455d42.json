@@ -1,0 +1,58 @@
+{
+  "added_failure_basis": "The reviewed manifest declares baseline_suite and after_suite as n/a (evidence node, no source change), so no suite ran at either revision and no failure id exists to add. The three executable gates the range does carry were all re-run at e30172455 and all exited 0: the figure save-time check, the control guard check, and the score replay.",
+  "added_failure_count": 0,
+  "added_failure_ids": [],
+  "call_sites": [],
+  "completed_at": "2026-12-16T12:31:57.301Z",
+  "control_check": "Reddened, and re-applied independently rather than read from the run's log. With the panel b whiskers returned to zorder 2 against the bars' 3, the check refused the figure by name ('intervals drawn below the bar they sit on 10', exit 1); with both readers returned to the row centre it refused ('coincident marks 1', exit 1); and the control refuses a live request ('argument --mode: invalid choice: live (choose from disposable)', exit 2). Each mutation was applied in a scratch copy at e30172455 and reverted, and each refusal names the defect it found.",
+  "dispatched_at": "2026-12-16T12:23:28Z",
+  "findings": [
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/pilot-figure.py",
+      "line": 122,
+      "severity": "non-blocking",
+      "text": "The structural check reads its evidence with `structure.get(\"whisker_zorders\") or []` (line 122) and `structure.get(\"reader_marks\") or []` (line 125), and both keys are populated by the same loop that draws the marks (lines 242 and 325-348). So an empty list and a figure with no whiskers are the same input: a change that removes the interval plot, or a revert of the drawing commit that takes the population with it, regenerates the structure empty and the check reports 'intervals drawn below the bar they sit on 0; coincident marks 0' and writes the figure. Absence of evidence reads as a pass, which is the defect the check exists to close. The check should assert the counts it measured rather than only the violations it found: len(whisker_zorders) equal to the number of panel b bars, and len(reader_marks) equal to twice the number of panel c rows, so a missing population is a refusal."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/pilot-plant-control-guard-check.py",
+      "line": 28,
+      "severity": "non-blocking",
+      "text": "The guard check tests the four operators a removal must not use (PATTERNS at line 28, read at line 70) and drives the address guard, but it never asserts the property the record actually claims for removal: that it is the set difference between the element ids recorded before the plant and those recorded after it, so that a node present beforehand cannot enter the removal set at all. A removal rewritten as equality on n.id would contain none of the four forbidden operators and pass this check, while deleting a pre-existing node whose id happens to equal a produced one; only the prose at sn-full-dd-continuation-s10.html:348-380 would be false. The check should also fail when the delete statement is not the recorded-id set difference, for the same reason it fails on a reappearing CONTAINS."
+    },
+    {
+      "file": "docs/evidence/fragments/sn-full-dd-continuation/pilot-plant-control-guard-check.py",
+      "line": 1,
+      "severity": "non-blocking",
+      "text": "This file and its receipt pilot-plant-control-guard-check.json are added by e30172455 but appear in neither changed_paths (manifest.md:73-95) nor the manifest's figures, landing or repair_round blocks, so the landed run's own declaration of what it wrote omits the two files that carry the repair's principal evidence. The files sit inside the section's fragment directory and merge cleanly; the gap is in the declaration, and it is the kind that makes a later reader trust an incomplete scope list."
+    }
+  ],
+  "gate_rerun": "Passed, at reviewed head e30172455d426466145f0571a8835acb6605b912. pilot-figure.py run in a scratch copy of the fragment tree under the run's scratch directory: exit 0, 101 texts checked, 0 outside the canvas, 0 overlapping labels, 0 intervals below their bar, 0 coincident marks, and the re-rendered pilot.svg is byte-identical to the committed one (md5 66a9895c3c5a4f69b6c03e68ec193e93, the value pilot-figure-check.json records). pilot-plant-control-guard-check.py --out <scratch>/guard-check.json: exit 0, ok true, all nine checks true, identical to the committed receipt. pilot-score.py replay: exit 0, byte-identical to the committed receipt.",
+  "project": "imas-codex",
+  "rederived_number": "Both-reader defect share 1/44 = 0.0227 with Wilson 95% [0.004, 0.1181] (width 11.4 points), tallied independently from pilot-labels.json and the two committed verdict files and passed through iter_codex.standard_names.benchmark.wilson_interval; re-running pilot-score.py with the run's own relative paths reproduces the committed pilot-score.json byte for byte (md5 c7853429bb46b1945adf44915e7fdacc, matching repair-guard-checks.log). Projection total USD 107.77 [100.11, 116.71] and duration 23,869 to 276,612 s read unchanged from pilot-projection.json.",
+  "review_run_id": "r-20261216T122214209546-review-of-sn-full-dd-continuation-s10-e30172455d42",
+  "review_text": "VERDICT goal: the range answers the previous review's blocking finding and its two false claims about guards, and no measured number moves; goal fidelity is that the record now says what its code does.\nVERDICT done_when: every done-when measure stands as recorded and as re-derived (projection USD 107.77, both-reader share 1/44, bar not met, negative control ok:false, duration 23,869 to 276,612 s).\nVERDICT write_paths: all nine committed paths are inside the s10 fragment or the s10 figure directory, but the two new guard-check files are absent from the run's own changed_paths list.\nVERDICT manifest: read; status complete, the repair round recorded, suite fields declared n/a for an evidence node, and the guard-check files unmentioned.\nVERDICT diff: four commits, nine files, +752/-243, all evidence artifacts; no source, test or schema file touched.\nCALL_SITES: none\nSCORE goal_fidelity: 16\nJUSTIFICATION goal_fidelity: the four commits close the gap between the record's prose and its code (the control's live route, the claimed outcome refusal, the duplicated interval), which was the goal of this repair range, while leaving the section's own conclusion untouched.\nOWNER goal_fidelity: worker\nSCORE evidence: 17\nJUSTIFICATION evidence: the both-reader share, its Wilson interval and the projection re-derive from committed inputs, and pilot-score.py now reproduces pilot-score.json byte for byte after importing the owner's interval; the figure re-renders to the recorded md5.\nOWNER evidence: worker\nSCORE scope_discipline: 13\nJUSTIFICATION scope_discipline: nothing leaves the section, but two committed paths are declared nowhere in the run's own manifest, so the declared scope and the written scope disagree.\nOWNER scope_discipline: worker\nSCORE durability: 13\nJUSTIFICATION durability: three guards now exist and each was shown to fire by a mutation that reddens it, which is a real repair from the previous round; the residue is that the figure's two structural checks read an absent population as a pass, and the guard check forbids the four substring operators without asserting the set-difference removal the record claims.\nOWNER durability: worker\nSCORE fit: 18\nJUSTIFICATION fit: the guard check reuses the control's own functions instead of restating its guard, the interval comes from iter_codex.standard_names.benchmark as reader_measurement does, and every name states the mechanism it measures with no plan, stage or ticket label.\nOWNER fit: worker\nSCORE reuse: 17\nJUSTIFICATION reuse: the second Wilson implementation is gone and pilot-score.py calls the owner's function, closing the duplication the previous review scored 5; the one remaining restatement is the guard check's own copy of the forbidden-operator list, which is the thing it exists to police.\nOWNER reuse: worker",
+  "reviewed_base_sha": "3abddd078e141cde46b6ce9fef108057313b89f1",
+  "reviewed_head_sha": "e30172455d426466145f0571a8835acb6605b912",
+  "reviewed_run_id": "r-20261216T085849823557-sn-full-dd-continuation-s10",
+  "rubric": "landed",
+  "scores": {
+    "durability": 13,
+    "evidence": 17,
+    "fit": 18,
+    "goal_fidelity": 16,
+    "reuse": 17,
+    "scope_discipline": 13
+  },
+  "status": "parsed",
+  "times_source": "run-record",
+  "timestamp": "2026-12-16T12:32:13.705115+00:00",
+  "total": 94,
+  "verdicts": {
+    "CALL_SITES": "None. The three changed callable surfaces are internal to the evidence fragment: pilot-score.py's wilson() keeps its signature and its only callers are in that file, pilot-outcomes.py gains refuse_untyped() called from its own main(), and pilot-plant-control.py's new assert_disposable() is called only by its own main(). No caller outside docs/evidence/fragments/sn-full-dd-continuation/ resolves through any of them.",
+    "diff": "Read commit by commit over 3abddd078..e30172455: four commits, nine files, 752 insertions and 243 deletions, all in the s10 evidence fragment and the s10 figure directory. 807ad9046 raises the whiskers over their bars and dodges the two readers apart; b6c42a759 removes the control's substring removal and its live default; 70f965520 corrects two false claims in the record and adds two findings; e30172455 adds the address guard, the guard check, the untyped-outcome refusal, the owner's Wilson interval and the final figure label. No source, test or schema file is touched, and no measured number changes.",
+    "done_when": "Each done-when measure stands as before and as recorded: projection USD 107.77 [100.11, 116.71] over 2,403 sources (re-derived from pilot-projection.json), the release bar not met at a both-reader share of 1/44 (re-derived from the committed verdicts and labels), the declared negative control ok:false, and the duration interval 23,869 to 276,612 s. The range adds three guards and one correction to the text; it neither widens nor narrows what the section establishes.",
+    "goal": "The node goal (plan section 10: pilot the run and price it before widening) is unchanged and was already answered; this range is judged on whether the record is now true about itself, since the previous review's blocking finding and two of its non-blocking findings were that the record described guards its code did not carry. All three are answered: the control refuses live placement by argument and by address comparison, pilot-outcomes.py carries the refusal the record had claimed, and pilot-score.py calls the owner's interval. No measured number moved.",
+    "manifest": "Read at /home/ITER/mcintos/.config/reckon/crew/runs/r-20261216T085849823557-sn-full-dd-continuation-s10/manifest.md. It records status complete, the repair_round block answering five problems, the figure check receipt, and baseline_suite/after_suite as n/a for an evidence node, which is what added_failure_count rests on. It does not mention the guard-check script or its receipt, matching the changed_paths gap.",
+    "write_paths": "Deviation, non-blocking. The source manifest's changed_paths (manifest.md:73-95) names 22 paths, all under docs/evidence/fragments/sn-full-dd-continuation/ or the s10 figure directory, and every path this range commits is inside one of those two directories, so the plan-level scope holds. But two of the nine committed paths, pilot-plant-control-guard-check.py and pilot-plant-control-guard-check.json, are new and appear in no changed_paths line, so the run's own declaration understates what it wrote (finding 2)."
+  }
+}
