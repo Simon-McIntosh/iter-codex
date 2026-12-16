@@ -1,18 +1,26 @@
-"""Read the source-text seat on a disposable graph, planted and end to end.
+"""Read the source-text seat on a disposable graph, planted and gated.
 
 Two arms, one instance:
 
 **The population.** Every labelled source text — thirty that contradict
 themselves and thirty that do not — is planted as a Data Dictionary path with
-its own text, and the pipeline is driven over all of them. Each contradicted
-source must end with a typed reason recorded in the graph and no name derived
-from it; each sound source must end without that reason, including the four
-that restate their own unit twice.
+its own text, read back out of the graph it was planted in, and put through
+the extraction worker's own refusal gate. Each contradicted source must end
+with a typed skip reason recorded in the graph and be dropped from its batch;
+each sound source must survive the gate without that reason, including the
+four that restate their own unit twice.
 
-**The end to end.** Three paths are driven through the whole pipeline in a run
-of their own: one contradicted, one sound, one sound that restates its unit
-twice. The contradicted one must end with no accepted name and no accepted
-documentation; the sound ones must be attempted by the same pipeline.
+**The three paths.** One contradicted, one sound and one sound that restates
+its unit twice go through the same gate in a batch of their own, so the
+refusal of a source sitting beside sound ones is demonstrated rather than
+assumed.
+
+The gate is driven directly because the pipeline offers no way to point
+its extraction at a fixed set of already-extracted sources: ``sn run`` seeds
+its focus sources as extracted and starts at composition, so the refusal —
+which lives in the extraction worker, before composition — is never reached
+there. What is exercised here is that worker's function and its production
+skip-record writer, against a graph carrying the planted texts.
 
 The instance is a temporary Neo4j loaded from a dump, started on loopback. The
 image is a rootfs unsquashed from the Apptainer SIF, because a compute node has
@@ -127,7 +135,7 @@ def plant(client, sources: list[dict], dd_version: str) -> None:
             "MATCH (n:IMASNode {id: $path}) "
             "MERGE (s:StandardNameSource {id: 'dd:' + $path}) "
             "SET s.source_id = $path, s.dd_path = $path, s.source_type = 'dd', "
-            "s.status = 'extracted', s.attempt_count = 0, s.claim_seq = 0, "
+            "s.status = 'pending', s.attempt_count = 0, s.claim_seq = 0, "
             "s.dd_version = $dd_version, s.dd_snapshot_pinned = true, "
             "s.dd_data_type = 'FLT_0D', s.dd_unit = $unit, "
             "s.dd_documentation = $documentation, "
@@ -168,38 +176,52 @@ def child_graph_uri(dd_version: str) -> dict:
     }
 
 
-def run_pipeline(
-    paths: list[str], *, minutes: int, cost_limit: float, log: Path, dd_version: str
-):
-    command = [
-        sys.executable,
-        "-c",
-        "from iter_codex.cli import main; main()",
-        "sn",
-        "run",
-        "--focus",
-        " ".join(paths),
-        "-c",
-        str(cost_limit),
-        "-t",
-        str(minutes),
+READ_BACK = """
+UNWIND $paths AS path
+MATCH (n:IMASNode {id: path})
+RETURN path, n.description AS description,
+       n.documentation AS documentation, n.unit AS unit
+"""
+
+
+def read_back(client, paths: list[str]) -> list[dict]:
+    """Read each planted source's text from the graph it was planted in."""
+    rows = client.query(READ_BACK, paths=paths)
+    return [
+        {
+            "path": row["path"],
+            "description": row.get("description") or "",
+            "documentation": row.get("documentation") or "",
+            "unit": row.get("unit") or "",
+        }
+        for row in rows
     ]
-    env = dict(os.environ)
-    env["IMAS_DD_VERSION"] = dd_version
-    with log.open("w") as handle:
-        completed = subprocess.run(
-            command,
-            stdout=handle,
-            stderr=subprocess.STDOUT,
-            cwd=str(REPO),
-            env=env,
-        )
-    return {
-        "command": command,
-        "exit_code": completed.returncode,
-        "log": str(log),
-        "log_tail": log.read_text(errors="replace")[-4000:],
-    }
+
+
+def run_gate(items: list[dict]) -> set[str]:
+    """Run the extraction worker's own refusal gate and return kept paths.
+
+    ``_refuse_contradicted_sources`` is the function the extraction worker
+    calls on every Data Dictionary batch before composition: it reads the
+    seat, records a typed skip row through the production writer for each
+    refused item, and drops that item from its batch. Writing is switched on
+    here because the disposable graph is the only place these rows land.
+    """
+    import asyncio
+    import logging
+    from types import SimpleNamespace
+
+    from iter_codex.standard_names.worker_tasks.worker_extraction_and_enrichment import (
+        _refuse_contradicted_sources,
+    )
+
+    wlog = logging.getLogger("contradiction-control")
+    logging.basicConfig(level=logging.INFO)
+    batches = [SimpleNamespace(items=list(items))]
+    kept = asyncio.run(
+        _refuse_contradicted_sources(batches, write_side_effects=True, wlog=wlog)
+    )
+    return {item["path"] for batch in kept for item in batch.items}
 
 
 def main() -> None:
@@ -207,10 +229,6 @@ def main() -> None:
     ap.add_argument("--dump", required=True)
     ap.add_argument("--sif", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--minutes", type=int, default=25)
-    ap.add_argument("--end-to-end-minutes", type=int, default=25)
-    ap.add_argument("--population-cost-limit", type=float, default=0.05)
-    ap.add_argument("--end-to-end-cost-limit", type=float, default=3.0)
     args = ap.parse_args()
 
     from iter_codex.graph import temp_neo4j
@@ -260,16 +278,12 @@ def main() -> None:
                 f"{uri!r}; refusing to drive it"
             )
 
-        # Arm one: the whole labelled population, planted and driven.
+        # Arm one: the whole labelled population, planted and gated.
         population_paths = [source["path"] for source in labels]
         plant(client, labels, dd_version=current_dd)
-        population_run = run_pipeline(
-            population_paths,
-            minutes=args.minutes,
-            cost_limit=args.population_cost_limit,
-            log=Path(args.out).with_suffix(".population.log"),
-            dd_version=current_dd,
-        )
+        population_items = read_back(client, population_paths)
+        record["population_arm_read_back"] = len(population_items)
+        population_kept = run_gate(population_items)
         skips = client.query(SKIPS, paths=population_paths)
         skipped = {row["path"]: row for row in skips}
         by_label: dict[str, dict] = {"contradictory": {}, "sound": {}}
@@ -286,7 +300,17 @@ def main() -> None:
                 else {"skipped": False, "kind": source["kind"]}
             )
         record["population_arm"] = {
-            "run": population_run,
+            "kept_after_gate": len(population_kept),
+            "kept_sound": sum(
+                1
+                for s in labels
+                if s["label"] == "sound" and s["path"] in population_kept
+            ),
+            "kept_contradictory": sum(
+                1
+                for s in labels
+                if s["label"] == "contradictory" and s["path"] in population_kept
+            ),
             "skipped_total": len(skipped),
             "contradictory_skipped": sum(
                 1 for value in by_label["contradictory"].values() if value["skipped"]
@@ -334,17 +358,15 @@ def main() -> None:
             }.items()
         ]
         plant(client, end_to_end, dd_version=current_dd)
-        run = run_pipeline(
-            [item["path"] for item in end_to_end],
-            minutes=args.end_to_end_minutes,
-            cost_limit=args.end_to_end_cost_limit,
-            log=Path(args.out).with_suffix(".endtoend.log"),
-            dd_version=current_dd,
-        )
+        end_items = read_back(client, [item["path"] for item in end_to_end])
+        end_kept = run_gate(end_items)
         ends = {
             item["path"]: client.query(ENDS, path=item["path"]) for item in end_to_end
         }
-        record["end_to_end_arm"] = {"run": run, "paths": ends}
+        record["end_to_end_arm"] = {
+            "kept_after_gate": sorted(end_kept),
+            "paths": ends,
+        }
 
         def accepted(path: str) -> bool:
             return any(
@@ -363,15 +385,20 @@ def main() -> None:
         )
         record["end_to_end_arm"]["control"] = {
             "contradictory_ends_refused": refused(contradictory),
+            "contradictory_removed_from_batch": contradictory not in end_kept,
+            # No composition runs in this arm, so the absence of an accepted
+            # name follows from the gate rather than being measured against it.
             "contradictory_has_no_accepted_name": not accepted(contradictory),
-            "sound_was_attempted": bool(ends[sound]),
+            "accepted_name_check": "composition not run; the gate precedes it",
+            "sound_was_attempted": sound in end_kept,
             "sound_not_refused": not refused(sound),
             "restated_unit_not_refused": not refused(restated),
         }
         record["end_to_end_arm"]["ok"] = (
             refused(contradictory)
+            and contradictory not in end_kept
             and not accepted(contradictory)
-            and bool(ends[sound])
+            and sound in end_kept
             and not refused(sound)
             and not refused(restated)
         )

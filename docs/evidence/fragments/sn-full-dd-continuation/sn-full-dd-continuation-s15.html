@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Two seats measured on the populations that faulted them</title>
+</head>
+<body>
+<section id="sn-full-dd-continuation-s15-faulted-seats">
+<h2 id="sn-full-dd-continuation-s15-faulted-seats-heading">Two seats measured on
+the populations that faulted them</h2>
+
+<p id="sn-full-dd-continuation-s15-faulted-seats-summary">The pilot's two
+suspected seats were measured on their own populations rather than argued about.
+The <strong>physics-domain seat</strong> reaches a held-out balanced accuracy of
+<strong>0.917 [0.861, 0.972]</strong> on 22 names of a physical quantity at a
+diagnostic's measurement position — 47 names labelled blind by two readers who
+are not the seat — which is the same figure the seat recorded overall on 96
+decided names before this set existed (0.917), so its instructions were left
+alone and its carried bar of 0.63 stands. The one name the set faults was then
+corrected through the catalog's own verb: a name filed under the diagnostic that
+carries the measurement rather than the physics measured there is now filed
+under <strong>equilibrium</strong>, the domain all five of its backing paths
+carry and the one both blind readers named, with the reading as the recorded
+reason. The second seat, which asks whether a source's own text contradicts
+itself, is <strong>new</strong>: a bar of <strong>0.21</strong> was fitted on one
+half of 60 planted sources at zero false alarms, and read on the other half at
+recall <strong>0.80 [0.548, 0.930]</strong> with one false alarm in fifteen
+(1 in 30 pooled), a balanced accuracy of <strong>0.867</strong>. A source it
+refuses now ends the pipeline with the typed reason
+<code>source_text_contradicts_itself</code> and no accepted name. Both seats are
+configured in <code>pyproject.toml</code> beside the seat they extend, pinned to
+the digest of the text each answers, and one guard covers both.</p>
+
+<figure id="sn-full-dd-continuation-s15-domain-figure">
+<img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s15/domain-measurement-position.svg"
+     alt="Left: per-label recall of the physics-domain seat on the held-out half, equilibrium carrying 11 of the 22 names with recall one and general carrying six at one half. Right: the probability the seat gave its own choice for each held-out name, correct ones in blue and the three wrong ones in grey, against the carried bar of 0.63.">
+<figcaption id="sn-full-dd-continuation-s15-domain-caption">Left: the seat's
+recall on the held-out half of the measurement-position set, one bar per labelled
+domain, the number above each bar the names it rests on; the domain the seat is
+weakest on is <code>general</code>, at one half over six names — every one of the
+seat's three held-out errors is a name both readers called <code>general</code>
+— and the balanced accuracy over the whole half is the figure written above the
+bars. Right: every
+held-out name placed by the probability the seat gave its own choice — blue where
+that choice was the labelled domain, grey where it was not — against the carried
+bar of 0.63 as the dotted line. All three wrong names were labelled
+<code>general</code> by both readers and the seat answered a substantive domain
+for each at 0.58, 0.78 and 0.92, so its one weakness on this set is not
+recognising <code>general</code> rather than abstaining; coverage (the share of
+names it decided at all) was 0.955. Drawn
+from <code>measurement-position-seat-results.json</code> by
+<code>measurement-seats-figure.py</code>.</figcaption>
+</figure>
+
+<h3 id="sn-full-dd-continuation-s15-domain-heading">The physics-domain seat, on
+names of a quantity at a diagnostic's measurement position</h3>
+
+<p id="sn-full-dd-continuation-s15-domain-population">The population is 58 names
+of a physical quantity evaluated at a diagnostic's measurement position, drawn
+from the names the pipeline composed for paths whose last segment is a position,
+an angle or a flux coordinate. Two reader models outside the pipeline and outside
+the seat — <code>google/gemini-4-hydrogen</code> and
+<code>mistralai/mistral-large-4-0</code> — labelled every name blind, each seeing
+the name, its description and the Data Dictionary paths behind it. The guards
+are the ones the seat's earlier fit used: a name is scored only where both
+readers name the same domain <em>and</em> that domain is among the candidates the
+Data Dictionary supplies for it. Eleven of the 58 were dropped because the
+readers named different domains — mostly a reader choosing
+<code>equilibrium</code> where the other chose the diagnostic domain or
+<code>general</code> — leaving <strong>47 agreed labels</strong>, split 25 to a
+calibration half and 22 to a held-out half.</p>
+
+<p id="sn-full-dd-continuation-s15-domain-reading">On the held-out half the seat
+is right on 19 of 22, an accuracy of 0.864 and a balanced accuracy of
+<strong>0.917 [0.861, 0.972]</strong>; on the calibration half its balanced
+accuracy is 0.857. The comparison the section asked for is against the seat's
+own overall record, and the two are the same to three places: 0.917 here, 0.917
+over the 96 decided names of the earlier fit, which also read 0.933 on its own
+held-out half. Seven further names carry a reader-agreed label that the Data
+Dictionary's candidate set does not offer (all seven labelled
+<code>equilibrium</code> where the candidates were the diagnostic domains), and
+they are excluded from scoring and counted rather than silently mapped, because
+a seat cannot be scored on an option it was never offered. That exclusion is the
+same defect at one remove, and worth stating: seven names whose quantity is an
+equilibrium quantity were offered only their diagnostic's domains, so the
+correction the seat is asked for in the next paragraph is not available to them
+as a choice at all. The instructions were
+therefore <strong>not</strong> iterated: the condition was already met, and the
+question digest in the record is the digest the earlier fit is pinned to, so the
+carried bar of 0.63 is still the bar fitted for this text.</p>
+
+<h3 id="sn-full-dd-continuation-s15-drift-heading">The one name the set faults,
+and the correction</h3>
+
+<p id="sn-full-dd-continuation-s15-drift">Comparing each name's stored
+<code>physics_domain</code> property against the domains its own
+<code>HAS_PHYSICS_DOMAIN</code> edges carry shows how a fault of this kind
+arises: <strong>11 of the 57 names carrying any domain edge</strong> have a
+property that is not among their edges, and one more carries no edge at all
+(<code>vertical_coordinate_of_diagnostic_component_centre</code>). The pattern
+is systematic — a name composed from a path inside a diagnostic IDS takes the
+diagnostic's domain, even when the quantity it names is an equilibrium quantity
+measured there. Among the eleven:
+<code>poloidal_magnetic_flux_at_beam_tracing_point</code> is filed
+<code>auxiliary_heating</code> and edged <code>equilibrium</code>;
+<code>toroidal_coordinate_of_pellet</code> is filed <code>plant_systems</code>
+and edged <code>fueling</code>;
+<code>vertical_coordinate_of_shunt</code> is filed
+<code>magnetic_field_diagnostics</code> and edged
+<code>magnetic_field_systems</code>.</p>
+
+<p id="sn-full-dd-continuation-s15-reclassify">The name this section owns is
+<code>poloidal_magnetic_flux_at_measurement_position</code>. Its stored domain
+was <code>electromagnetic_wave_diagnostics</code>, the instrument whose channel
+positions it comes from, while all five Data Dictionary paths behind it —
+<code>ece/channel/position/psi</code>,
+<code>ece/channel/beam_tracing/beam/position/psi</code>,
+<code>reflectometer_profile/position/psi</code>,
+<code>reflectometer_fluctuation/channel/fluctuations_level/position/psi</code> and
+<code>reflectometer_fluctuation/channel/doppler/position/psi</code> — store
+<code>equilibrium</code>, both blind readers answered
+<code>equilibrium</code>, and the seat chose <code>equilibrium</code> at
+probability 0.99 from the name's own candidate set. It was reclassified with
+<code>sn reclassify --domain equilibrium</code>, dry run first, and the reading
+quoted as the reason; the change is recorded on the node as an internal change
+of operation <code>reclassify_domain</code> at 2026-12-16T13:43:43Z, the
+property and the edge now both read <code>equilibrium</code>, and no other name
+was written. The other ten mismatches are recorded here and left alone: they are
+the same defect at scale and belong to a repair that can re-read every one of
+them rather than to this section's one-name correction.</p>
+
+<figure id="sn-full-dd-continuation-s15-text-figure">
+<img src="/imas-codex/figures/sn-full-dd-continuation/sn-full-dd-continuation-s15/source-text.svg"
+     alt="Left: the share of each labelled half of the 30 held-out sources whose probability of self-contradiction falls at or below each value, sound in grey and contradictory in blue, with the fitted bar of 0.21 as a dotted line and the single held-out false alarm marked in red. Right: recall and false-alarm rate on the calibration and held-out halves with their intervals, against the one-in-twenty false-alarm bound.">
+<figcaption id="sn-full-dd-continuation-s15-text-caption">Left: the held-out
+half of 30 planted sources, each placed by the probability the seat gave its
+text of contradicting itself, drawn as the share of each label at or below a
+given probability; the dotted line is the bar of 0.21 fitted on the calibration
+half alone, and the one sound source above it is marked in red. Right: recall
+and false-alarm rate for the two halves with their 95% intervals, against the
+dotted one-in-twenty line the section set for sound sources. The calibration
+half has zero false alarms and recall one; the held-out half reads recall 0.80
+with one false alarm in fifteen, and the pooled false-alarm rate is one in
+thirty, inside the bound. Drawn from
+<code>contradiction-fit-results.json</code> by
+<code>measurement-seats-figure.py</code>.</figcaption>
+</figure>
+
+<h3 id="sn-full-dd-continuation-s15-text-heading">The source-text seat</h3>
+
+<p id="sn-full-dd-continuation-s15-text-fit">The second judgment asks a question
+no seat asked before: does a source's own Data Dictionary text contradict
+itself, so that no name can honestly be composed from every part of it? Its
+population is 60 planted sources, 30 whose text contradicts itself and 30 sound,
+each carrying a stated kind, split 30 to a half by a seeded hash stratified on
+the label. The bar was fitted on the calibration half at the highest false-alarm
+tolerance the fit allowed with zero false alarms, and is <strong>0.21</strong>.
+On that half the seat catches 15 of 15 contradictory texts with 0 of 15 false
+alarms; on the held-out half it catches <strong>12 of 15</strong> (0.80
+[0.548, 0.930]) and raises <strong>one false alarm in fifteen</strong> (0.067
+[0.012, 0.298]), pooled one in thirty. Balanced accuracy is 0.867 held out. The
+one held-out false alarm is a sound source whose description and documentation
+describe the same conserved quantity in two vocabularies; it is the kind of text
+the seat is weakest on and it is reported rather than tuned away.</p>
+
+<p id="sn-full-dd-continuation-s15-text-wiring">The seat is wired into the
+extraction worker ahead of composition: each Data Dictionary batch item is
+screened once, and a refused item leaves its batch with a skip row whose reason
+is the typed string <code>source_text_contradicts_itself</code> and whose detail
+carries the probability and the bar. A source refused there is never composed,
+so it ends with the reason and no accepted name. The gate is written to be cheap
+first: a text that names no unit at all never reaches the model, and the unit
+screen reads SI-prefixed and plural forms as whole words — an early version
+matched <code>lux</code> inside <code>flux</code> and <code>bar</code> inside
+<code>barrier</code>, so nearly every plasma text was sent to the seat and the
+screen measured nothing. Both behaviours now have tests that fail if they
+regress.</p>
+
+<p id="sn-full-dd-continuation-s15-negative-controls">The section's negative
+control has two halves and both hold. Four of the labelled sound sources restate
+their unit in two places — seconds in seconds, electron volts in electron volts
+— and all four score below the bar (the highest at 0.20), so a restated unit is
+not read as a contradiction. For the domain half, no name filed under the domain
+its physics names was moved: the one name corrected was filed under the
+diagnostic that carries its measurement position, not under
+<code>equilibrium</code>, and the correction moved it to the domain all five of
+its paths carry. The guard that holds the seat's configuration to its
+measurement was also shown to fire rather than assumed to: with the configured
+bar moved from 0.21 to 0.50 in a scratch copy of the tree, the seat-configuration
+tests fail (2 failed, 13 passed, exit 1), and the unmodified tree passes all 15.</p>
+
+<p id="sn-full-dd-continuation-s15-spend">Spend on the measurement is
+<strong>USD 1.17</strong> at the time of writing — 0.618 for the first blind
+reader, 0.544 for the second, 0.0063 for the domain seat's reads and 0.0015 for
+the source-text fit — against the section's cap of USD 10; the planted control on
+a disposable graph carries its own pipeline cost and is recorded with it. Nothing
+here needed the shared graph written except the one reclassify the section owns.</p>
+
+<p id="sn-full-dd-continuation-s15-limits">What this record does not claim. The
+domain reading is on 22 held-out names, so its interval is wide — 0.861 to 0.972
+— and it establishes that the seat is not worse on this population than on the
+one it was fitted for, not that it is better. The seven names whose
+reader-agreed label is outside the candidate set and the eleven where the readers
+disagreed are excluded rather than argued about; they are counted in the record
+and they are the honest limit on what 47 agreed labels can settle. The
+source-text seat's held-out half holds 15 contradictory texts, so its recall
+interval spans 0.55 to 0.93, and its false-alarm estimate rests on 15 sound
+sources held out and 30 pooled; a larger population would tighten both. The two
+label populations overlap on this sample between 0.28 and 0.32 — the one sound
+source at 0.31 sits between two contradictory texts at 0.28 and 0.32 — so no bar
+separates them perfectly here, and the bar was fitted where the calibration half
+did separate completely rather than moved to fit the half it is reported on.</p>
+</section>
+</body>
+</html>
