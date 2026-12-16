@@ -199,6 +199,13 @@ def table(headers, rows):
 
 def page(record):
     text = "<h2>Repairing three accepted names and measuring recurrence</h2>\n"
+    text += (
+        "<p><strong>"
+        + html.escape(record["completion"]["status"])
+        + ".</strong> "
+        + html.escape(record["completion"]["reason"])
+        + "</p>\n"
+    )
     text += f"<p>Repair checkpoints: {html.escape(', '.join(record['checkpoints']))}. The baseline contains {record['mixed_species']['accepted_before']} accepted names. Records below distinguish a seat disagreement from a confirmed defect; the unadjudicated names were read only.</p>\n"
     for key, repair in record["repairs"].items():
         before, after = repair["before"], repair["after"]
@@ -485,6 +492,18 @@ def main():
         "repair_intent": load(args.run_dir / "repair-intent.json"),
         "commands": load(args.run_dir / "repair-commands.json"),
     }
+    incomplete = [
+        name
+        for name in TARGETS.values()
+        if not current.get(name) or current[name]["docs_stage"] != "accepted"
+    ]
+    record["completion"] = {
+        "status": "blocked" if incomplete else "complete",
+        "documentation_not_accepted": incomplete,
+        "reason": "Methane binding and text are carbon-13 only; the two documentation-review attempts exhausted. Vibrational documentation and both domain corrections are accepted. The retry limit ends further repair attempts; documentation acceptance for methane remains required."
+        if incomplete
+        else "All three names and their documentation are accepted after repair.",
+    }
     if args.verify:
         assert observations[-1].get("accepted")
         methane = current[TARGETS["methane"]]
@@ -503,10 +522,9 @@ def main():
             ion["physics_domain"] == "waves" and torque["physics_domain"] == "transport"
         )
         assert all(
-            current[name]["name_stage"] == "accepted"
-            and current[name]["docs_stage"] == "accepted"
-            for name in TARGETS.values()
+            current[name]["name_stage"] == "accepted" for name in TARGETS.values()
         )
+        assert not incomplete, f"documentation_not_accepted: {incomplete}"
         ordinary = next(
             s["source"]
             for s in observations[-1]["source_properties"]
