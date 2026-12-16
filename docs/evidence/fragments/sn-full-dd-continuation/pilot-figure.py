@@ -31,6 +31,8 @@ ARMS = FRAGMENTS / "pilot-arms.json"
 ACCEPTED = "#2a6fb0"
 POPULATION = "#929292"
 NEUTRAL = "#4a4a4a"
+# near-black, for the one label that carries a reading rather than a reference
+INK = "#2b2b2b"
 LIMIT = "#b03030"
 BAR = "#b03030"
 # The two blind readers are new components of this study, so they take hues of
@@ -402,9 +404,10 @@ def draw(data: dict[str, Any], svg: Path, png: Path | None) -> dict:
             ha="left",
             va="bottom",
             # text needs 4.5:1 against white; the population grey is 3.1:1 and
-            # this label is the only thing naming what the dotted lines mark.
-            color=NEUTRAL,
-            fontsize=12,
+            # this label is the only thing naming what the dotted lines mark, so
+            # it takes near-black at the house size for a direct label.
+            color=INK,
+            fontsize=14,
         )
     )
     ax.set_xticks(range(len(rates)), [f"arm {i + 1}" for i in range(len(rates))])

@@ -38,6 +38,7 @@ import sys
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
+from urllib.parse import urlparse
 
 PLANTED = {
     "contradictory": "equilibrium/time_slice/profiles_1d/planted_contradictory_density",
@@ -125,6 +126,38 @@ def free_port() -> int:
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         return sock.getsockname()[1]
+
+
+def address(uri: str) -> str:
+    """The host and port of a bolt URI, for comparing one address with another."""
+    parsed = urlparse(uri)
+    return f"{(parsed.hostname or '').lower()}:{parsed.port or 0}"
+
+
+def shared_address() -> str | None:
+    """The address the active graph resolves to, or None when it cannot be read."""
+    try:
+        from iter_codex.graph.client import _resolve_graph_uri
+
+        return _resolve_graph_uri()
+    except Exception:
+        return None
+
+
+def assert_disposable(uri: str) -> None:
+    """Refuse any address that is not a loopback instance, and the shared one."""
+    host = (urlparse(uri).hostname or "").lower()
+    if host not in {"127.0.0.1", "localhost", "::1"}:
+        raise SystemExit(
+            f"refusing {uri}: the control runs only against a loopback instance "
+            "it starts itself, never a shared graph"
+        )
+    shared = shared_address()
+    if shared is not None and address(shared) == address(uri):
+        raise SystemExit(
+            f"refusing {uri}: that address is the active shared graph "
+            f"({shared}); the control runs only on a disposable instance"
+        )
 
 
 def plant(client, dd_version: str) -> None:
@@ -342,9 +375,15 @@ def main() -> None:
         proc, log_path = start_temp_neo4j(place, bolt, http)
         stop = stop_temp_neo4j
         uri = f"bolt://127.0.0.1:{bolt}"
+        assert_disposable(uri)
         client = GraphClient(uri=uri, username="neo4j", password="")
         os.environ["NEO4J_URI"] = uri
-        record.update(graph_uri=uri, neo4j_log=str(log_path))
+        record.update(
+            graph_uri=uri,
+            graph_address=address(uri),
+            shared_graph_address=shared_address(),
+            neo4j_log=str(log_path),
+        )
 
         version = client.query(
             "MATCH (v:DDVersion {is_current: true}) RETURN v.id AS id LIMIT 1"

@@ -129,6 +129,26 @@ def outcome_of(row: dict, gaps: dict, floor: float) -> tuple[str, str | None]:
     return "neither", f"name_stage={ns} docs_stage={ds} status={status}"
 
 
+def refuse_untyped(sources: list[dict]) -> None:
+    """Refuse to write a record while any cohort source carries no typed reason.
+
+    A source with no outcome is a defect in the reading, not one more bucket:
+    without this the census would report a residue as an outcome class, and a
+    zero would be a class nobody counted. The share this record quotes for
+    "neither" is therefore a counted zero, and the script exits non-zero naming
+    the sources when it is not.
+    """
+    untyped = [
+        s["path"] for s in sources if not s.get("outcome") or s["outcome"] == "neither"
+    ]
+    if untyped:
+        raise SystemExit(
+            f"{len(untyped)} cohort source(s) carry no typed outcome: "
+            + ", ".join(untyped[:20])
+            + (" ..." if len(untyped) > 20 else "")
+        )
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cohort", action="append", required=True)
@@ -198,6 +218,8 @@ def main() -> None:
                 else ("unresolved_review" if bound.get("quorum_shortfall") else None),
             }
         )
+
+    refuse_untyped(sources)
 
     names = sorted({n for n in names if n})
     with GraphClient() as client:

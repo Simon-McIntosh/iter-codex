@@ -21,21 +21,20 @@ from __future__ import annotations
 
 import argparse
 import json
-import math
 from collections import Counter
 
-Z = 1.959963984540054
+from iter_codex.standard_names.benchmark import wilson_interval
 
 
 def wilson(k: int, n: int) -> list[float]:
-    """Wilson score interval for k successes in n trials."""
-    if n == 0:
-        return [0.0, 0.0]
-    p = k / n
-    denom = 1.0 + Z * Z / n
-    centre = (p + Z * Z / (2 * n)) / denom
-    half = Z * math.sqrt(p * (1 - p) / n + Z * Z / (4 * n * n)) / denom
-    return [round(max(0.0, centre - half), 4), round(min(1.0, centre + half), 4)]
+    """Wilson score interval for k successes in n trials.
+
+    Computed by the repository's owner rather than here:
+    ``reader_measurement`` imports the same function for the same job, and a
+    second implementation of a tested interval drifts on its first edit.
+    """
+    lower, upper = wilson_interval(k, n)
+    return [round(lower, 4), round(upper, 4)]
 
 
 def rate(k: int, n: int) -> dict:

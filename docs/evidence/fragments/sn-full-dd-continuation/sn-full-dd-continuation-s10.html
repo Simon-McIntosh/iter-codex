@@ -17,7 +17,8 @@ cost is USD 13.17 for the cohort, and the projection for the wider run is
 <strong>USD 107.77 [100.11, 116.71]</strong> over 6.6 to 76.8 hours of wall clock
 across 2,403 needing-work sources. Two readers outside the pipeline read all 44
 distinct accepted names blind, beside 32 planted defective and 20 planted sound
-names; they agree on <strong>1 defective name</strong>, and because the release
+names, and each caught 32 of 32 planted defects; they agree on
+<strong>1 defective name</strong>, and because the release
 rule cuts a group only at zero known defects, <strong>the bar is not met</strong>
 and the class that holds it is the domain assignment. Two further clauses do not
 hold and are reported below rather than smoothed over: the planted-source
@@ -38,8 +39,8 @@ its interval; the total is USD 107.77 [100.11, 116.71]. Bottom left: both blind
 readers over three measures — the share of the sample each flags defective, the
 share of 32 known-defective plants each catches, the share of 20 known-sound
 plants each flags — with 95% intervals; the dotted red line is the release bar,
-which is zero. Both readers caught all 32 planted defects, so their recall is one
-point at 1.0 with one interval; each reader is drawn a little off the row's
+which is zero. Both readers caught 32 of 32 planted defects, so their recall is
+one point at 1.0 with one interval; each reader is drawn a little off the row's
 centre so that both marks are visible, and the pair is what shows they agree.
 Bottom right: seconds per source advanced for each arm of the pilot, with the two
 ends of the measured duration interval as dotted grey lines. The whiskers in the
@@ -93,10 +94,15 @@ and returns <code>neither</code>, with the stage detail that produced it, for a
 source carrying no recorded reason; the census then counts that bucket, and it
 is zero (<code>pilot-outcomes.json</code>, computed by
 <code>pilot-outcomes.py</code> from the live graph, window opening
-2026-12-16T09:23:47Z). The zero is a measured count of all 399 cohort sources,
-not a guard that stopped the run: the script has no refusal path, and an earlier
-draft of this paragraph described one, which is the failure mode where a
-protection is reported rather than performed. A pipeline hold recorded as a graph property counts as a
+2026-12-16T09:23:47Z). The zero was measured before the script carried a guard,
+and the guard was added on 2026-12-16 after a review found this paragraph
+claiming one that did not exist: <code>pilot-outcomes.py</code> now exits
+non-zero, naming every source, if any cohort source carries no typed outcome, so
+a later reading cannot report a residue as an outcome class. That guard has not
+been exercised over the graph — re-reading it would restate numbers the record
+already holds and the graph has changed since the restore — and it was proved on
+a synthetic cohort instead, refusing one untyped source by name and passing a
+fully typed one (<code>repair-guard-checks.log</code> in the run directory). A pipeline hold recorded as a graph property counts as a
 typed reason: a name quarantined by validation, a name withheld because the blind
 seats disagreed and the escalator did not resolve them, a source held by an open
 edit. The buckets were revised three times against the graph, each time because a
@@ -342,17 +348,32 @@ keeping: a removal that selects its targets by substring selects whatever else
 contains that string, and the two names it was given were prefixes of two others.
 The control would have been safe with one path per removal and equality
 matching. The pilot's other scripts follow that rule; the control did not, and
-an earlier draft of this paragraph claimed it did, which is corrected here.
-<code>pilot-plant-control.py</code> has since been changed so that a repeat is
-not possible: live placement is refused outright (<code>--mode</code> accepts
-<code>disposable</code> only, and the script reaches a graph solely through a
-temporary Neo4j it starts itself), and removal no longer matches on identifiers
-at all — it takes the difference between the element-id set recorded before the
-plant and the set recorded after the run, so a node present beforehand cannot
-enter the removal set however its identifier is spelled. The script was not
-re-run after the change: the disposable placement it now requires needs FUSE,
-which this cluster's compute partitions do not provide, so the corrected control
-is recorded as not completed rather than as repaired evidence.</p>
+an earlier draft of this paragraph claimed it did, which is corrected here, and
+the correction carries its date because the sentence was committed and read
+before it was true.
+
+<code>pilot-plant-control.py</code> was changed on 2026-12-16 so that a repeat is
+not possible, on three independent guards. Live placement is refused outright:
+<code>--mode</code> accepts <code>disposable</code> only, so the address can only
+come from a temporary Neo4j the script starts itself, and
+<code>assert_disposable()</code> then refuses any address that is not loopback
+and any address equal to the one the active graph resolves to, compared by host
+and port. Removal no longer matches on identifiers at all — it takes the
+difference between the element-id set recorded before the plant and the set
+recorded after the run, so a node present beforehand cannot enter the removal set
+however its identifier is spelled, and no <code>CONTAINS</code>,
+<code>STARTS WITH</code>, <code>ENDS WITH</code> or regex operator remains in the
+file. A guard check, <code>pilot-plant-control-guard-check.py</code>, runs with
+no graph in reach and fails if any of those operators reappears, if a live
+request is accepted, if the shared address is accepted, or if the control runs
+without a dump; its committed output is
+<code>pilot-plant-control-guard-check.json</code>. Reintroducing
+<code>CONTAINS</code> into the delete statement makes that check fail by name,
+which is the form the earlier defect would now take.
+
+The corrected control has not been run: the disposable placement it now requires
+needs FUSE, which this cluster's compute partitions do not provide, so it stays
+recorded as not completed rather than as repaired evidence.</p>
 
 <h3 id="sn-full-dd-continuation-s10-pilot-findings">Pipeline defects measured by the pilot</h3>
 
@@ -422,16 +443,16 @@ The incident above, stated as a mechanism: 84 nodes removed, 80 of them not the
 control's, because a removal matched identifiers containing a produced name and
 both produced names were prefixes of published ones.</p></li>
 
-<li><p><strong>The pilot computes its Wilson intervals a second time.</strong>
-<code>pilot-score.py</code> defines its own <code>wilson()</code> rather than
-calling the repository's owner,
+<li><p><strong>The pilot computed its Wilson intervals a second time, and now
+does not.</strong> <code>pilot-score.py</code> carried its own
+<code>wilson()</code> rather than calling the repository's owner,
 <code>iter_codex.standard_names.benchmark.wilson_interval</code>, which
 <code>iter_codex.standard_names.reader_measurement</code> already imports for
-the same purpose. The two agree on every figure quoted here, so nothing in this
-record changes, but a tested capability now has a second implementation and the
-copy is the one a later pilot would edit. It is recorded rather than fixed
-because <code>pilot-score.py</code> was outside this repair round's write scope;
-the change is to delete the local function and import the owner's.</p></li>
+the same purpose. It now calls the owner and only rounds to four places. Every
+number stands: re-scoring the same two verdict files through the owner reproduces
+<code>pilot-score.json</code> byte for byte
+(<code>md5 c7853429bb46b1945adf44915e7fdacc</code>), so the two implementations
+had not diverged and no figure in this record moves.</p></li>
 
 <li><p><strong>A figure check that tests pixels cannot see layering or
 coincidence.</strong> This node's own save-time check compared text boxes only,
