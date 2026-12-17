@@ -11,8 +11,9 @@ An illustration of an architecture, not a census. Reading from the bottom:
   tools), third-party connectors (Outlook, Jira, Confluence) to the left, and
   codegen to the right: Python the model writes and runs, for whatever the tools do
   not cover;
-- the **interfaces** people use: Claude Desktop, Lucy chat, domain dashboards, a
-  sandbox, and Clive, a Claude orchestrator. Every interface but Claude Desktop can
+- the **interfaces** people use: Claude / GPT Desktop, Lucy chat, domain dashboards,
+  a sandbox, and Clive, a Claude / GPT orchestrator. Every interface but Claude / GPT
+  Desktop can
   also run on **on-premises inference**, open-weight models on ITER's own GPUs;
 - the **users**, one bar per role, spanning the interfaces that role reaches.
 
@@ -202,8 +203,8 @@ LAYER_NAMES = {  # the users are named beside their bars, in draw_users
     "icp": ["ICP4"],
 }
 
-# Top to bottom: each bar's roles reach from Claude Desktop to the interface named, and
-# no one stops at Claude Desktop, because every role needs ITER's data through Lucy.
+# Top to bottom: each bar's roles reach from Claude / GPT Desktop to the interface named,
+# and no one stops at Claude / GPT Desktop, because every role needs ITER's data through Lucy.
 # The widest reach sits lowest, so the bars taper upward as the pyramid does.
 USERS = [
     ("office productivity", "lucy"),
@@ -434,7 +435,7 @@ def draw_functions(c: Canvas) -> None:
 def draw_interfaces(c: Canvas) -> None:
     y0, y1 = LAYERS["interfaces"]
     y0, y1 = y0 + 0.6, y1 - 0.9
-    cols = spread(*span(y1), [18.5, 12.5, 17.5, 24, 19])
+    cols = spread(*span(y1), [15, 12.5, 17.5, 25, 22.5])
     for key, xs in zip(
         ["desktop", "lucy", "dash", "sandbox", "clive"], cols, strict=True
     ):
@@ -444,7 +445,7 @@ def draw_interfaces(c: Canvas) -> None:
         y0,
         INTERFACES["desktop"][1],
         y1,
-        "Claude Desktop",
+        "Claude / GPT\nDesktop",
         kind="frontier",
     )
     x0, x1 = INTERFACES["lucy"]
@@ -479,7 +480,7 @@ def draw_interfaces(c: Canvas) -> None:
         y0,
         x1,
         y1,
-        "Claude Code",
+        "Claude Code / Codex",
         ("sandbox · full development", "H200 GPUs", "DeepSeek v4.1 Flash"),
         kind="frontier",
     )
@@ -490,11 +491,11 @@ def draw_interfaces(c: Canvas) -> None:
         x1,
         y1,
         "Clive",
-        ("Claude orchestrator", "B300 GPUs", "DeepSeek v4.1 Flash"),
+        ("Claude / GPT orchestrator", "B300 GPUs", "DeepSeek v4.1 Flash"),
         kind="frontier",
     )
 
-    # every interface but Claude Desktop can also run on ITER's own GPUs
+    # every interface but Claude / GPT Desktop can also run on ITER's own GPUs
     x0, x1 = INTERFACES["dash"]
     # on the digest card's top-right corner, clear of its centred label
     c.onprem_badge(x1 - 0.8 + 2.0, y1 - 3.0 - 3.5)
