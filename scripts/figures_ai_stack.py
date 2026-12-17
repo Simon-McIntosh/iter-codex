@@ -12,9 +12,9 @@ An illustration of an architecture, not a census. Reading from the bottom:
   codegen to the right: Python the model writes and runs, for whatever the tools do
   not cover;
 - the **interfaces** people use: Claude / GPT Desktop, Lucy chat, domain dashboards,
-  a sandbox, and Clive, a Claude / GPT orchestrator. Every interface but Claude / GPT
-  Desktop can
-  also run on **on-premises inference**, open-weight models on ITER's own GPUs;
+  a sandbox, and an on-premises orchestrator. Every interface but Claude / GPT
+  Desktop can also run on **on-premises inference**, open-weight models on ITER's
+  own GPUs;
 - the **users**, one bar per role, spanning the interfaces that role reaches.
 
 Colour separates what is deterministic, the infrastructure ITER owns, from what is
@@ -210,7 +210,7 @@ USERS = [
     ("office productivity", "lucy"),
     ("commissioning engineer · planning · configuration", "dash"),
     ("domain expert prototyping · science · software development", "sandbox"),
-    ("assembly and commissioning support · knowledge infrastructure", "clive"),
+    ("assembly and commissioning support · knowledge infrastructure", "onprem"),
 ]
 
 LUCY_TOOLS = [
@@ -435,9 +435,9 @@ def draw_functions(c: Canvas) -> None:
 def draw_interfaces(c: Canvas) -> None:
     y0, y1 = LAYERS["interfaces"]
     y0, y1 = y0 + 0.6, y1 - 0.9
-    cols = spread(*span(y1), [15, 12.5, 17.5, 25, 22.5])
+    cols = spread(*span(y1), [15, 12.5, 17.5, 25, 19])
     for key, xs in zip(
-        ["desktop", "lucy", "dash", "sandbox", "clive"], cols, strict=True
+        ["desktop", "lucy", "dash", "sandbox", "onprem"], cols, strict=True
     ):
         INTERFACES[key] = xs
     c.card(
@@ -484,14 +484,14 @@ def draw_interfaces(c: Canvas) -> None:
         ("sandbox · full development", "H200 GPUs", "DeepSeek v4.1 Flash"),
         kind="frontier",
     )
-    x0, x1 = INTERFACES["clive"]
+    x0, x1 = INTERFACES["onprem"]
     c.card(
         x0,
         y0,
         x1,
         y1,
-        "Clive",
-        ("Claude / GPT orchestrator", "B300 GPUs", "DeepSeek v4.1 Flash"),
+        "on-prem",
+        ("orchestrator", "B300 GPUs", "DeepSeek v4.1 Flash"),
         kind="frontier",
     )
 
@@ -499,7 +499,7 @@ def draw_interfaces(c: Canvas) -> None:
     x0, x1 = INTERFACES["dash"]
     # on the digest card's top-right corner, clear of its centred label
     c.onprem_badge(x1 - 0.8 + 2.0, y1 - 3.0 - 3.5)
-    for key in ["lucy", "sandbox", "clive"]:
+    for key in ["lucy", "sandbox", "onprem"]:
         c.onprem_badge(INTERFACES[key][1], y1)
 
 
