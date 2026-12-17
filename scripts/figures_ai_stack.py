@@ -481,7 +481,7 @@ def draw_interfaces(c: Canvas) -> None:
         x1,
         y1,
         "Claude Code / Codex",
-        ("sandbox · full development", "H200 GPUs", "DeepSeek v4.1 Flash"),
+        ("sandbox · full development", "H200 GPUs", "Kimi K3.1"),
         kind="frontier",
     )
     x0, x1 = INTERFACES["onprem"]
@@ -491,7 +491,7 @@ def draw_interfaces(c: Canvas) -> None:
         x1,
         y1,
         "on-prem",
-        ("orchestrator", "B300 GPUs", "DeepSeek v4.1 Flash"),
+        ("orchestrator", "B300 GPUs", "Kimi K3.1"),
         kind="frontier",
     )
 
